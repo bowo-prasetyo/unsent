@@ -51,7 +51,7 @@ export function DropZone({ onFiles, compact, hint }: Props) {
             <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           <p className="dropzone-title">Drop files here</p>
-          <p className="muted">{hint ?? 'PDFs and images. We’ll show what you can do with them.'}</p>
+          <p className="muted">{hint ?? 'Any files: PDFs, images, ZIPs, CSV, JSON and more. We’ll show what you can do.'}</p>
           <button type="button" className="btn btn-primary" onClick={() => input.current?.click()}>
             Choose files
           </button>

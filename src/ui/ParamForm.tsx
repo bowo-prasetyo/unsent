@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { ParamDef, ParamValues } from '../core/types';
+import type { OutputKind, ParamDef, ParamValues } from '../core/types';
 
 interface Props {
   defs: readonly ParamDef[];
@@ -7,11 +7,13 @@ interface Props {
   errors: Record<string, string>;
   onChange: (values: ParamValues) => void;
   disabled?: boolean;
+  /** Kinds this step will receive, so input-specific settings can hide. */
+  inputKinds?: readonly OutputKind[];
 }
 
 /** Renders any operation's settings from its parameter schema. */
-export function ParamForm({ defs, values, errors, onChange, disabled }: Props) {
-  const visible = defs.filter((d) => !d.visibleWhen || d.visibleWhen(values));
+export function ParamForm({ defs, values, errors, onChange, disabled, inputKinds = [] }: Props) {
+  const visible = defs.filter((d) => !d.visibleWhen || d.visibleWhen(values, inputKinds));
   if (visible.length === 0) return <p className="muted small">No settings needed.</p>;
   return (
     <div className="param-grid">

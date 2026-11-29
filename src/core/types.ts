@@ -7,7 +7,12 @@
  * batch runner and pipeline type-checker pick it up automatically.
  */
 
-/** A file format detected from content (magic bytes), not from the extension. */
+/**
+ * A file format. Binary formats are detected from content (magic bytes),
+ * never from the extension. Text formats have no reliable signature, so for
+ * text the extension is used as a hint and checked against the content
+ * (see detect.ts).
+ */
 export type FileKind =
   | 'pdf'
   | 'png'
@@ -17,7 +22,28 @@ export type FileKind =
   | 'bmp'
   | 'avif'
   | 'zip'
+  | 'csv'
+  | 'json'
+  | 'xml'
+  | 'yaml'
+  | 'text'
+  /** Any other file. Generic operations (hash, rename, ZIP) still accept it. */
   | 'unknown';
+
+export const ALL_KINDS = [
+  'pdf', 'png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'zip', 'csv', 'json', 'xml', 'yaml', 'text', 'unknown',
+] as const satisfies readonly FileKind[];
+
+/** Structured data formats the data module converts between. */
+export const DATA_KINDS = ['csv', 'json', 'xml', 'yaml'] as const satisfies readonly FileKind[];
+export type DataKind = (typeof DATA_KINDS)[number];
+
+/**
+ * Output kind for operations whose outputs are only known at run time
+ * (extracting an archive). Only operations that accept every kind can follow.
+ */
+export const DYNAMIC = 'dynamic' as const;
+export type OutputKind = FileKind | typeof DYNAMIC;
 
 export const IMAGE_KINDS = ['png', 'jpeg', 'webp', 'gif', 'bmp', 'avif'] as const satisfies readonly FileKind[];
 export type ImageKind = (typeof IMAGE_KINDS)[number];
@@ -28,9 +54,12 @@ export type EncodableImageKind = (typeof ENCODABLE_IMAGE_KINDS)[number];
 
 /** A file flowing through the system. `Blob` is structured-cloneable, so it can cross into workers cheaply. */
 export interface StudioFile {
+  /** May contain "/" for files that live in folders (e.g. extracted from a ZIP). */
   name: string;
   kind: FileKind;
   blob: Blob;
+  /** Modification time in ms since epoch, when known. Preserved into archives. */
+  lastModified?: number;
 }
 
 /** How an operation maps inputs to outputs. */
@@ -40,7 +69,9 @@ export type Cardinality =
   /** Runs once with all input files, producing one output (merge). */
   | 'all-to-one'
   /** Runs once per input file, producing any number of outputs (split). */
-  | 'each-to-many';
+  | 'each-to-many'
+  /** Runs once with all input files, producing any number of outputs (batch rename). */
+  | 'all-to-many';
 
 // ---------------------------------------------------------------------------
 // Parameter schema. Small on purpose: it generates forms and validates input.
@@ -50,8 +81,12 @@ interface ParamBase {
   key: string;
   label: string;
   help?: string;
-  /** Hide the field when it does not apply, e.g. quality for PNG output. Hidden params still validate. */
-  visibleWhen?: (values: ParamValues) => boolean;
+  /**
+   * Hide the field when it does not apply, e.g. quality for PNG output.
+   * `inputKinds` is what the step will receive (empty before files are added).
+   * Hidden params still validate.
+   */
+  visibleWhen?: (values: ParamValues, inputKinds: readonly OutputKind[]) => boolean;
 }
 
 export interface NumberParam extends ParamBase {
@@ -115,7 +150,7 @@ export interface OperationDef {
    * The output kind for a given input kind, used to type-check recipes
    * before anything runs. For `all-to-one` the first input's kind is passed.
    */
-  outputKind: (input: FileKind, params: ParamValues) => FileKind;
+  outputKind: (input: FileKind, params: ParamValues) => OutputKind;
   /**
    * Whether this operation needs browser-only APIs (OffscreenCanvas,
    * createImageBitmap). Pure operations can run anywhere, including tests.

@@ -9,6 +9,11 @@ const MIME: Record<FileKind, string> = {
   bmp: 'image/bmp',
   avif: 'image/avif',
   zip: 'application/zip',
+  csv: 'text/csv',
+  json: 'application/json',
+  xml: 'application/xml',
+  yaml: 'application/yaml',
+  text: 'text/plain',
   unknown: 'application/octet-stream',
 };
 
@@ -21,6 +26,11 @@ const EXTENSION: Record<FileKind, string> = {
   bmp: 'bmp',
   avif: 'avif',
   zip: 'zip',
+  csv: 'csv',
+  json: 'json',
+  xml: 'xml',
+  yaml: 'yaml',
+  text: 'txt',
   unknown: 'bin',
 };
 
@@ -39,9 +49,13 @@ const startsWith = (bytes: Uint8Array, signature: readonly number[], offset = 0)
  */
 export function detectKindFromBytes(bytes: Uint8Array): FileKind {
   if (bytes.length < 4) return 'unknown';
-  // PDF: "%PDF-" may be preceded by junk within the first 1024 bytes (spec allows it).
+  const zip = startsWith(bytes, [0x50, 0x4b, 0x03, 0x04]) || startsWith(bytes, [0x50, 0x4b, 0x05, 0x06]);
+  if (zip) return 'zip';
+  // PDF: "%PDF-x.y" may be preceded by binary junk within the first 1024 bytes
+  // (readers allow it), but a text file that merely mentions "%PDF-" is not a PDF.
   const head = ascii(bytes, 0, Math.min(bytes.length, 1024));
-  if (head.includes('%PDF-')) return 'pdf';
+  const pdfAt = head.search(/%PDF-\d\.\d/);
+  if (pdfAt === 0 || (pdfAt > 0 && !looksLikeText(bytes.subarray(0, pdfAt)))) return 'pdf';
   if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'png';
   if (startsWith(bytes, [0xff, 0xd8, 0xff])) return 'jpeg';
   if (ascii(bytes, 0, 4) === 'RIFF' && ascii(bytes, 8, 4) === 'WEBP') return 'webp';
@@ -51,13 +65,83 @@ export function detectKindFromBytes(bytes: Uint8Array): FileKind {
     const brand = ascii(bytes, 8, 4);
     if (brand === 'avif' || brand === 'avis') return 'avif';
   }
-  if (startsWith(bytes, [0x50, 0x4b, 0x03, 0x04]) || startsWith(bytes, [0x50, 0x4b, 0x05, 0x06])) return 'zip';
   return 'unknown';
 }
 
-export async function detectKind(blob: Blob): Promise<FileKind> {
-  const head = new Uint8Array(await blob.slice(0, 1024).arrayBuffer());
-  return detectKindFromBytes(head);
+/**
+ * Heuristic: is this the start of a text file? UTF-8 (with or without BOM)
+ * or UTF-16 with a BOM, and no NUL bytes or other control characters.
+ */
+export function looksLikeText(bytes: Uint8Array): boolean {
+  if (bytes.length === 0) return true;
+  if ((bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff)) return true;
+  // The sample may end mid-character; only the last 3 bytes are allowed to be cut off.
+  const sample = bytes.subarray(0, Math.max(0, bytes.length - 3));
+  try {
+    new TextDecoder('utf-8', { fatal: true }).decode(sample);
+  } catch {
+    return false;
+  }
+  let control = 0;
+  for (const b of bytes) {
+    if (b === 0) return false;
+    if (b < 0x09 || (b > 0x0d && b < 0x20)) control++;
+  }
+  return control / bytes.length < 0.01;
+}
+
+/** Decode text with BOM handling (UTF-8 by default, UTF-16 when a BOM says so). */
+export function decodeText(bytes: Uint8Array): string {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes.subarray(2));
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(bytes.subarray(2));
+  return new TextDecoder('utf-8').decode(bytes); // strips a UTF-8 BOM
+}
+
+const extOf = (name: string): string => {
+  const dot = name.lastIndexOf('.');
+  return dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
+};
+
+/** Does the head of a text file look like delimited rows (CSV/TSV/semicolon)? */
+function looksDelimited(text: string): boolean {
+  const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '').slice(0, 6);
+  if (lines.length < 2) return false;
+  // The last line of a sample may be cut off; ignore it when we have enough.
+  const complete = lines.length > 2 ? lines.slice(0, -1) : lines;
+  return [',', '\t', ';', '|'].some((d) => {
+    const counts = complete.map((l) => l.split(d).length - 1);
+    return counts[0]! > 0 && counts.every((c) => c === counts[0]);
+  });
+}
+
+/**
+ * Classify a text file. Text formats have no magic bytes, so the extension
+ * is a hint that must agree with the content; content alone decides when
+ * there is no usable extension.
+ */
+export function detectTextKind(text: string, name = ''): FileKind {
+  const t = text.replace(/^\uFEFF/, '').trimStart();
+  const ext = extOf(name);
+  const jsonLike = t.startsWith('{') || t.startsWith('[');
+  const xmlLike = t.startsWith('<?xml') || /^<[A-Za-z_!]/.test(t);
+  if (ext === 'json' || ext === 'geojson') return jsonLike ? 'json' : 'text';
+  if (['xml', 'svg', 'xhtml', 'rss', 'atom', 'gpx', 'kml', 'xsd', 'xsl', 'plist'].includes(ext)) return xmlLike ? 'xml' : 'text';
+  if (ext === 'yaml' || ext === 'yml') return 'yaml';
+  if (['csv', 'tsv', 'tab', 'psv'].includes(ext)) return 'csv';
+  if (jsonLike) return 'json';
+  if (t.startsWith('<?xml')) return 'xml';
+  if (t.startsWith('%YAML') || t.startsWith('---\n') || t.startsWith('---\r\n')) return 'yaml';
+  if (looksDelimited(t)) return 'csv';
+  return 'text';
+}
+
+/** Content-first detection. `name` only helps tell text formats apart. */
+export async function detectKind(blob: Blob, name = ''): Promise<FileKind> {
+  const head = new Uint8Array(await blob.slice(0, 4096).arrayBuffer());
+  const binary = detectKindFromBytes(head);
+  if (binary !== 'unknown') return binary;
+  if (!looksLikeText(head)) return 'unknown';
+  return detectTextKind(decodeText(head), name);
 }
 
 /** Replace (or add) the extension of a file name. */

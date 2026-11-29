@@ -44,9 +44,10 @@ export class OperationRegistry {
    */
   operationsFor(kinds: readonly FileKind[]): OperationDef[] {
     if (kinds.length === 0) return [];
-    return this.list().filter(
-      (op) => kinds.every((k) => op.accepts.includes(k)) && kinds.length >= (op.minInputs ?? 1),
-    );
+    // Most specific first: "Merge PDFs" before "Create ZIP" for a pile of PDFs.
+    return this.list()
+      .filter((op) => kinds.every((k) => op.accepts.includes(k)) && kinds.length >= (op.minInputs ?? 1))
+      .sort((a, b) => a.accepts.length - b.accepts.length);
   }
 
   /** Simple keyword search over titles, descriptions and keywords. */

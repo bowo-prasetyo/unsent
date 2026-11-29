@@ -48,15 +48,15 @@ test.describe('universal drop', () => {
     expect(merged.getPages().map((p) => p.getWidth())).toEqual([200, 100]);
   });
 
-  test('skips unsupported files and explains mixed selections', async ({ page }) => {
+  test('mixed selections get generic tools and an explanation', async ({ page }) => {
     await page.goto('./');
-    await page.getByTestId('file-input').setInputFiles([
+    await addFiles(page, [
       { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') },
       { name: 'doc.pdf', mimeType: 'application/pdf', buffer: await makePdf(1) },
     ]);
-    await expect(page.getByText('Skipped 1 unsupported file: notes.txt')).toBeVisible();
-    await page.getByTestId('file-input').first().setInputFiles([{ name: 'pic.png', mimeType: 'image/png', buffer: await makeImage(page, 10, 10, 'image/png') }]);
-    await expect(page.getByText(/mix of PDF and PNG/)).toBeVisible();
+    await expect(page.getByText(/mix of Text, PDF/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Create ZIP' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Merge PDFs/ })).toHaveCount(0);
   });
 });
 
@@ -162,7 +162,7 @@ test('tool pages have their own title and link to every tool', async ({ page }) 
   await expect(page).toHaveTitle(/^Split PDF/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Split PDF');
   const links = page.getByRole('region', { name: 'More tools' }).getByRole('link');
-  await expect(links).toHaveCount(8);
+  await expect(links).toHaveCount(15);
   await links.filter({ hasText: 'Compress images' }).click();
   await expect(page).toHaveURL(/\/files\/tools\/image\.compress$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Compress images');

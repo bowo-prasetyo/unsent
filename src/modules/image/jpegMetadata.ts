@@ -122,3 +122,62 @@ export function readOrientation(app1: Uint8Array): number | undefined {
   }
   return undefined;
 }
+
+export interface ExifSummary {
+  make?: string;
+  model?: string;
+  software?: string;
+  /** DateTimeOriginal when present, else DateTime, as written ("YYYY:MM:DD HH:MM:SS"). */
+  taken?: string;
+  orientation?: number;
+  /** Whether the photo carries GPS location data. */
+  hasGps: boolean;
+}
+
+/** Read the commonly useful tags from an Exif APP1 segment (IFD0 + Exif sub-IFD). */
+export function readExifSummary(app1: Uint8Array): ExifSummary {
+  const tiff = 10;
+  const summary: ExifSummary = { hasGps: false };
+  if (app1.length < tiff + 8) return summary;
+  const view = new DataView(app1.buffer, app1.byteOffset, app1.byteLength);
+  const order = view.getUint16(tiff);
+  const little = order === 0x4949;
+  if (!little && order !== 0x4d4d) return summary;
+
+  const readAscii = (entry: number): string | undefined => {
+    const count = view.getUint32(entry + 4, little);
+    const at = count <= 4 ? entry + 8 : tiff + view.getUint32(entry + 8, little);
+    if (at + count > app1.length) return undefined;
+    return String.fromCharCode(...app1.subarray(at, at + count)).replace(/\0+$/, '').trim() || undefined;
+  };
+
+  const readIfd = (offset: number, visit: (tag: number, entry: number) => void) => {
+    const start = tiff + offset;
+    if (start + 2 > app1.length) return;
+    const count = view.getUint16(start, little);
+    for (let i = 0; i < count; i++) {
+      const entry = start + 2 + i * 12;
+      if (entry + 12 > app1.length) break;
+      visit(view.getUint16(entry, little), entry);
+    }
+  };
+
+  let exifIfd: number | undefined;
+  let dateTime: string | undefined;
+  readIfd(view.getUint32(tiff + 4, little), (tag, entry) => {
+    if (tag === 0x010f) summary.make = readAscii(entry);
+    else if (tag === 0x0110) summary.model = readAscii(entry);
+    else if (tag === 0x0131) summary.software = readAscii(entry);
+    else if (tag === 0x0132) dateTime = readAscii(entry);
+    else if (tag === 0x0112) summary.orientation = view.getUint16(entry + 8, little);
+    else if (tag === 0x8825) summary.hasGps = true;
+    else if (tag === 0x8769) exifIfd = view.getUint32(entry + 8, little);
+  });
+  if (exifIfd !== undefined) {
+    readIfd(exifIfd, (tag, entry) => {
+      if (tag === 0x9003) summary.taken = readAscii(entry);
+    });
+  }
+  summary.taken ??= dateTime;
+  return summary;
+}

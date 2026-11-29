@@ -2,8 +2,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Plugin } from 'vite';
-import { createRegistry } from './src/modules';
+import { defineConfig, runnerImport, type Plugin } from 'vite';
 
 /**
  * Public path the app is served from. "/" by default; set BASE_PATH=/files/
@@ -84,11 +83,13 @@ function staticToolPages(): Plugin {
     name: 'static-tool-pages',
     apply: 'build',
     enforce: 'post',
-    generateBundle(_options, bundle) {
+    async generateBundle(_options, bundle) {
+      // Load the registry through Vite's module runner (same resolution as the app).
+      const { module } = await runnerImport<typeof import('./src/modules/index')>('./src/modules/index.ts');
       const index = bundle['index.html'];
       if (!index || index.type !== 'asset') throw new Error('index.html missing from bundle');
       const shell = String(index.source);
-      for (const op of createRegistry().list()) {
+      for (const op of module.createRegistry().list()) {
         const title = escapeHtml(`${op.title} — private, in your browser | Universal File Studio`);
         const description = escapeHtml(`${op.description} Free, and your files never leave your device.`);
         const html = shell
