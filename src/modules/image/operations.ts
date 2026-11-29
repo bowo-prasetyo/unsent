@@ -1,3 +1,4 @@
+import type { InputInfo } from '../../core/memory';
 import { IMAGE_KINDS, type OperationDef, type ParamDef, type ParamValues } from '../../core/types';
 import type { ImageJob } from './canvas';
 import type { FitMode } from './geometry';
@@ -7,6 +8,17 @@ import { outputFormatFor } from './formats';
 const canvas = () => import('./canvas');
 
 const MODULE = 'image';
+
+/**
+ * Decoding makes a full RGBA bitmap (4 bytes per pixel); drawing, halving steps
+ * and encoding hold up to three more copies. Without known dimensions, assume a
+ * compressed image expands about 20×.
+ */
+const imageMemory = (inputs: InputInfo[]) => {
+  const i = inputs[0];
+  if (!i) return 0;
+  return i.pixels ? i.pixels * 4 * 4 + i.size * 2 : i.size * 20;
+};
 const accepts = IMAGE_KINDS;
 
 const notPng = (v: ParamValues) => v.format !== 'png';
@@ -106,6 +118,7 @@ export const resizeImage: OperationDef = {
     metadataParam,
     encoderParam('browser'),
   ],
+  memory: imageMemory,
   outputKind: (input) => outputFormatFor(input, 'same'),
   async run([input], params, ctx) {
     const resize = {
@@ -140,6 +153,7 @@ export const convertImage: OperationDef = {
     metadataParam,
     encoderParam('browser'),
   ],
+  memory: imageMemory,
   outputKind: (input, params) => outputFormatFor(input, String(params.format)),
   async run([input], params, ctx) {
     return [await (await canvas()).processImage(input!, job(params, outputFormatFor(input!.kind, String(params.format))), ctx)];
@@ -162,6 +176,7 @@ export const compressImage: OperationDef = {
     metadataParam,
     encoderParam('wasm'),
   ],
+  memory: imageMemory,
   outputKind: (input, params) => outputFormatFor(input, String(params.format)),
   async run([input], params, ctx) {
     const format = outputFormatFor(input!.kind, String(params.format));
@@ -203,6 +218,8 @@ export const stripImageMetadata: OperationDef = {
       default: true,
     },
   ],
+  // Container edits only: the file plus a rewritten copy.
+  memory: ([i]) => (i?.size ?? 0) * 3,
   outputKind: (input) => input,
   async run([input], params, ctx) {
     const { stripMetadata } = await import('./stripMetadata');

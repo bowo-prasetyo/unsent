@@ -28,6 +28,7 @@ export interface PrerenderedPage {
 export function routes(): { path: string; file: string }[] {
   return [
     { path: '/', file: 'index.html' },
+    { path: '/library', file: 'library.html' },
     // "tools/x.html", not "tools/x/index.html": GitHub Pages serves /tools/x from
     // x.html directly, while a folder would answer /tools/x with a redirect to /tools/x/.
     ...LANDINGS.map((l) => ({ path: `/tools/${l.slug}`, file: `tools/${l.slug}.html` })),

@@ -1,7 +1,5 @@
 import type { Recipe } from '../core/pipeline';
 
-const KEY = 'file-studio.recipes.v1';
-
 /** Built-in starting points; the first mirrors the example in the spec. */
 export const PRESET_RECIPES: Recipe[] = [
   {
@@ -29,23 +27,3 @@ export const PRESET_RECIPES: Recipe[] = [
     ],
   },
 ];
-
-/** Saved recipes live in this browser only. Storage can be unavailable (private mode), so every access is guarded. */
-export function loadRecipes(): Recipe[] {
-  try {
-    const raw = localStorage.getItem(KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? (parsed as Recipe[]).filter((r) => r && typeof r.name === 'string' && Array.isArray(r.steps)) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveRecipes(recipes: Recipe[]): boolean {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(recipes));
-    return true;
-  } catch {
-    return false;
-  }
-}

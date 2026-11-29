@@ -28,6 +28,8 @@ export const createArchive: OperationDef = {
       ],
     },
   ],
+  // All files are read, then the archive is built in memory.
+  memory: (inputs) => inputs.reduce((n, i) => n + i.size, 0) * 2.2,
   outputKind: () => 'zip',
   run: async (inputs, params) => (await impl()).create(inputs, params),
 };
@@ -53,6 +55,8 @@ export const extractArchive: OperationDef = {
     },
     { key: 'skipSystem', type: 'boolean', label: 'Skip system files (__MACOSX, .DS_Store, Thumbs.db)', default: true },
   ],
+  // The archive plus everything it expands to (known from its directory).
+  memory: ([i]) => (i ? (i.uncompressed ?? i.size * 3) + i.size : 0),
   outputKind: () => DYNAMIC,
   run: async (inputs, params, ctx) => (await impl()).extract(inputs, params, ctx),
 };
@@ -66,6 +70,7 @@ export const inspectArchive: OperationDef = {
   accepts: ['zip'],
   cardinality: 'each',
   params: [REPORT_FORMAT_PARAM],
+  memory: ([i]) => (i?.size ?? 0) * 1.2,
   outputKind: (_input, params) => (params.format === 'json' ? 'json' : 'csv'),
   run: async (inputs, params) => (await impl()).inspect(inputs, params),
 };

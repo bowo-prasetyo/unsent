@@ -47,6 +47,8 @@ export const renameFiles: OperationDef = {
     },
     { key: 'start', type: 'number', label: 'Start number', default: 1, min: 0, max: 1_000_000, integer: true, visibleWhen: (v) => /\{n(:\d+)?\}/.test(String(v.pattern)) },
   ],
+  // Names only; contents are never read.
+  memory: () => 1024 * 1024,
   outputKind: (input) => input,
   run: async (inputs, params) => {
     // Regex validity depends on another param, so it is checked here.
@@ -85,6 +87,8 @@ export const hashFiles: OperationDef = {
       visibleWhen: (v) => v.format !== 'sums',
     },
   ],
+  // Streamed in chunks: constant, whatever the file size.
+  memory: () => 32 * 1024 * 1024,
   outputKind: (_input, params) => (params.format === 'json' ? 'json' : params.format === 'csv' ? 'csv' : 'text'),
   run: async (inputs, params, ctx) => (await impl()).hash(inputs, params, ctx),
 };
@@ -98,6 +102,8 @@ export const fileInfo: OperationDef = {
   accepts: ALL_KINDS,
   cardinality: 'all-to-one',
   params: [REPORT_FORMAT_PARAM],
+  // Files are inspected one at a time; the largest one dominates.
+  memory: (inputs) => Math.max(0, ...inputs.map((i) => i.size)) * 2,
   outputKind: (_input, params) => (params.format === 'json' ? 'json' : 'csv'),
   run: async (inputs, params, ctx) => (await impl()).info(inputs, params, ctx),
 };

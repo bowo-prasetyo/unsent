@@ -1,6 +1,6 @@
 # Universal File Studio — Product & Technical Specification
 
-Status: **Draft v0.5** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
+Status: **Draft v0.6** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
 
 ---
 
@@ -67,7 +67,7 @@ Universal File Studio is a browser application that handles common file tasks, s
 - A recipe is a **linear** list of `{ opId, params }` steps, serialisable as JSON.
 - Recipes are **type-checked before running** (`checkRecipe`). Each step must accept every kind of file the previous step can produce. Errors appear on the step that is wrong, and Run stays disabled.
 - After a step whose outputs are `dynamic` (Extract ZIP), only universal operations can follow, so "Extract → Rename → Create ZIP" is valid. To work on extracted files by type, "Use as new input" re-enters them with their detected kinds.
-- Presets ship with the app. User recipes are saved in the browser (localStorage today, IndexedDB in Phase 2).
+- Presets ship with the app. User recipes are saved in the browser's IndexedDB and managed on the **Library** page (§5.3).
 - **Why linear first:** most users never wire up a node graph. Operations already declare typed inputs and outputs, so a graph editor can be added later on the same engine without a rewrite.
 
 ### 4.5 Results
@@ -127,12 +127,23 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
 - Files move between threads as `Blob`s. These are passed by reference, so a 200 MB PDF is not copied to reach a worker.
 - Implementations are **lazy-loaded** (`run: async (...) => (await import('./impl')).merge(...)`). The UI bundle carries only metadata. pdf-lib (~420 KB) loads inside the worker on first use.
 - A worker that crashes (usually out of memory on a huge image) fails only its own jobs with a clear message and is replaced.
-- **Known limits to design around:** iOS Safari caps canvas area (~16.7 MP) and per-tab memory. Phase 2 adds a pre-flight memory estimate per operation and processes in smaller chunks when needed.
+- **Memory pre-flight** (`core/memory.ts`, `ui/preflight.ts`): before a job runs, each operation estimates its peak memory from what can be learned cheaply.
+  - *Inputs:* image dimensions are read from file headers (up to 512 KB, since a JPEG's EXIF can push its dimensions back) and give 4 bytes per pixel plus copies. A ZIP/XLSX's uncompressed size comes from its central directory, read from the end of the file. Otherwise the file size is used.
+  - *Budget:* the estimate is compared with the device's budget: a quarter of `navigator.deviceMemory` (Chromium; reported RAM, capped at 8 GB), limited by the JS heap limit. Where browsers don't say, 2 GB is assumed on computers and 1 GB on iPhone/iPad.
+  - *Parallelism:* when the largest files running at once would exceed the budget, the job **runs fewer files in parallel**, down to one at a time, and says so.
+  - *Warnings:* above 60% of the budget the job runs with a caution; above 100% it gets a clear warning with advice (fewer files, resize first). Images larger than the browser's canvas (16.7 MP on iPhone/iPad, 268 MP elsewhere) are flagged as certain to fail for drawing operations. Lossless metadata removal and hashing don't draw, so they aren't affected.
+  - *Result ZIPs:* when results add up to more than 40% of the budget, the results area suggests Save to folder over a ZIP built in memory.
+  - *Accuracy:* these are documented heuristics, not measurements; browsers expose neither free memory nor a tab's usage. Each operation declares its estimate next to its definition (`OperationDef.memory`).
 
 ### 5.3 Storage
-- Today: localStorage for saved recipes, with every access guarded.
+- **Library** (`ui/storage/library.ts`): IndexedDB database `file-studio` with stores `recipes`, `history` (indexed by time) and `settings`. It uses a small promise wrapper with no dependency, and change notifications go to this tab and others via BroadcastChannel.
+  - *Recipes:* save, rename, delete and use, on the **Library** page (`/library`) and from the recipe menu. Export/import as a JSON file (`file-studio-recipes`, version 1), because nothing syncs by design. Imported files are untrusted: each step must name a registered operation and pass parameter validation, unknown settings are dropped, and rejected recipes are listed with the reason.
+  - *History:* each run records its steps and settings, step titles, input count/kinds/bytes, **up to five file names**, output count/bytes, failures, status and duration, **never file contents**. The newest 200 runs are kept. "Use these settings" reopens a run's recipe in the studio. History can be turned off (new runs aren't recorded) and cleared.
+  - *Migration:* recipes saved in `localStorage` by earlier versions are moved into IndexedDB on first start, and the old key is removed.
+  - *Fallback:* where IndexedDB can't be opened (some private-browsing modes), an in-memory library is used and the page says nothing will be kept.
+  - `/library` is pre-rendered (a loading state, filled after hydration), marked `noindex`, and left out of the sitemap.
 - **Save to folder** (implemented, `src/ui/saveToFolder.ts`): in browsers with the File System Access API (Chromium-based desktop browsers), results can be written straight into a folder the user picks. Each file is streamed to disk, so large results never have to be zipped in memory. Subfolders come from paths (e.g. extracted archives), path segments are sanitised, and existing files are never overwritten: a new name like `photo (2).jpg` is used. Elsewhere the button is hidden and ZIP download remains.
-- Next: IndexedDB for recipes and history; OPFS for spilling large intermediate files during long batches.
+- Next: OPFS for spilling large intermediate files during long batches.
 
 ### 5.4 Offline
 - A build-time plugin emits `sw.js`, which precaches every built file. Lazily loaded worker chunks are included. The cache name is a hash of the file list, so each deploy replaces the old cache.
@@ -314,7 +325,8 @@ Processing happens locally, so serving a user costs almost nothing.
 | **2b. Search** | 40 pre-rendered landing pages with presets, canonical URLs, structured data, sitemap and robots.txt | **Done** |
 | **2c. Excel** | XLSX read/write (own implementation), sheet export, combine into a workbook, 6 landing pages, openpyxl/LibreOffice-checked corpus | **Done** |
 | **2d. Depth** | WASM image encoders (MozJPEG, OxiPNG, libavif; AVIF output), lossless metadata removal, streaming checksums, in-file progress, save to folder, 3 landing pages | **Done** |
-| 2e. Reach | IndexedDB/OPFS for recipes and spill, memory pre-flight, broader test corpora (real camera files, Excel-saved workbooks) | Next |
+| **2e. Library & memory** | IndexedDB library (recipes, history, settings) with Library page, export/import, migration; memory pre-flight with automatic parallelism reduction and canvas-limit checks | **Done** |
+| 2f. Reach | OPFS spill for long batches, broader test corpora (real camera files, Excel-saved workbooks, PDFs from many producers) | Next |
 | 3. Depth | PDF thumbnails and visual reorder (PDF.js), annotate and forms, media metadata, first media operations | |
 | 4. Desktop | Tauri build, Office conversion | |
 
