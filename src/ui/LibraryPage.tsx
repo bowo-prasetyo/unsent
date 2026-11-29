@@ -6,6 +6,7 @@ import { registry } from './runtime';
 import type { HistoryEntry, SavedRecipe, Settings } from './storage/library';
 import { exportRecipes, parseRecipesFile } from './storage/recipesFile';
 import { setPendingRecipe, useLibrary } from './storage/useLibrary';
+import { ConfirmBar, NameForm } from './InlineForms';
 
 const stepsSummary = (titles: string[]) => titles.join(' → ');
 const titlesOf = (r: Recipe) => r.steps.map((s) => registry.get(s.opId)?.title ?? s.opId);
@@ -46,15 +47,34 @@ export function LibraryPage() {
   useEffect(() => setDiskSetting(null), [settings.resultsOnDisk]);
   const diskSetting = diskOverride ?? settings.resultsOnDisk;
 
-  async function rename(r: SavedRecipe) {
-    const name = window.prompt('Rename recipe', r.name);
-    if (!name?.trim() || !lib) return;
-    await lib.saveRecipe({ id: r.id, name: name.trim(), steps: r.steps });
+  /** The recipe being renamed or about to be deleted, and the history-clear check; one at a time. */
+  const [editing, setEditing] = useState<{ id: string; action: 'rename' | 'delete' } | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const recipesHeading = useRef<HTMLHeadingElement>(null);
+  const historyHeading = useRef<HTMLHeadingElement>(null);
+
+  async function rename(r: SavedRecipe, name: string) {
+    setEditing(null);
+    if (!lib || name === r.name) return;
+    try {
+      await lib.saveRecipe({ id: r.id, name, steps: r.steps });
+      setNote({ kind: 'ok', text: `Renamed to “${name}”.` });
+    } catch (err) {
+      setNote({ kind: 'error', text: `Could not rename: ${err instanceof Error ? err.message : String(err)}` });
+    }
   }
 
   async function remove(r: SavedRecipe) {
-    if (!lib || !window.confirm(`Delete the recipe “${r.name}”?`)) return;
-    await lib.deleteRecipe(r.id);
+    setEditing(null);
+    if (!lib) return;
+    // The row and its buttons are about to go; keep focus on the page.
+    recipesHeading.current?.focus();
+    try {
+      await lib.deleteRecipe(r.id);
+      setNote({ kind: 'ok', text: `Deleted “${r.name}”.` });
+    } catch (err) {
+      setNote({ kind: 'error', text: `Could not delete: ${err instanceof Error ? err.message : String(err)}` });
+    }
   }
 
   async function importFile(file: File) {
@@ -90,7 +110,7 @@ export function LibraryPage() {
         <div className="library">
           <section className="panel" aria-labelledby="recipes-heading">
             <div className="panel-head">
-              <h2 id="recipes-heading">Saved recipes</h2>
+              <h2 id="recipes-heading" ref={recipesHeading} tabIndex={-1}>Saved recipes</h2>
               <div className="library-actions">
                 <button
                   type="button"
@@ -126,25 +146,40 @@ export function LibraryPage() {
               <p className="muted">No saved recipes yet. Set up steps in the studio and choose “Save recipe”.</p>
             ) : (
               <ul className="library-list" aria-label="Saved recipes">
-                {recipes.map((r) => (
-                  <li key={r.id} className="library-item">
-                    <div className="library-main">
-                      <strong>{r.name}</strong>
-                      <span className="muted small">{stepsSummary(titlesOf(r))}</span>
-                    </div>
-                    <div className="row-actions">
-                      <button type="button" className="btn btn-primary" onClick={() => openRecipe(r)}>
-                        Use
-                      </button>
-                      <button type="button" className="btn" onClick={() => void rename(r)} aria-label={`Rename ${r.name}`}>
-                        Rename
-                      </button>
-                      <button type="button" className="btn" onClick={() => void remove(r)} aria-label={`Delete ${r.name}`}>
-                        Delete
-                      </button>
-                    </div>
-                  </li>
-                ))}
+                {recipes.map((r) => {
+                  const action = editing?.id === r.id ? editing.action : null;
+                  const toggle = (a: 'rename' | 'delete') => {
+                    setNote(null);
+                    setEditing(action === a ? null : { id: r.id, action: a });
+                  };
+                  return (
+                    <li key={r.id} className="library-item">
+                      <div className="library-main">
+                        <strong>{r.name}</strong>
+                        <span className="muted small">{stepsSummary(titlesOf(r))}</span>
+                      </div>
+                      <div className="row-actions">
+                        <button type="button" className="btn btn-primary" onClick={() => openRecipe(r)}>
+                          Use
+                        </button>
+                        <button type="button" className="btn" onClick={() => toggle('rename')} aria-expanded={action === 'rename'} aria-label={`Rename ${r.name}`}>
+                          Rename
+                        </button>
+                        <button type="button" className="btn" onClick={() => toggle('delete')} aria-expanded={action === 'delete'} aria-label={`Delete ${r.name}`}>
+                          Delete
+                        </button>
+                      </div>
+                      {action === 'rename' && (
+                        <NameForm label="New name" initial={r.name} submitLabel="Rename" onSubmit={(name) => void rename(r, name)} onCancel={() => setEditing(null)} />
+                      )}
+                      {action === 'delete' && (
+                        <ConfirmBar confirmLabel="Yes, delete" onConfirm={() => void remove(r)} onCancel={() => setEditing(null)}>
+                          Delete “{r.name}”? This can’t be undone.
+                        </ConfirmBar>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
@@ -177,7 +212,7 @@ export function LibraryPage() {
 
           <section className="panel" aria-labelledby="history-heading">
             <div className="panel-head">
-              <h2 id="history-heading">Recent runs</h2>
+              <h2 id="history-heading" ref={historyHeading} tabIndex={-1}>Recent runs</h2>
               <div className="library-actions">
                 <label className="toggle">
                   <input
@@ -194,14 +229,27 @@ export function LibraryPage() {
                   type="button"
                   className="btn btn-link"
                   disabled={history.length === 0}
-                  onClick={() => {
-                    if (window.confirm('Clear the whole history?')) void lib?.clearHistory();
-                  }}
+                  aria-expanded={confirmClear}
+                  onClick={() => setConfirmClear((c) => !c)}
                 >
                   Clear history
                 </button>
               </div>
             </div>
+            {confirmClear && history.length > 0 && (
+              <ConfirmBar
+                confirmLabel="Yes, clear"
+                onConfirm={() => {
+                  setConfirmClear(false);
+                  // The button becomes disabled once the list is empty; keep focus on the section.
+                  historyHeading.current?.focus();
+                  void lib?.clearHistory();
+                }}
+                onCancel={() => setConfirmClear(false)}
+              >
+                Clear all {history.length} run{history.length === 1 ? '' : 's'} from the history?
+              </ConfirmBar>
+            )}
             <p className="muted small">
               History keeps the settings, file counts and sizes, and up to five file names per run, never the files themselves. The newest 200 runs are kept.
             </p>

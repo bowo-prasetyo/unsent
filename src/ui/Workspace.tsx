@@ -12,7 +12,8 @@ import { shouldSpill } from '../core/spill';
 import { currentBudget, describeInputs } from './preflight';
 import { getLibrary, MAX_NAMES, type RunStatus } from './storage/library';
 import { takePendingRecipe, useLibrary } from './storage/useLibrary';
-import { onLinkClick, withBase } from './router';
+import { onLinkClick, setLeaveGuard, withBase } from './router';
+import { NameForm } from './InlineForms';
 import { canSaveToFolder, pickFolder, saveToFolder } from './saveToFolder';
 import { executor, registry } from './runtime';
 import { collectStored, holdStored, releaseStored, spillAvailable, spillSession, startSpillStore } from './spillStore';
@@ -67,12 +68,20 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const running = progress !== null;
+  /** The step whose operation is being swapped for another. */
+  const [changing, setChanging] = useState<number | null>(null);
+  /** Whether the current results were downloaded or saved somewhere. */
+  const [exported, setExported] = useState(false);
+  /** A step heading to focus after the steps change, so keyboard users aren't left on a removed control. */
+  const focusAfterRender = useRef<string | null>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
 
   // Reset when switching between tool pages.
   useEffect(() => {
     setSteps(tool ? firstStep(tool, preset) : []);
     setResult(null);
     setError(null);
+    setChanging(null);
   }, [tool, preset]);
 
   const kinds = items.map((i) => i.file.kind);
@@ -80,6 +89,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
   const finalKinds: OutputKind[] = steps.length ? (checks[checks.length - 1]?.outputKinds ?? []) : [...new Set(kinds)];
   const recipeOk = steps.length > 0 && checks.every((c) => c.ok);
   const canRun = items.length > 0 && recipeOk && !running;
+  const blockedBy = running ? null : runBlocker(items.length, steps, checks, inputLabel);
 
   async function addFiles(files: File[]) {
     const detected: StudioFile[] = await Promise.all(
@@ -104,9 +114,114 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
 
   function addStep(opId: string) {
     const op = registry.require(opId);
-    setSteps((prev) => [...prev, withId({ opId, params: defaultParams(op.params) })]);
+    const step = withId({ opId, params: defaultParams(op.params) });
+    setSteps((prev) => [...prev, step]);
     setResult(null);
+    focusAfterRender.current = `step-title-${step.id}`;
   }
+
+  /** Swap a step's operation for another, keeping its place in the recipe. Settings start from the new operation's defaults. */
+  function replaceStep(id: number, opId: string) {
+    const op = registry.require(opId);
+    setSteps((prev) => prev.map((s) => (s.id === id ? { ...s, opId, params: defaultParams(op.params) } : s)));
+    setChanging(null);
+    setResult(null);
+    focusAfterRender.current = `step-title-${id}`;
+  }
+
+  /**
+   * "Change" on a step. A lone step goes back to the suggestions, which describe
+   * each tool; in a longer recipe the step is swapped in place, so the steps
+   * around it are kept.
+   */
+  function startChange(id: number) {
+    if (steps.length === 1 && !tool) {
+      setSteps([]);
+      setResult(null);
+      focusAfterRender.current = 'suggestions';
+    } else {
+      setChanging(id);
+    }
+  }
+
+  useEffect(() => {
+    const id = focusAfterRender.current;
+    if (!id) return;
+    focusAfterRender.current = null;
+    document.getElementById(id)?.focus();
+  });
+
+  // Drops anywhere on the page add files, instead of the browser opening the file and losing this page.
+  const [pageDrag, setPageDrag] = useState(false);
+  const latest = useRef({ addFiles, running });
+  latest.current = { addFiles, running };
+  useEffect(() => {
+    let depth = 0;
+    const hasFiles = (e: DragEvent) => e.dataTransfer?.types.includes('Files') ?? false;
+    const enter = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      depth++;
+      setPageDrag(true);
+    };
+    const leave = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setPageDrag(false);
+    };
+    const over = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = latest.current.running ? 'none' : 'copy';
+    };
+    const drop = (e: DragEvent) => {
+      depth = 0;
+      setPageDrag(false);
+      if (!hasFiles(e)) return;
+      // A drop zone already took it (React handlers run before this window listener).
+      const handled = e.defaultPrevented;
+      e.preventDefault();
+      if (handled || latest.current.running) return;
+      const files = [...(e.dataTransfer?.files ?? [])];
+      if (files.length) void latest.current.addFiles(files);
+    };
+    const end = () => {
+      depth = 0;
+      setPageDrag(false);
+    };
+    window.addEventListener('dragenter', enter);
+    window.addEventListener('dragleave', leave);
+    window.addEventListener('dragover', over);
+    window.addEventListener('drop', drop);
+    window.addEventListener('dragend', end);
+    return () => {
+      window.removeEventListener('dragenter', enter);
+      window.removeEventListener('dragleave', leave);
+      window.removeEventListener('dragover', over);
+      window.removeEventListener('drop', drop);
+      window.removeEventListener('dragend', end);
+    };
+  }, []);
+
+  // Warn before leaving while a run is going or its results haven't been downloaded or saved.
+  const unsaved = running || (result !== null && result.outputs.length > 0 && !exported);
+  useEffect(() => {
+    if (!unsaved) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = ''; // Older browsers need this to show the prompt.
+    };
+    window.addEventListener('beforeunload', warn);
+    const removeGuard = setLeaveGuard(() => true);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      removeGuard();
+    };
+  }, [unsaved]);
+
+  // A failed or cancelled run: move focus to the message, where the Cancel button was.
+  useEffect(() => {
+    if (error) errorRef.current?.focus();
+  }, [error]);
 
   // A recipe picked on the Library page ("Use") arrives here.
   useEffect(() => {
@@ -154,6 +269,8 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
     abort.current = controller;
     setError(null);
     setResult(null);
+    setExported(false);
+    setChanging(null);
     const files = items.map((i) => i.file);
     const started = performance.now();
     const ranSteps = steps.map(({ opId, params }) => ({ opId, params }));
@@ -254,7 +371,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
                 <div className="step-head">
                   <span className="step-index" aria-hidden="true">{i + 1}</span>
                   <div className="step-title">
-                    <h3>{op.title}</h3>
+                    <h3 id={`step-title-${step.id}`} tabIndex={-1}>{op.title}</h3>
                     {check?.ok && items.length > 0 && (
                       <span className="muted small">
                         {check.inputKinds.map(kindLabel).join(', ')} → {check.outputKinds.map(kindLabel).join(', ')}
@@ -262,11 +379,44 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
                     )}
                   </div>
                   {!(tool && i === 0) && (
-                    <button type="button" className="btn btn-icon" aria-label={`Remove step ${op.title}`} disabled={running} onClick={() => setSteps((prev) => prev.filter((s) => s.id !== step.id))}>
-                      ×
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-link"
+                        aria-label={`Change operation: ${op.title}`}
+                        aria-expanded={steps.length > 1 ? changing === step.id : undefined}
+                        disabled={running}
+                        onClick={() => (changing === step.id ? setChanging(null) : startChange(step.id))}
+                      >
+                        Change
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-icon"
+                        aria-label={`Remove step ${op.title}`}
+                        disabled={running}
+                        onClick={() => {
+                          setSteps((prev) => prev.filter((s) => s.id !== step.id));
+                          if (changing === step.id) setChanging(null);
+                          if (steps.length === 1) focusAfterRender.current = 'suggestions';
+                        }}
+                      >
+                        ×
+                      </button>
+                    </>
                   )}
                 </div>
+                {changing === step.id && (
+                  <ChangeStep
+                    current={op}
+                    ops={i === 0 ? (items.length ? registry.operationsFor(kinds) : registry.list()) : compatibleOps(checks[i - 1]?.ok ? checks[i - 1]!.outputKinds : [])}
+                    onPick={(opId) => replaceStep(step.id, opId)}
+                    onCancel={() => {
+                      setChanging(null);
+                      focusAfterRender.current = `step-title-${step.id}`;
+                    }}
+                  />
+                )}
                 <ParamForm
                   defs={op.params}
                   values={step.params}
@@ -298,7 +448,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
               </button>
             </>
           ) : (
-            <button type="button" className="btn btn-primary btn-lg" disabled={!canRun} onClick={run}>
+            <button type="button" className="btn btn-primary btn-lg" disabled={!canRun} aria-describedby={blockedBy ? 'run-blocked' : undefined} onClick={run}>
               {items.length > 1 ? `Process ${items.length} files` : 'Process'}
             </button>
           )}
@@ -306,16 +456,26 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
             <LockIcon /> Runs on this device. Nothing is uploaded.
           </span>
         </div>
+        {blockedBy && (
+          <p id="run-blocked" className="run-blocked" data-testid="run-blocked">
+            {blockedBy}
+          </p>
+        )}
         {preflight && !running && <MemoryNotice check={preflight} />}
         {willSpill && !running && !result && (
           <p className="notice" role="status" data-testid="spill-notice">
             Results will be saved in this browser’s storage on your device as they are made, instead of being held in memory, so a long batch doesn’t run out of memory. They are deleted when you clear them, or on your next visit if you close the tab first.
           </p>
         )}
-        {error && <p className="notice notice-error" role="alert">{error}</p>}
+        {error && (
+          <p ref={errorRef} tabIndex={-1} className="notice notice-error" role="alert">
+            {error}
+          </p>
+        )}
         {result && (
           <Results
             result={result}
+            onExported={() => setExported(true)}
             onStored={(f) => extraStored.current.push(f)}
             onUseAsInput={() => {
               setItems(result.outputs.map((file) => withId({ file })));
@@ -325,6 +485,56 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
           />
         )}
       </section>
+      {pageDrag && !running && (
+        <div className="page-drop" aria-hidden="true">
+          <p>Drop to add files</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Why Process can't be pressed yet, in words, or null when it can. */
+function runBlocker(fileCount: number, steps: readonly Step[], checks: ReturnType<typeof checkRecipe>, inputLabel?: string): string | null {
+  if (fileCount === 0) {
+    if (inputLabel) return `Add ${inputLabel} in step 1 to start.`;
+    return steps.length ? 'Add files in step 1 to start.' : 'Add files in step 1, then choose what to do with them in step 2.';
+  }
+  if (steps.length === 0) return 'Choose what to do with these files in step 2.';
+  const bad = checks.findIndex((c) => !c.ok);
+  if (bad >= 0) {
+    const title = registry.get(steps[bad]!.opId)?.title;
+    return `Step ${bad + 1}${title && steps.length > 1 ? ` (${title})` : ''} needs attention: ${checks[bad]!.error}`;
+  }
+  return null;
+}
+
+/** Choose another operation for a step in a recipe. */
+function ChangeStep({ current, ops, onPick, onCancel }: { current: OperationDef; ops: OperationDef[]; onPick: (id: string) => void; onCancel: () => void }) {
+  const options = ops.some((o) => o.id === current.id) ? ops : [current, ...ops];
+  return (
+    <div
+      className="inline-form change-step"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          onCancel();
+        }
+      }}
+    >
+      <label className="inline-form-label">
+        <span>Replace with</span>
+        <select autoFocus value={current.id} onChange={(e) => e.target.value !== current.id && onPick(e.target.value)}>
+          {options.map((op) => (
+            <option key={op.id} value={op.id}>
+              {op.title}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="button" className="btn" onClick={onCancel}>
+        Cancel
+      </button>
     </div>
   );
 }
@@ -415,12 +625,17 @@ function FileRow({ file, first, last, disabled, onMove, onRemove }: { file: Stud
 }
 
 function Suggestions({ kinds, ops, onPick }: { kinds: FileKind[]; ops: OperationDef[]; onPick: (id: string) => void }) {
-  if (kinds.length === 0) return <p className="muted">Add files to see what you can do with them.</p>;
+  if (kinds.length === 0)
+    return (
+      <p id="suggestions" tabIndex={-1} className="muted">
+        Add files to see what you can do with them.
+      </p>
+    );
   const specific = ops.filter((op) => !isUniversal(op));
   const general = ops.filter(isUniversal);
   const distinct = [...new Set(kinds)];
   return (
-    <div>
+    <div id="suggestions" tabIndex={-1} className="suggestions" aria-label="Suggested operations">
       {specific.length > 0 ? (
         <>
           <p className="muted">What would you like to do?</p>
@@ -476,13 +691,14 @@ function AddStep({ ops, onAdd, disabled }: { ops: OperationDef[]; onAdd: (id: st
 function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: Recipe) => void; disabled: boolean }) {
   const { lib, recipes: saved, persistent } = useLibrary();
   const [note, setNote] = useState<string | null>(null);
+  const [naming, setNaming] = useState(false);
   const all: Recipe[] = [...PRESET_RECIPES, ...saved];
 
-  async function save() {
-    const name = window.prompt('Name this recipe', steps.map((s) => registry.require(s.opId).title).join(' → '));
-    if (!name?.trim() || !lib) return;
+  async function save(name: string) {
+    setNaming(false);
+    if (!lib) return;
     try {
-      await lib.saveRecipe({ name: name.trim(), steps: steps.map(({ opId, params }) => ({ opId, params })) });
+      await lib.saveRecipe({ name, steps: steps.map(({ opId, params }) => ({ opId, params })) });
       setNote(persistent ? 'Saved in your library.' : 'Saved for this visit only: this browser is blocking storage.');
     } catch (err) {
       setNote(`Could not save: ${err instanceof Error ? err.message : String(err)}`);
@@ -511,13 +727,31 @@ function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: 
         )}
       </select>
       {steps.length > 0 && (
-        <button type="button" className="btn btn-link" onClick={() => void save()} disabled={disabled || !lib}>
+        <button
+          type="button"
+          className="btn btn-link"
+          aria-expanded={naming}
+          onClick={() => {
+            setNote(null);
+            setNaming((n) => !n);
+          }}
+          disabled={disabled || !lib}
+        >
           Save recipe
         </button>
       )}
       <a className="btn btn-link" href={withBase('/library')} onClick={onLinkClick}>
         Library
       </a>
+      {naming && steps.length > 0 && (
+        <NameForm
+          label="Recipe name"
+          initial={steps.map((s) => registry.require(s.opId).title).join(' → ')}
+          submitLabel="Save"
+          onSubmit={(name) => void save(name)}
+          onCancel={() => setNaming(false)}
+        />
+      )}
       {note && <span className="muted small" role="status">{note}</span>}
     </div>
   );
@@ -543,13 +777,30 @@ function Results({
   result,
   onUseAsInput,
   onStored,
+  onExported,
 }: {
   result: RunResult & { inputBytes: number; inputKinds: FileKind[] };
   onUseAsInput: () => void;
+  /** Called once results are downloaded or saved, so leaving the page no longer needs a warning. */
+  onExported: () => void;
   /** A file this component wrote to storage (the ZIP), so it isn't cleaned up while shown. */
   onStored: (file: StudioFile) => void;
 }) {
   const [zipping, setZipping] = useState(false);
+  // Results appear below the Run button, often off-screen on phones: bring them into view and
+  // move focus to their heading so screen readers announce them and keyboard users continue there.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const el = heading.current;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView?.({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  }, []);
+  const download = (blob: Blob, name: string) => {
+    downloadBlob(blob, name);
+    onExported();
+  };
   const [folderStatus, setFolderStatus] = useState<{ kind: 'busy' | 'ok' | 'error'; text: string } | null>(null);
   // Feature-detected after mount, so the button never flashes in browsers without the API.
   const [folderSupported, setFolderSupported] = useState(false);
@@ -570,6 +821,7 @@ function Results({
       const { saved, renamed } = await saveToFolder(result.outputs, dir, (n) =>
         setFolderStatus({ kind: 'busy', text: `Saving to “${dir.name}”… ${n}/${total}` }),
       );
+      onExported();
       setFolderStatus({
         kind: 'ok',
         text: `Saved ${saved} file${saved === 1 ? '' : 's'} to “${dir.name}”.${renamed ? ` ${renamed} got a new name because a file with that name already existed.` : ''}`,
@@ -595,7 +847,7 @@ function Results({
       );
       const zip = res.outputs[0]!;
       if (zip.stored) onStored(zip);
-      downloadBlob(zip.blob, 'unsent.zip');
+      download(zip.blob, 'unsent.zip');
     } catch (err) {
       setFolderStatus({ kind: 'error', text: `Could not build the ZIP: ${err instanceof Error ? err.message : String(err)}` });
     } finally {
@@ -606,7 +858,7 @@ function Results({
   return (
     <div className="results" aria-live="polite">
       <div className="results-head">
-        <h3>
+        <h3 ref={heading} tabIndex={-1} data-testid="results-heading">
           {result.outputs.length === 0 ? 'Nothing was produced' : `${result.outputs.length} file${result.outputs.length === 1 ? '' : 's'} ready`}
           {result.outputs.length > 0 && (
             <span className="muted small">
@@ -622,7 +874,7 @@ function Results({
             </button>
           )}
           {result.outputs.length === 1 && (
-            <button type="button" className="btn btn-primary" onClick={() => downloadBlob(result.outputs[0]!.blob, result.outputs[0]!.name)}>
+            <button type="button" className="btn btn-primary" onClick={() => download(result.outputs[0]!.blob, result.outputs[0]!.name)}>
               Download {result.outputs[0]!.name}
             </button>
           )}
@@ -676,7 +928,7 @@ function Results({
             <li key={i} className="file-row">
               <span className="file-name" title={f.name}>{f.name}</span>
               <span className="muted small nowrap">{formatBytes(f.blob.size)}</span>
-              <button type="button" className="btn btn-link" onClick={() => downloadBlob(f.blob, f.name)}>Download</button>
+              <button type="button" className="btn btn-link" onClick={() => download(f.blob, f.name)}>Download</button>
             </li>
           ))}
         </ul>

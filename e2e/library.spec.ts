@@ -14,8 +14,15 @@ const storedSettings = (page: Page) =>
       }),
   );
 
-/** Answer the next window.prompt/confirm. */
-const answerDialog = (page: Page, value?: string) => page.once('dialog', (d) => void d.accept(value));
+/** Save the current steps as a recipe through the in-page name form. */
+async function saveRecipe(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Save recipe' }).click();
+  const form = page.getByRole('form', { name: 'Recipe name' });
+  await expect(form.getByRole('textbox', { name: 'Recipe name' })).toBeFocused();
+  await form.getByRole('textbox', { name: 'Recipe name' }).fill(name);
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(form).toHaveCount(0);
+}
 
 test.describe('library: saved recipes', () => {
   test('save a recipe, keep it across reloads, use, rename and delete it', async ({ page }) => {
@@ -23,8 +30,7 @@ test.describe('library: saved recipes', () => {
     await page.goto('./');
     await addFiles(page, [{ name: 'a.png', mimeType: 'image/png', buffer: await makeImage(page, 40, 30, 'image/png') }]);
     await page.getByRole('combobox', { name: 'Load a recipe' }).selectOption({ label: 'Web-ready photos (1920×1080 WebP)' });
-    answerDialog(page, 'My web set');
-    await page.getByRole('button', { name: 'Save recipe' }).click();
+    await saveRecipe(page, 'My web set');
     await expect(page.getByText('Saved in your library.')).toBeVisible();
 
     await page.reload();
@@ -40,11 +46,20 @@ test.describe('library: saved recipes', () => {
     await expect(page.getByRole('heading', { name: 'Convert images' })).toBeVisible();
 
     await page.goto('library');
-    answerDialog(page, 'Renamed set');
     await page.getByRole('button', { name: 'Rename My web set' }).click();
+    const rename = page.getByRole('form', { name: 'New name' });
+    await rename.getByRole('textbox').fill('Renamed set');
+    await rename.getByRole('button', { name: 'Rename' }).click();
     await expect(list).toContainText('Renamed set');
-    answerDialog(page);
+    await expect(page.getByRole('button', { name: 'Rename Renamed set' })).toBeFocused();
+
+    // Escape cancels the check; nothing is deleted.
     await page.getByRole('button', { name: 'Delete Renamed set' }).click();
+    await expect(page.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(list).toContainText('Renamed set');
+    await page.getByRole('button', { name: 'Delete Renamed set' }).click();
+    await page.getByRole('button', { name: 'Yes, delete' }).click();
     await expect(page.getByText('No saved recipes yet.')).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -53,8 +68,7 @@ test.describe('library: saved recipes', () => {
     await page.goto('./');
     await addFiles(page, [{ name: 'a.pdf', mimeType: 'application/pdf', buffer: await makePdf(1) }]);
     await page.getByRole('button', { name: /Rotate PDF pages/ }).click();
-    answerDialog(page, 'Rotate all');
-    await page.getByRole('button', { name: 'Save recipe' }).click();
+    await saveRecipe(page, 'Rotate all');
     // Wait for the write to land before leaving the page.
     await expect(page.getByText('Saved in your library.')).toBeVisible();
     await page.goto('library');
@@ -144,8 +158,8 @@ test.describe('library: history', () => {
     await page.goto('library');
     await expect(runs.getByRole('listitem')).toHaveCount(1);
 
-    answerDialog(page);
     await page.getByRole('button', { name: 'Clear history' }).click();
+    await page.getByRole('button', { name: 'Yes, clear' }).click();
     await expect(page.getByText('History is off. Runs are not recorded.')).toBeVisible();
   });
 });
