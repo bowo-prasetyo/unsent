@@ -1,43 +1,52 @@
 :root {
-  --bg: #f6f7f9;
+  /* "Ink on paper". Brand colours are in src/brand/brand.ts; usage rules in docs/BRAND.md. */
+  --bg: #f7f5f0; /* paper */
   --surface: #ffffff;
-  --surface-2: #f0f2f6;
-  --border: #dde1e8;
-  --text: #16191f;
-  --muted: #5b6372;
-  /* Brand: "ink" (accent) and "seal" (the wax seal on the mark). See docs/BRAND.md. */
-  --accent: #3b4cca;
+  --surface-2: #f0ede6;
+  --border: #e3dfd5;
+  --border-strong: #8f8a80; /* form controls: 3:1 against surfaces */
+  --text: #1b1d26;
+  --muted: #5c6070;
+  --accent: #3542b5; /* ink */
+  --accent-hover: #2b379c;
   --accent-text: #ffffff;
-  --accent-soft: #e8eafa;
-  --seal: #c8431f;
+  --accent-soft: #eceefb;
+  --seal: #b93c19; /* the one warm accent, large text and marks only */
+  --seal-soft: #fbeae4;
   --danger: #b42318;
   --danger-soft: #fdecea;
   --warn: #8a5a00;
-  --warn-soft: #fff5db;
-  --ok: #1d7a46;
-  --radius: 10px;
-  --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 8%);
+  --warn-soft: #fff4d9;
+  --ok: #1e7a4b;
+  --ok-soft: #e5f4ec;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgb(27 29 38 / 5%), 0 2px 6px rgb(27 29 38 / 5%);
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1115;
-    --surface: #171a21;
-    --surface-2: #1e222b;
-    --border: #2c313c;
-    --text: #e8eaee;
-    --muted: #9aa3b2;
-    --accent: #9aa5ff;
+    --bg: #0f111a; /* night */
+    --surface: #171a26;
+    --surface-2: #1e2231;
+    --border: #2d3247;
+    --border-strong: #5f6582;
+    --text: #ecebe6;
+    --muted: #a2a6b8;
+    --accent: #a6aeff;
+    --accent-hover: #bcc2ff;
     --accent-text: #0b1020;
-    --accent-soft: #1e2347;
-    --seal: #ff8a65;
+    --accent-soft: #242b54;
+    --seal: #ff9270;
+    --seal-soft: #3a1d15;
     --danger: #ff8a80;
     --danger-soft: #3a1714;
     --warn: #f5c46b;
     --warn-soft: #33270f;
     --ok: #6fd39b;
+    --ok-soft: #12291d;
     --shadow: none;
   }
 }
@@ -60,6 +69,15 @@ body {
 
 a {
   color: var(--accent);
+  text-underline-offset: 0.15em;
+}
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
 }
 
 h1,
@@ -94,7 +112,11 @@ h3 {
   gap: 12px;
   max-width: 960px;
   margin: 0 auto;
-  padding: 14px 16px;
+  padding: 16px;
+}
+.logo {
+  display: block;
+  flex: none;
 }
 .brand-lockup {
   display: flex;
@@ -109,15 +131,11 @@ h3 {
   color: var(--text);
   text-decoration: none;
 }
-.wordmark {
-  font-weight: 750;
-  font-size: 1.2rem;
-  letter-spacing: -0.02em;
-}
 .tagline {
   color: var(--muted);
   font-size: 0.85rem;
-  padding-top: 3px;
+  padding: 3px 0 0 12px;
+  border-left: 1px solid var(--border);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -129,23 +147,35 @@ h3 {
 }
 .hero-accent {
   color: var(--seal);
+  white-space: nowrap;
 }
 .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--ok);
-  border: 1px solid currentColor;
+  background: var(--ok-soft);
   border-radius: 999px;
-  padding: 2px 10px;
+  padding: 3px 10px;
   white-space: nowrap;
+}
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .hero {
   padding: 24px 0 20px;
 }
 .hero h1 {
-  font-size: clamp(1.6rem, 4vw, 2.3rem);
-  letter-spacing: -0.02em;
+  font-size: clamp(1.75rem, 4.5vw, 2.6rem);
+  letter-spacing: -0.03em;
+  font-weight: 750;
 }
 .lead {
   color: var(--muted);
@@ -194,10 +224,11 @@ h3 {
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 7px 14px;
   cursor: pointer;
   min-height: 36px;
+  transition: background-color 0.12s, border-color 0.12s;
 }
 .btn:hover:not(:disabled) {
   background: var(--surface-2);
@@ -220,8 +251,8 @@ input:focus-visible {
   font-weight: 600;
 }
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent);
-  filter: brightness(1.08);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 .btn-lg {
   padding: 10px 22px;
@@ -252,7 +283,7 @@ input:focus-visible {
 
 /* Drop zone */
 .dropzone {
-  border: 2px dashed var(--border);
+  border: 2px dashed color-mix(in srgb, var(--border-strong) 50%, var(--border));
   border-radius: var(--radius);
   padding: 32px 16px;
   text-align: center;
@@ -269,6 +300,7 @@ input:focus-visible {
 }
 .dropzone-over {
   border-color: var(--accent);
+  border-style: solid;
   background: var(--accent-soft);
 }
 .dropzone-compact {
@@ -473,8 +505,8 @@ select {
   width: 100%;
   min-height: 36px;
   padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
 }

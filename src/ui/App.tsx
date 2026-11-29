@@ -5,6 +5,7 @@ import { pageMeta, landingFor, SITE_NAME, TAGLINE } from './meta';
 import { homePath, landingPath, onLinkClick, toolPath, useRoute, withBase, type Route } from './router';
 import { registry } from './runtime';
 import { LibraryPage } from './LibraryPage';
+import { Logo } from './Logo';
 import { Workspace } from './Workspace';
 
 /** `path` is passed when pre-rendering at build time; in the browser the URL decides. */
@@ -28,8 +29,7 @@ export function App({ path }: { path?: string }) {
       <header className="site-header">
         <div className="brand-lockup">
           <a href={homePath()} className="brand" onClick={onLinkClick}>
-            <img src={withBase('/favicon.svg')} alt="" width="28" height="28" />
-            <span className="wordmark">{SITE_NAME}</span>
+            <Logo />
           </a>
           <span className="tagline">{TAGLINE}</span>
         </div>

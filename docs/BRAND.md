@@ -19,27 +19,63 @@ A quiet, trustworthy workshop: capable, local and honest. It is never flashy and
 
 ## The mark
 
-A sealed envelope on an ink-blue tile (`public/favicon.svg`). The letter is ready, but it stays with you. The wax seal is the one warm accent.
+A sealed envelope on an ink tile. The letter is ready, but it stays with you. The wax seal is the one warm accent.
 
-- Use the mark with at least 4 px of clear space, at 16 px or larger.
-- Don't recolour the seal, add a paper plane or arrow, or show the envelope open or in motion. The mark is about staying put.
+| File | Use |
+|---|---|
+| `docs/brand/logo.svg` | The lockup (mark + wordmark) on light backgrounds |
+| `docs/brand/logo-dark.svg` | The lockup on dark backgrounds |
+| `docs/brand/mark.svg` | The mark alone, 48 px and up |
+| `public/favicon.svg`, `favicon.ico` | Favicons: a bolder version for 16–32 px (thicker flap, larger seal, no ring) |
+| `public/icon-192.png`, `icon-512.png` | App icons (web app manifest) |
+| `public/icon-maskable-512.png`, `apple-touch-icon.png` | Full-bleed versions for Android adaptive icons and iOS, which crop the corners themselves |
+| `public/og-image.png` | The social preview (1200 × 630) |
 
-## Colour
+Rules:
+- Leave clear space around the mark of at least a quarter of its height. Don't use it smaller than 16 px.
+- Don't recolour the tile or the seal, add a paper plane or arrow, or show the envelope open or in motion. The mark is about staying put.
+- Use the small version below 48 px and the standard one above.
+
+## The wordmark
+
+**unsent**, lowercase, outlined from Inter Display SemiBold with slightly tightened spacing, so the logo looks the same everywhere without loading a font. Lowercase keeps it quiet and friendly. In running text the name is still written **Unsent**.
+
+In the lockup, the wordmark's x-height is centred on the seal, and the gap between mark and wordmark is a quarter of the mark's height.
+
+## Colour: "ink on paper"
+
+The light theme is warm paper with ink. The dark theme is night with paper-white text. Every text colour below meets WCAG AA (4.5:1) on the backgrounds it's used on, and form-control borders meet 3:1.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| Ink (`--accent`) | `#3b4cca` | `#9aa5ff` | Links, primary buttons, mark tile |
-| Seal (`--seal`) | `#c8431f` | `#ff8a65` | One accent per screen at most (e.g. "Nothing sent."), large text only |
-| Seal (mark) | `#e4572e` | — | Only inside the mark |
+| Background (`--bg`) | `#f7f5f0` paper | `#0f111a` night | Page |
+| Surface (`--surface`) | `#ffffff` | `#171a26` | Panels, inputs |
+| Text (`--text`) | `#1b1d26` | `#ecebe6` | Body text |
+| Muted (`--muted`) | `#5c6070` | `#a2a6b8` | Secondary text |
+| Ink (`--accent`) | `#3542b5` | `#a6aeff` | Links, primary buttons, focus rings |
+| Seal (`--seal`) | `#b93c19` | `#ff9270` | One accent per screen at most (e.g. "Nothing sent."), large text only |
+| Control border (`--border-strong`) | `#8f8a80` | `#5f6582` | Inputs and selects |
+| OK (`--ok`) | `#1e7a4b` | `#6fd39b` | "On-device" badge, success |
 
-Status colours (ok, warn, danger) stay as they are in `src/ui/styles.css`. Seal is not an error colour, so don't use it for warnings.
+Fixed artwork colours (the mark's tile `#3542b5`, envelope `#fffdf8`, flap `#c5caf0`, seal `#e0522b`) are in `src/brand/brand.ts`. Warning and danger colours are in `src/ui/styles.css`. Seal is never an error colour.
 
 ## Type
 
-System UI font. The wordmark is weight 750 with −0.02em letter spacing. Headings are tight (−0.02em). Body text is regular.
+The UI uses the system font. Headings are bold with tight letter spacing (−0.03em for the hero). Body text is regular.
+
+## Changing the brand
+
+`src/brand/brand.ts` is the single source: name, tagline, colours, mark and wordmark. After changing it, run:
+
+```bash
+node scripts/make-brand-assets.ts
+```
+
+That redraws every file in the table above (it needs Node 22.18+ and the Playwright Chromium). A unit test fails if the committed SVGs no longer match the source. `scripts/outline-wordmark.py` regenerates the wordmark outline from Inter Display.
 
 ## In code
 
-- Display name and tagline: `SITE_NAME` and `TAGLINE` in `src/ui/meta.ts`. Use those; don't hard-code the name.
+- Name and tagline: `BRAND_NAME` and `TAGLINE` in `src/brand/brand.ts` (re-exported as `SITE_NAME` and `TAGLINE` by `src/ui/meta.ts`). Use those; don't hard-code the name.
+- The header logo is `src/ui/Logo.tsx`, drawn inline so the wordmark follows the theme's text colour.
 - User-facing file names use `unsent` (`unsent.zip`, `unsent-recipes.json`).
 - **Internal identifiers keep the `file-studio` prefix:** the IndexedDB database, the `file-studio-recipes` export format, the service-worker cache, the OPFS folder, worker names and the BroadcastChannel. Renaming them would cut users off from their saved recipes and history.
