@@ -108,6 +108,8 @@ export interface FileFailure {
 }
 
 export interface RunProgress {
+  /** Progress of invocations still running, summed (each 0..1). Lets a single huge file show movement. */
+  partial?: number;
   step: number;
   stepCount: number;
   done: number;
@@ -151,13 +153,23 @@ export async function runStep(
   options.onProgress?.({ step: stepIndex, stepCount, done, total: groups.length });
 
   let next = 0;
+  const inFlight = new Map<number, number>();
+  const report = () => {
+    let partial = 0;
+    for (const f of inFlight.values()) partial += f;
+    options.onProgress?.({ step: stepIndex, stepCount, done, total: groups.length, partial });
+  };
   const worker = async () => {
     while (next < groups.length) {
       if (signal.aborted) throw new AbortError();
       const index = next++;
       const group = groups[index]!;
       try {
-        const res = await executor.execute(op.id, group, step.params, signal);
+        inFlight.set(index, 0);
+        const res = await executor.execute(op.id, group, step.params, signal, (f) => {
+          inFlight.set(index, f);
+          report();
+        });
         results[index] = res.outputs;
         res.warnings.forEach((w) => warnings.add(w));
       } catch (err) {
@@ -166,8 +178,9 @@ export async function runStep(
         const label = groupsAll(op) ? `${group.length} files` : group[0]!.name;
         failures.push({ step: stepIndex, file: label, error: err instanceof Error ? err.message : String(err) });
       }
+      inFlight.delete(index);
       done++;
-      options.onProgress?.({ step: stepIndex, stepCount, done, total: groups.length });
+      report();
     }
   };
 

@@ -12,13 +12,13 @@ Live at https://bowo-prasetyo.github.io/files/
 | Module | Operations |
 |---|---|
 | PDF | Merge, split, rotate, reorder/extract, delete pages |
-| Images | Resize (fit / cover / stretch), convert (PNG, JPEG, WebP; reads GIF, BMP, AVIF), compress |
+| Images | Resize (fit / cover / stretch), convert (PNG, JPEG, WebP, AVIF; reads GIF, BMP), compress with MozJPEG/OxiPNG, remove photo metadata losslessly |
 | Archives | Create ZIP, extract ZIP (with zip-slip and zip-bomb protection), list ZIP contents |
 | Data | Convert between Excel (XLSX), CSV, JSON, XML and YAML, or reformat (keeps `00123` and IDs exact); export every Excel sheet; combine files into one workbook |
-| Files | Batch rename with patterns, checksums (SHA-256/1/512, MD5, CRC-32; `sha256sum`-compatible), file info (true type, dimensions, PDF details, EXIF and GPS) |
+| Files | Batch rename with patterns, streaming checksums for files of any size (SHA-256/1/512, MD5, CRC-32; `sha256sum`-compatible), file info (true type, dimensions, PDF details, EXIF and GPS) |
 
 - **Universal drop:** files are identified by content, and only the operations that apply are offered.
-- **Batch:** runs on a pool of Web Workers. A failure in one file never fails the batch. Results download as a ZIP.
+- **Batch:** runs on a pool of Web Workers. A failure in one file never fails the batch. Results download as a ZIP, or are saved straight into a folder (Chromium-based browsers).
 - **Recipes:** linear pipelines, type-checked before they run, with presets that can be saved.
 - **Private and offline:** a strict Content-Security-Policy, no third-party requests, and a service worker that precaches everything.
 - **Fidelity:** PDF metadata is preserved, and JPEG EXIF and ICC profiles survive re-encoding. When something cannot be preserved, the app says so.
@@ -75,7 +75,7 @@ The tool page, drag-and-drop suggestion, settings form, batch support and recipe
 ```
 src/core/            registry, params, detection, pipeline runner, executors, worker pool, ZIP, reports
 src/modules/pdf/     page ranges, pdf-lib helpers, operations (+ lazy impl)
-src/modules/image/   geometry, JPEG metadata/EXIF, header sizes, canvas backend, operations
+src/modules/image/   geometry, JPEG metadata/EXIF, lossless metadata removal, header sizes, canvas + WASM encoders, operations
 src/modules/archive/ ZIP central-directory reader, create/extract/inspect
 src/modules/data/    JSON value model, CSV/JSON/XML/YAML parse + serialise, XLSX reader/writer (+ test corpus)
 src/modules/files/   rename patterns, digests (MD5/CRC-32/SHA), file info

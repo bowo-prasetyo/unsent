@@ -32,5 +32,17 @@ self.addEventListener('fetch', (event) => {
   }
   // ignoreVary: module scripts are CORS requests and servers often send "Vary: Origin",
   // which would otherwise make every precached script miss.
-  event.respondWith(caches.match(request, { cacheName: CACHE, ignoreVary: true }).then((hit) => hit ?? fetch(request)));
+  event.respondWith(
+    caches.match(request, { cacheName: CACHE, ignoreVary: true }).then(async (hit) => {
+      if (hit) return hit;
+      const response = await fetch(request);
+      // Built assets have content hashes in their names, so they never change: cache them on
+      // first use. This is how the large, optional WebAssembly codecs become available offline.
+      if (response.ok && new URL(request.url).pathname.includes('/assets/')) {
+        const copy = response.clone();
+        event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
+      }
+      return response;
+    }),
+  );
 });

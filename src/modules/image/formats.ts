@@ -1,7 +1,7 @@
 import type { EncodableImageKind, FileKind } from '../../core/types';
 
-/** Formats the canvas backend can write; anything else (GIF, BMP, AVIF) is written as PNG. */
+/** The format to write. "same" keeps the input format when it can be written; GIF and BMP become PNG. */
 export function outputFormatFor(input: FileKind, requested: string): EncodableImageKind {
-  if (requested === 'png' || requested === 'jpeg' || requested === 'webp') return requested;
-  return input === 'jpeg' || input === 'webp' || input === 'png' ? input : 'png';
+  if (requested === 'png' || requested === 'jpeg' || requested === 'webp' || requested === 'avif') return requested;
+  return input === 'jpeg' || input === 'webp' || input === 'png' || input === 'avif' ? input : 'png';
 }

@@ -21,15 +21,31 @@ export interface ImageJob {
   /** Fill colour for formats without transparency (JPEG). */
   background: string;
   metadata: 'keep' | 'strip';
+  /** browser: fast built-in canvas encoders. wasm: MozJPEG/libwebp/OxiPNG/libavif, smaller files. */
+  encoder: 'browser' | 'wasm';
 }
 
 const hasDom = (): boolean => typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined';
 
-async function encode(canvas: OffscreenCanvas, format: EncodableImageKind, quality: number): Promise<Blob> {
+async function encodeWithWasm(canvas: OffscreenCanvas, format: EncodableImageKind, quality: number): Promise<Blob> {
+  const { encodeWasm } = await import('./codecs');
+  const pixels = context(canvas).getImageData(0, 0, canvas.width, canvas.height);
+  const bytes = await encodeWasm(format, pixels, quality);
+  return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: mimeFor(format) });
+}
+
+async function encode(canvas: OffscreenCanvas, format: EncodableImageKind, quality: number, encoder: ImageJob['encoder'], ctx: RunContext): Promise<Blob> {
+  // AVIF has no canvas encoder anywhere. For WebP, browsers that can write it already use
+  // libwebp, so WASM gives the same size, only slower (measured: identical bytes-per-image in
+  // Chromium); it is only used where the browser can't write WebP (Safari).
+  if (format === 'avif' || (encoder === 'wasm' && format !== 'webp')) return encodeWithWasm(canvas, format, quality);
   const type = mimeFor(format);
   const blob = await canvas.convertToBlob({ type, quality: format === 'png' ? undefined : quality });
   // Browsers that cannot encode a type (e.g. Safari and WebP) silently return PNG instead.
-  if (blob.type !== type) throw new Error(`This browser cannot encode ${format.toUpperCase()} images. Try PNG or JPEG instead.`);
+  if (blob.type !== type) {
+    ctx.warn(`This browser cannot write ${format.toUpperCase()} itself, so the WebAssembly encoder was used.`);
+    return encodeWithWasm(canvas, format, quality);
+  }
   return blob;
 }
 
@@ -92,7 +108,7 @@ export async function processImage(input: StudioFile, job: ImageJob, ctx: RunCon
       throwIfAborted(ctx.signal);
     }
 
-    let blob = await encode(canvas, job.format, job.quality);
+    let blob = await encode(canvas, job.format, job.quality, job.encoder, ctx);
 
     if (carryMeta) {
       const bytes = injectMetadata(new Uint8Array(await blob.arrayBuffer()), sourceMeta);

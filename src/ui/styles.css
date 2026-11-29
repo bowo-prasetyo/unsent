@@ -521,6 +521,9 @@ input[aria-invalid='true'] {
   background: var(--warn-soft);
   color: var(--warn);
 }
+.notice-ok {
+  color: var(--ok);
+}
 .notice-error {
   background: var(--danger-soft);
   color: var(--danger);

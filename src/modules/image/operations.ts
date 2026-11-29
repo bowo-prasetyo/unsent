@@ -51,7 +51,21 @@ const formatOptions = [
   { value: 'webp', label: 'WebP' },
   { value: 'jpeg', label: 'JPEG' },
   { value: 'png', label: 'PNG' },
+  { value: 'avif', label: 'AVIF (smallest, slower)' },
 ] as const;
+
+const encoderParam = (defaultValue: 'browser' | 'wasm'): ParamDef => ({
+  key: 'encoder',
+  type: 'select',
+  label: 'Encoder',
+  help: 'Smallest uses MozJPEG and OxiPNG: JPEGs about a third smaller, PNGs about 40% smaller, but slower.',
+  default: defaultValue,
+  options: [
+    { value: 'browser', label: 'Fast' },
+    { value: 'wasm', label: 'Smallest files' },
+  ],
+  visibleWhen: (v) => v.format !== 'avif',
+});
 
 function job(params: ParamValues, format: ImageJob['format'], resize?: ImageJob['resize']): ImageJob {
   return {
@@ -60,6 +74,7 @@ function job(params: ParamValues, format: ImageJob['format'], resize?: ImageJob[
     quality: Number(params.quality ?? 80) / 100,
     background: String(params.background ?? '#ffffff'),
     metadata: params.metadata === 'strip' ? 'strip' : 'keep',
+    encoder: params.encoder === 'wasm' ? 'wasm' : 'browser',
   };
 }
 
@@ -89,6 +104,7 @@ export const resizeImage: OperationDef = {
     { key: 'enlarge', type: 'boolean', label: 'Allow enlarging smaller images', default: false },
     { ...qualityParam, default: 90 },
     metadataParam,
+    encoderParam('browser'),
   ],
   outputKind: (input) => outputFormatFor(input, 'same'),
   async run([input], params, ctx) {
@@ -106,7 +122,7 @@ export const convertImage: OperationDef = {
   id: 'image.convert',
   module: MODULE,
   title: 'Convert images',
-  description: 'Convert between PNG, JPEG and WebP. Reads GIF, BMP and AVIF too.',
+  description: 'Convert between PNG, JPEG, WebP and AVIF. Reads GIF and BMP too.',
   keywords: ['format', 'png to jpg', 'jpg to png', 'webp', 'to webp', 'avif', 'bmp', 'gif', 'change format'],
   accepts,
   cardinality: 'each',
@@ -122,6 +138,7 @@ export const convertImage: OperationDef = {
     { ...qualityParam, visibleWhen: notPng },
     backgroundParam,
     metadataParam,
+    encoderParam('browser'),
   ],
   outputKind: (input, params) => outputFormatFor(input, String(params.format)),
   async run([input], params, ctx) {
@@ -143,6 +160,7 @@ export const compressImage: OperationDef = {
     { ...qualityParam, default: 70, visibleWhen: notPng },
     { ...backgroundParam, visibleWhen: (v) => v.format === 'jpeg' },
     metadataParam,
+    encoderParam('wasm'),
   ],
   outputKind: (input, params) => outputFormatFor(input, String(params.format)),
   async run([input], params, ctx) {
@@ -161,4 +179,51 @@ export const compressImage: OperationDef = {
   },
 };
 
-export const imageOperations: OperationDef[] = [resizeImage, convertImage, compressImage];
+export const stripImageMetadata: OperationDef = {
+  id: 'image.strip-metadata',
+  module: MODULE,
+  title: 'Remove photo metadata',
+  description: 'Remove GPS location, camera details and other hidden data from JPEG, PNG and WebP images without re-compressing them: the picture stays exactly the same.',
+  keywords: ['remove exif', 'strip metadata', 'gps', 'location', 'privacy', 'clean photo', 'exif remover', 'xmp', 'lossless'],
+  accepts: ['jpeg', 'png', 'webp'],
+  cardinality: 'each',
+  params: [
+    {
+      key: 'keepOrientation',
+      type: 'boolean',
+      label: 'Keep orientation',
+      help: 'Phone photos often rely on it to display upright. Only this one value is kept.',
+      default: true,
+    },
+    {
+      key: 'keepColorProfile',
+      type: 'boolean',
+      label: 'Keep colour profile',
+      help: 'Removing it can change how colours look. It contains no personal data.',
+      default: true,
+    },
+  ],
+  outputKind: (input) => input,
+  async run([input], params, ctx) {
+    const { stripMetadata } = await import('./stripMetadata');
+    const bytes = new Uint8Array(await input!.blob.arrayBuffer());
+    let result;
+    try {
+      result = stripMetadata(input!.kind as 'jpeg' | 'png' | 'webp', bytes, {
+        keepOrientation: Boolean(params.keepOrientation),
+        keepColorProfile: Boolean(params.keepColorProfile),
+      });
+    } catch (err) {
+      throw new Error(`"${input!.name}" could not be read: ${err instanceof Error ? err.message : String(err)}`);
+    }
+    if (result.removed.length === 0) {
+      ctx.warn('Some images had no metadata to remove and are unchanged.');
+      return [input!];
+    }
+    // One message per kind of data, so a batch summary reads "Removed GPS location", not 200 lines.
+    for (const r of result.removed) ctx.warn(`Removed ${r}.`);
+    return [{ ...input!, blob: new Blob([result.bytes as Uint8Array<ArrayBuffer>], { type: input!.blob.type }) }];
+  },
+};
+
+export const imageOperations: OperationDef[] = [resizeImage, convertImage, compressImage, stripImageMetadata];

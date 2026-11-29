@@ -14,8 +14,13 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@jsquash/avif": "^2.1.1",
+    "@jsquash/jpeg": "^1.6.0",
+    "@jsquash/oxipng": "^2.3.0",
+    "@jsquash/webp": "^1.5.0",
     "fast-xml-parser": "^5.12.1",
     "fflate": "^0.8.3",
+    "hash-wasm": "^4.13.0",
     "papaparse": "^5.7.1",
     "pdf-lib": "^1.17.1",
     "react": "^19.3.1",

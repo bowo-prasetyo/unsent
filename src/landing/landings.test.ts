@@ -51,7 +51,7 @@ describe('landing catalogue', () => {
   });
 
   it('conversion pages preset the target format and match their slug', () => {
-    const fmt = { jpg: 'jpeg', png: 'png', webp: 'webp', json: 'json', csv: 'csv', xml: 'xml', yaml: 'yaml', excel: 'xlsx' } as Record<string, string>;
+    const fmt = { jpg: 'jpeg', png: 'png', webp: 'webp', avif: 'avif', json: 'json', csv: 'csv', xml: 'xml', yaml: 'yaml', excel: 'xlsx' } as Record<string, string>;
     for (const l of LANDINGS.filter((x) => /-to-/.test(x.slug) && x.opId === 'data.convert' || /-to-/.test(x.slug) && x.opId === 'image.convert')) {
       const to = l.slug.split('-to-')[1]!;
       expect(l.params?.to ?? l.params?.format, l.slug).toBe(fmt[to]);

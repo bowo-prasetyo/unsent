@@ -6,6 +6,7 @@ interface Pending {
   resolve: (r: ExecuteResult) => void;
   reject: (e: Error) => void;
   worker: Worker;
+  onProgress?: (fraction: number) => void;
 }
 
 /**
@@ -40,13 +41,13 @@ export class WorkerPoolExecutor implements Executor {
     return this.workers.reduce((best, w) => (this.load.get(w)! < this.load.get(best)! ? w : best));
   }
 
-  execute(opId: string, inputs: StudioFile[], params: ParamValues, signal: AbortSignal): Promise<ExecuteResult> {
+  execute(opId: string, inputs: StudioFile[], params: ParamValues, signal: AbortSignal, onProgress?: (f: number) => void): Promise<ExecuteResult> {
     if (signal.aborted) return Promise.reject(new AbortError());
     const id = this.nextId++;
     const worker = this.pick();
     this.load.set(worker, this.load.get(worker)! + 1);
     return new Promise<ExecuteResult>((resolve, reject) => {
-      this.pending.set(id, { resolve, reject, worker });
+      this.pending.set(id, { resolve, reject, worker, onProgress });
       const onAbort = () => {
         worker.postMessage({ type: 'cancel', id } satisfies WorkerRequest);
         this.settle(id)?.reject(new AbortError());
@@ -65,6 +66,10 @@ export class WorkerPoolExecutor implements Executor {
   }
 
   private onMessage(_worker: Worker, msg: WorkerResponse): void {
+    if (msg.type === 'progress') {
+      this.pending.get(msg.id)?.onProgress?.(msg.fraction);
+      return;
+    }
     const p = this.settle(msg.id);
     if (!p) return;
     if (msg.type === 'done') p.resolve({ outputs: msg.outputs, warnings: msg.warnings });

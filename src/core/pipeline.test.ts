@@ -31,6 +31,13 @@ const registry = new OperationRegistry().register(
   }),
   fakeOp({ id: 't.zip-only', accepts: ['zip'] }),
   fakeOp({
+    id: 't.chunked',
+    run: async (inputs, _p, ctx) => {
+      for (const f of [0.25, 0.5, 0.75]) ctx.progress(f);
+      return inputs;
+    },
+  }),
+  fakeOp({
     id: 't.slow',
     run: async (inputs, _p, ctx) => {
       await new Promise((r) => setTimeout(r, 20));
@@ -112,5 +119,13 @@ describe('running', () => {
 
   it('refuses to run a recipe that does not type-check', async () => {
     await expect(runRecipe(registry, executor, [{ opId: 't.zip-only', params: {} }], [textFile('a', '')])).rejects.toThrow(/does not accept/);
+  });
+
+  it('reports progress inside a running invocation', async () => {
+    const seen: number[] = [];
+    await runStep(registry, executor, { opId: 't.chunked', params: {} }, [textFile('big', 'x')], {
+      onProgress: (p) => seen.push(p.done + (p.partial ?? 0)),
+    });
+    expect(seen).toEqual([0, 0.25, 0.5, 0.75, 1]);
   });
 });
