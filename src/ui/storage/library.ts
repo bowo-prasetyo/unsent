@@ -9,6 +9,7 @@
  * can say that nothing will be kept.
  */
 import type { Recipe, RecipeStep } from '../../core/pipeline';
+import type { DiskSetting } from '../../core/spill';
 import type { FileKind } from '../../core/types';
 
 export interface SavedRecipe extends Recipe {
@@ -34,9 +35,11 @@ export interface HistoryEntry {
 
 export interface Settings {
   keepHistory: boolean;
+  /** Write results of large batches to on-device storage instead of memory. */
+  resultsOnDisk: DiskSetting;
 }
 
-export const DEFAULT_SETTINGS: Settings = { keepHistory: true };
+export const DEFAULT_SETTINGS: Settings = { keepHistory: true, resultsOnDisk: 'auto' };
 /** History is a convenience, not an archive. */
 export const MAX_HISTORY = 200;
 /** File names kept per run; enough to recognise it. */

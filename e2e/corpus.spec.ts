@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
-import { extractMetadata } from '../src/modules/image/jpegMetadata';
+import { extractMetadata, hasExifThumbnail, isExif, readExifSummary, readSegments } from '../src/modules/image/jpegMetadata';
 import { addFiles, collectErrors, downloadBytes, imageSize } from './helpers';
 
 /** Real-world samples from test/corpus (see its README). */
@@ -50,5 +50,38 @@ test.describe('real-world files', () => {
     const doc = await PDFDocument.load(await downloadBytes(await downloadPromise));
     expect(doc.getPages().map((p) => p.getRotation().angle)).toEqual([90]);
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('camera photos', () => {
+  const camera = (name: string) => readFileSync(new URL(`../test/corpus/camera/${name}`, import.meta.url));
+
+  test('removing metadata from a camera photo takes out camera, date, thumbnail and comment', async ({ page }) => {
+    await page.goto('tools/remove-photo-metadata');
+    await addFiles(page, [{ name: 'dinner.jpg', mimeType: 'image/jpeg', buffer: camera('sanyo-vpcsx550.jpg') }]);
+    await page.getByRole('button', { name: 'Process' }).click();
+    for (const what of ['camera details', 'date taken', 'embedded thumbnail', 'comments']) await expect(page.getByText(`Removed ${what}.`)).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download dinner.jpg' }).click();
+    const out = new Uint8Array(await downloadBytes(await downloadPromise));
+    expect(extractMetadata(out).exif).toBeUndefined();
+    expect(Buffer.from(out).includes(Buffer.from('SANYO'))).toBe(false);
+    expect(Buffer.from(out).includes(Buffer.from('goats cheese'))).toBe(false);
+    expect(await imageSize(page, out)).toEqual({ width: 640, height: 480, type: 'jpeg' });
+  });
+
+  test('resizing keeps the camera details but not the original thumbnail', async ({ page }) => {
+    await page.goto('tools/image.resize');
+    await addFiles(page, [{ name: 'nikon.jpg', mimeType: 'image/jpeg', buffer: camera('nikon-e950.jpg') }]);
+    await page.getByLabel('Width').fill('400');
+    await page.getByLabel('Height').fill('0');
+    await page.getByRole('button', { name: 'Process' }).click();
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download nikon.jpg' }).click();
+    const out = new Uint8Array(await downloadBytes(await downloadPromise));
+    expect(await imageSize(page, out)).toEqual({ width: 400, height: 300, type: 'jpeg' });
+    const exif = readSegments(out).find(isExif)!;
+    expect(readExifSummary(exif.bytes)).toMatchObject({ make: 'NIKON', model: 'E950', taken: '2001:04:06 11:51:40' });
+    expect(hasExifThumbnail(exif.bytes)).toBe(false);
   });
 });

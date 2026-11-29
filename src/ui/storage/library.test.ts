@@ -48,9 +48,10 @@ describe.each([
 
   it('has settings with defaults', async () => {
     const lib = await make();
-    expect(await lib.getSettings()).toEqual({ keepHistory: true });
-    expect(await lib.setSettings({ keepHistory: false })).toEqual({ keepHistory: false });
-    expect(await lib.getSettings()).toEqual({ keepHistory: false });
+    expect(await lib.getSettings()).toEqual({ keepHistory: true, resultsOnDisk: 'auto' });
+    expect(await lib.setSettings({ keepHistory: false })).toEqual({ keepHistory: false, resultsOnDisk: 'auto' });
+    expect(await lib.setSettings({ resultsOnDisk: 'always' })).toEqual({ keepHistory: false, resultsOnDisk: 'always' });
+    expect(await lib.getSettings()).toEqual({ keepHistory: false, resultsOnDisk: 'always' });
   });
 
   it('notifies subscribers of changes', async () => {

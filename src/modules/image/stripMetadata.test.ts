@@ -133,3 +133,30 @@ describe('stripWebp', () => {
     expect(v.getUint32(4, true)).toBe(bytes.length - 8);
   });
 });
+
+describe('JFIF thumbnails', () => {
+  const sos = [0xff, 0xda, 0, 8, 1, 1, 0, 0, 0x3f, 0, 0x12, 0x34, 0xff, 0xd9];
+  const jfif = (thumb: number[]) => {
+    const payload = [0x4a, 0x46, 0x49, 0x46, 0, 1, 2, 0, 0, 72, 0, 72, thumb.length ? 1 : 0, thumb.length ? 1 : 0, ...thumb];
+    return [0xff, 0xe0, (payload.length + 2) >> 8, (payload.length + 2) & 0xff, ...payload];
+  };
+  const jpeg = (...segs: number[][]) => new Uint8Array([0xff, 0xd8, ...segs.flat(), ...sos]);
+
+  it('keeps JFIF but drops a thumbnail inside it', () => {
+    const { bytes, removed } = stripJpeg(jpeg(jfif([255, 0, 0])), { keepOrientation: true, keepColorProfile: true });
+    expect(removed).toEqual(['embedded thumbnail']);
+    expect([...bytes]).toEqual([...jpeg(jfif([]))]);
+  });
+
+  it('leaves plain JFIF alone', () => {
+    const input = jpeg(jfif([]));
+    expect(stripJpeg(input, { keepOrientation: true, keepColorProfile: true })).toEqual({ bytes: input, removed: [] });
+  });
+
+  it('drops a JFXX thumbnail extension', () => {
+    const jfxx = [0xff, 0xe0, 0, 10, 0x4a, 0x46, 0x58, 0x58, 0, 0x10, 0xff, 0xd8];
+    const { bytes, removed } = stripJpeg(jpeg(jfif([]), jfxx), { keepOrientation: true, keepColorProfile: true });
+    expect(removed).toEqual(['embedded thumbnail']);
+    expect([...bytes]).toEqual([...jpeg(jfif([]))]);
+  });
+});

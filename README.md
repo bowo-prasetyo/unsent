@@ -21,6 +21,7 @@ Live at https://bowo-prasetyo.github.io/files/
 - **Batch:** runs on a pool of Web Workers. A failure in one file never fails the batch. Results download as a ZIP, or are saved straight into a folder (Chromium-based browsers).
 - **Recipes and library:** linear pipelines, type-checked before they run. Save them, see recent runs and repeat them on the Library page, all stored in this browser (IndexedDB), with export/import.
 - **Memory pre-flight:** jobs are checked against the device's memory before they run; large batches automatically run fewer files at once, and images too large for the browser are flagged.
+- **Results on disk:** long batches save each result in the browser's own storage on the device (OPFS) as it is made, instead of in memory, and ZIPs are built streaming. Intermediate and cleared results are deleted automatically.
 - **Private and offline:** a strict Content-Security-Policy, no third-party requests, and a service worker that precaches everything.
 - **Fidelity:** PDF metadata is preserved, and JPEG EXIF and ICC profiles survive re-encoding. When something cannot be preserved, the app says so.
 
@@ -84,5 +85,5 @@ src/landing/         search landing pages (operation + presets + copy)
 src/ui/              React UI, page metadata, library (IndexedDB), memory pre-flight
 src/entry-prerender.tsx  build-time renderer for static HTML
 e2e/                 Playwright tests against the production build (served like GitHub Pages)
-test/corpus/         Real-world PDFs, workbooks and photos used by the tests
+test/corpus/         Real-world PDFs, workbooks, photos and camera files used by the tests
 ```

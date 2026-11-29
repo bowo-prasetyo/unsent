@@ -1,5 +1,6 @@
 import { AbortError, type Executor } from './executor';
 import { paramErrors } from './params';
+import { unusedStored } from './spill';
 import type { OperationRegistry } from './registry';
 import { ALL_KINDS, DYNAMIC, type FileKind, type OperationDef, type OutputKind, type ParamValues, type StudioFile } from './types';
 
@@ -121,6 +122,10 @@ export interface RunOptions {
   /** Max invocations in flight per step. Defaults to 4. */
   concurrency?: number;
   onProgress?: (p: RunProgress) => void;
+  /** Write results to on-device storage under this session (see core/spill.ts). */
+  spill?: string;
+  /** Delete stored intermediate results once the next step has used them. */
+  release?: (paths: string[]) => Promise<void>;
 }
 
 export interface RunResult {
@@ -166,10 +171,17 @@ export async function runStep(
       const group = groups[index]!;
       try {
         inFlight.set(index, 0);
-        const res = await executor.execute(op.id, group, step.params, signal, (f) => {
-          inFlight.set(index, f);
-          report();
-        });
+        const res = await executor.execute(
+          op.id,
+          group,
+          step.params,
+          signal,
+          (f) => {
+            inFlight.set(index, f);
+            report();
+          },
+          options.spill ? { spill: options.spill } : undefined,
+        );
         results[index] = res.outputs;
         res.warnings.forEach((w) => warnings.add(w));
       } catch (err) {
@@ -208,6 +220,9 @@ export async function runRecipe(
     const res = await runStep(registry, executor, step, current, { ...options, stepIndex: i, stepCount: steps.length });
     failures.push(...res.failures);
     res.warnings.forEach((w) => warnings.add(w));
+    // The previous step's results have been used; free their storage (never the user's own files).
+    const unused = unusedStored(current, files, res.outputs);
+    if (unused.length && options.release) await options.release(unused);
     current = res.outputs;
     if (current.length === 0) break;
   }

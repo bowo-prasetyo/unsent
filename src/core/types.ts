@@ -64,6 +64,12 @@ export interface StudioFile {
   blob: Blob;
   /** Modification time in ms since epoch, when known. Preserved into archives. */
   lastModified?: number;
+  /**
+   * Where this file's bytes live in on-device storage (OPFS) when a long
+   * batch spilled its results to disk instead of holding them in memory.
+   * The blob then reads from disk; the path is how the app cleans it up.
+   */
+  stored?: string;
 }
 
 /** How an operation maps inputs to outputs. */
@@ -135,6 +141,21 @@ export interface RunContext {
   progress: (fraction: number) => void;
   /** Non-fatal notes for the user, e.g. "EXIF metadata was not preserved". */
   warn: (message: string) => void;
+  /**
+   * Somewhere to write a large output piece by piece (e.g. a ZIP). In a batch
+   * that spills to disk the bytes go straight to on-device storage; otherwise
+   * they are collected in memory. Optional so operations work in any context.
+   */
+  output?: () => Promise<OutputWriter>;
+}
+
+/** A sink for an output written in chunks. `write` is synchronous so streaming encoders can call it from callbacks. */
+export interface OutputWriter {
+  write(chunk: Uint8Array): void;
+  /** Finish and return the bytes written, as a Blob of this MIME type. */
+  close(type: string): Promise<Blob>;
+  /** Give up and discard what was written. */
+  abort(): Promise<void>;
 }
 
 export interface OperationDef {

@@ -1,4 +1,4 @@
-import { AbortError, type ExecuteResult, type Executor } from '../executor';
+import { AbortError, type ExecuteOptions, type ExecuteResult, type Executor } from '../executor';
 import type { ParamValues, StudioFile } from '../types';
 import type { WorkerRequest, WorkerResponse } from './protocol';
 
@@ -41,7 +41,7 @@ export class WorkerPoolExecutor implements Executor {
     return this.workers.reduce((best, w) => (this.load.get(w)! < this.load.get(best)! ? w : best));
   }
 
-  execute(opId: string, inputs: StudioFile[], params: ParamValues, signal: AbortSignal, onProgress?: (f: number) => void): Promise<ExecuteResult> {
+  execute(opId: string, inputs: StudioFile[], params: ParamValues, signal: AbortSignal, onProgress?: (f: number) => void, options?: ExecuteOptions): Promise<ExecuteResult> {
     if (signal.aborted) return Promise.reject(new AbortError());
     const id = this.nextId++;
     const worker = this.pick();
@@ -53,7 +53,7 @@ export class WorkerPoolExecutor implements Executor {
         this.settle(id)?.reject(new AbortError());
       };
       signal.addEventListener('abort', onAbort, { once: true });
-      worker.postMessage({ type: 'run', id, opId, inputs, params } satisfies WorkerRequest);
+      worker.postMessage({ type: 'run', id, opId, inputs, params, spill: options?.spill } satisfies WorkerRequest);
     });
   }
 
