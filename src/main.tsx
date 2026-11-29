@@ -12,7 +12,7 @@ createRoot(document.getElementById('root')!).render(
 // Precache the app for offline use. Production only: in dev it would cache stale modules.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
       /* Offline support is a convenience; the app works without it. */
     });
   });
