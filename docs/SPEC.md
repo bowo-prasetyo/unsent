@@ -48,7 +48,7 @@ Unsent (formerly Universal File Studio) is a browser application that handles co
 - Suggestions are ordered most specific first. Type-specific tools ("Merge PDFs") come before **universal** tools (Create ZIP, Batch rename, Checksums, File info), which accept any file, including unrecognised ones. A mixed selection gets the universal tools plus a hint that type-specific tools need files of one type.
 
 ### 4.2 Tool pages and search landing pages
-- **Landing pages** (`src/landing/landings.ts`) target what people search for: `/tools/csv-to-json`, `/tools/merge-pdf`, `/tools/excel-to-csv`, `/tools/sha256-checksum`… There are 49 of them. Each is one operation with **preset settings**. Preset fields are hidden, so the page does exactly what its title says, and further steps can still be added.
+- **Landing pages** (`src/landing/landings.ts`) target what people search for: `/tools/csv-to-json`, `/tools/merge-pdf`, `/tools/excel-to-csv`, `/tools/sha256-checksum`… There are 52 of them. Each is one operation with **preset settings**. Preset fields are hidden, so the page does exactly what its title says, and further steps can still be added.
 - Every operation has exactly one **primary** landing. Its slug is the canonical URL for the operation. `/tools/<module.verb>` (e.g. `/tools/pdf.merge`) keeps working and shows the same page, with `rel="canonical"` pointing to the slug.
 - Page content: H1, a lead (the meta description, 100–170 characters), "What you get" (facts specific to the page, which must match what the code does), "How it works", an FAQ (always opening with the upload question), related pages, and a directory of every tool and conversion for internal linking.
 - **Pre-rendered at build time** (`src/entry-prerender.tsx`, rendered through Vite's module runner). Every route is written as static HTML with its real content, then hydrated. The page reads correctly with JavaScript disabled. If the HTML is for a different route (the offline fallback serves the home page for every URL), the app renders afresh instead of hydrating.
@@ -179,6 +179,7 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
 | Rotate | `pdf.rotate` | Cumulative; selected pages. **Edits the file in place**, so forms, bookmarks and tags survive. |
 | Reorder / extract | `pdf.reorder` | "3, 1, 2", "last-1" (reverse). |
 | Delete pages | `pdf.delete-pages` | In place; refuses to delete every page. |
+| Images to PDF | `pdf.from-images` | One page per image, in input order. A4, US Letter or image size (96 px per inch); orientation per image or forced; margins. **JPEG and PNG are embedded unchanged** (no decoding, no re-compression); Exif orientation is applied with the page's drawing matrix, so sideways phone photos come out upright without touching their pixels. WebP, AVIF, GIF and BMP are decoded in the worker and embedded as PNG (with transparency) or JPEG (quality 92), with a warning. |
 
 **Page-range syntax** (shared): `""` = all, `3`, `1-3, 7`, `5-` (to end), `-3` (from start), `4-2` (reversed), `last`.
 
@@ -189,8 +190,14 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
 - **Document info is copied as raw PDF objects**, never decoded and re-encoded. PDF 2.0 allows UTF-8 text strings (with a byte-order mark), which pdf-lib's getters misread as PDFDocEncoding ("ï»¿Peter Wyatt") and which make its date getters throw. Where info is shown as text (file info), `decodePdfText` handles UTF-16BE, UTF-16LE and UTF-8 BOMs.
 - **A header after a text preamble is still a PDF.** Readers ignore up to 1 KB before `%PDF-x.y` (e.g. print-job comments). Detection accepts text before the header only when the header starts a line *and* the file ends with `startxref`/`%%EOF`, so a note that mentions "%PDF-1.7" stays text.
 
-**Library choice and roadmap:** pdf-lib (MIT) handles structural edits well, but it has seen little maintenance since 2021 and its form and annotation support is basic. Phase 3 (annotate, fill forms, render thumbnails) will evaluate:
-- **PDF.js** (Apache-2.0) for rendering page thumbnails and previews (needed for visual reordering).
+**Page previews and the page picker** (`src/ui/pdfPreview.ts`, `src/ui/PdfPages.tsx`):
+- **PDF.js** (Mozilla, Apache-2.0) draws thumbnails. It is loaded only when a PDF is shown; parsing runs in its own module worker (bundled from this origin, as the CSP requires); thumbnails are drawn on the main thread, one at a time, only when scrolled into view. Documents load one at a time and at most four stay loaded; drawn thumbnails and page counts are kept per file.
+- PDF.js and its colour-management module are precached, so previews work offline. Its fonts, CJK character maps and JPEG 2000/JBIG2 decoders are copied into the build (`assets/pdfjs/`) and cached on first use. Nothing is fetched from another origin; a PDF's own JavaScript is never run.
+- The file list shows each PDF's first page and page count. When a page tool (delete, rotate, reorder, split) works on **one** PDF, its pages are shown under the settings: click pages to delete or rotate them (with a rotation preview), drag them or use the arrows to reorder, leave pages out and add them back, or click between pages to split there. The picker writes the same page-range text as the field above it, which stays editable; the two always agree, and range errors are shown with the real page count. With several PDFs the same page numbers apply to each, so they are typed.
+- A single PDF result shows a preview of its first 12 pages.
+- Previews are a convenience: a password-protected or damaged PDF gets a short note, and every tool still works from the text field.
+
+**Library choice and roadmap:** pdf-lib (MIT) handles structural edits well, but it has seen little maintenance since 2021 and its form and annotation support is basic. Phase 3 (annotate, fill forms) will evaluate:
 - **PDFium compiled to WASM** (BSD-like) for forms and annotations.
 - **MuPDF WASM** is the most capable, but it is **AGPL**. Using it requires a licensing decision.
 
@@ -344,7 +351,8 @@ Processing happens locally, so serving a user costs almost nothing.
 | **2f. Corpus** | Real-world PDFs, workbooks and photos in CI; fixes for PDF 2.0 UTF-8 info, offset PDF headers and merged cells | **Done** |
 | **2g. Reach** | Results on disk (OPFS) for long batches, with streaming ZIPs and automatic clean-up; camera-photo corpus; thumbnail fixes | **Done** |
 | 2h. Corpus, continued | Phone photos with GPS, rotation and HEIC; Excel-saved workbooks; damaged files | Next |
-| 3. Depth | PDF thumbnails and visual reorder (PDF.js), annotate and forms, media metadata, first media operations | |
+| **2i. PDF pages** | Images to PDF (3 landing pages); PDF page thumbnails (PDF.js) in the file list, a click-to-pick page picker for delete, rotate, reorder and split, and a preview of PDF results | **Done** |
+| 3. Depth | Annotate and forms, media metadata, first media operations | |
 | 4. Desktop | Tauri build, Office conversion | |
 
 ## 11. Open questions

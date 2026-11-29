@@ -14,6 +14,7 @@ import { getLibrary, MAX_NAMES, type RunStatus } from './storage/library';
 import { takePendingRecipe, useLibrary } from './storage/useLibrary';
 import { onLinkClick, setLeaveGuard, withBase } from './router';
 import { NameForm } from './InlineForms';
+import { hasPagePicker, PagePicker, PageThumb, PdfResultPreview, usePageCount } from './PdfPages';
 import { canSaveToFolder, pickFolder, saveToFolder } from './saveToFolder';
 import { executor, registry } from './runtime';
 import { collectStored, holdStored, releaseStored, spillAvailable, spillSession, startSpillStore } from './spillStore';
@@ -427,6 +428,20 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
                   onChange={(params) => setSteps((prev) => prev.map((s) => (s.id === step.id ? { ...s, params } : s)))}
                 />
                 {check && !check.ok && items.length > 0 && <p className="field-error">{check.error}</p>}
+                {/* Pages can be picked by clicking when this step works on one dropped PDF. With several,
+                    the same page numbers apply to each file, so they are typed instead. */}
+                {i === 0 && hasPagePicker(op.id) && items.length === 1 && items[0]!.file.kind === 'pdf' && (
+                  <PagePicker
+                    opId={op.id}
+                    params={step.params}
+                    file={items[0]!.file}
+                    disabled={running}
+                    onChange={(params) => setSteps((prev) => prev.map((s) => (s.id === step.id ? { ...s, params } : s)))}
+                  />
+                )}
+                {i === 0 && hasPagePicker(op.id) && items.length > 1 && items.every((it) => it.file.kind === 'pdf') && (
+                  <p className="muted small page-picker-note">The same page numbers are used for each of the {items.length} files. To pick pages by clicking them, work on one PDF at a time.</p>
+                )}
               </li>
             );
           })}
@@ -606,14 +621,23 @@ function MemoryNotice({ check }: { check: Assessment }) {
 
 function FileRow({ file, first, last, disabled, onMove, onRemove }: { file: StudioFile; first: boolean; last: boolean; disabled: boolean; onMove: (d: number) => void; onRemove: () => void }) {
   const thumb = useObjectUrl((IMAGE_KINDS as readonly FileKind[]).includes(file.kind) ? file.blob : null);
+  const isPdf = file.kind === 'pdf';
+  const { count } = usePageCount(isPdf ? file.blob : null);
   return (
     <li className="file-row">
       <span className="thumb" aria-hidden="true">
-        {thumb ? <img src={thumb} alt="" /> : <span className={`thumb-kind kind-${file.kind}`}>{kindLabel(file.kind)}</span>}
+        {thumb ? (
+          <img src={thumb} alt="" />
+        ) : isPdf && count ? (
+          <PageThumb blob={file.blob} index={0} width={36} />
+        ) : (
+          <span className={`thumb-kind kind-${file.kind}`}>{kindLabel(file.kind)}</span>
+        )}
       </span>
       <span className="file-name" title={file.name}>{file.name}</span>
       <span className="muted small nowrap">
-        {kindLabel(file.kind)} · {formatBytes(file.blob.size)}
+        {kindLabel(file.kind)}
+        {count ? ` · ${count} page${count === 1 ? '' : 's'}` : ''} · {formatBytes(file.blob.size)}
       </span>
       <span className="row-actions">
         <button type="button" className="btn btn-icon" aria-label={`Move ${file.name} up`} disabled={disabled || first} onClick={() => onMove(-1)}>↑</button>
@@ -922,6 +946,7 @@ function Results({
       )}
       {result.outputs.length === 1 && <TextPreview file={result.outputs[0]!} />}
       {result.outputs.length === 1 && result.outputs[0]!.kind === 'xlsx' && <SheetPreview file={result.outputs[0]!} />}
+      {result.outputs.length === 1 && result.outputs[0]!.kind === 'pdf' && <PdfResultPreview file={result.outputs[0]!} />}
       {result.outputs.length > 1 && (
         <ul className="file-list" aria-label="Output files">
           {result.outputs.map((f, i) => (

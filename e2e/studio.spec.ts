@@ -8,6 +8,8 @@ test.describe('universal drop', () => {
   test('suggests operations for dropped PDFs and merges them, entirely offline', async ({ page }) => {
     const external = forbidExternalRequests(page);
     const errors = collectErrors(page);
+    const failedUrls: string[] = [];
+    page.on('requestfailed', (r) => failedUrls.push(r.url()));
     await page.goto('./');
     // Wait for the service worker to precache the app, then cut the network
     // and reload: everything, including workers and pdf-lib, must come from cache.
@@ -31,6 +33,7 @@ test.describe('universal drop', () => {
     expect(merged.getTitle()).toBe('Doc with 2 pages');
 
     expect(external).toEqual([]);
+    expect(failedUrls).toEqual([]);
     expect(errors).toEqual([]);
   });
 

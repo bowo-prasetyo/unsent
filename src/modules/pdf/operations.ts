@@ -1,4 +1,4 @@
-import type { OperationDef } from '../../core/types';
+import { IMAGE_KINDS, type OperationDef } from '../../core/types';
 import { validatePageExpr } from './pageRanges';
 
 /**
@@ -134,4 +134,59 @@ export const deletePdfPages: OperationDef = {
   run: async (inputs, params, ctx) => (await impl()).deletePages(inputs, params, ctx),
 };
 
-export const pdfOperations: OperationDef[] = [mergePdf, splitPdf, rotatePdf, reorderPdf, deletePdfPages];
+export const imagesToPdf: OperationDef = {
+  id: 'pdf.from-images',
+  module: MODULE,
+  title: 'Images to PDF',
+  description: 'Turn photos, scans and screenshots into one PDF, one page per image, in the order shown.',
+  keywords: ['jpg to pdf', 'png to pdf', 'photo', 'scan', 'convert', 'combine', 'picture'],
+  accepts: IMAGE_KINDS,
+  cardinality: 'all-to-one',
+  params: [
+    {
+      key: 'pageSize',
+      type: 'select',
+      label: 'Page size',
+      default: 'a4',
+      options: [
+        { value: 'a4', label: 'A4' },
+        { value: 'letter', label: 'US Letter' },
+        { value: 'image', label: 'Same as each image' },
+      ],
+      help: 'Images are scaled to fit the page and centred.',
+    },
+    {
+      key: 'orientation',
+      type: 'select',
+      label: 'Orientation',
+      default: 'auto',
+      options: [
+        { value: 'auto', label: 'Match each image' },
+        { value: 'portrait', label: 'Portrait' },
+        { value: 'landscape', label: 'Landscape' },
+      ],
+      visibleWhen: (v) => v.pageSize !== 'image',
+    },
+    {
+      key: 'margin',
+      type: 'select',
+      label: 'Margin',
+      default: 'small',
+      options: [
+        { value: 'none', label: 'None' },
+        { value: 'small', label: 'Small (10 mm)' },
+        { value: 'large', label: 'Large (20 mm)' },
+      ],
+      visibleWhen: (v) => v.pageSize !== 'image',
+    },
+    { key: 'fileName', type: 'text', label: 'Output file name', default: 'images.pdf', validate: (v) => (v.trim() ? null : 'Enter a file name') },
+  ],
+  // JPEG and PNG are copied in; other formats are decoded one at a time (4 bytes a pixel, plus the canvas).
+  memory: (inputs) =>
+    inputs.reduce((n, i) => n + i.size * 2, 0) +
+    Math.max(0, ...inputs.filter((i) => i.kind !== 'jpeg' && i.kind !== 'png').map((i) => (i.pixels ?? i.size * 10) * 8)),
+  outputKind: pdfOnly,
+  run: async (inputs, params, ctx) => (await import('./fromImages')).fromImages(inputs, params, ctx),
+};
+
+export const pdfOperations: OperationDef[] = [mergePdf, splitPdf, rotatePdf, reorderPdf, deletePdfPages, imagesToPdf];

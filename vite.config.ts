@@ -1,6 +1,6 @@
 /// <reference types="vitest/config" />
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig, runnerImport, type Plugin } from 'vite';
 
@@ -45,6 +45,43 @@ function contentSecurityPolicy(): Plugin {
 }
 
 /**
+ * Copies the files PDF.js loads on demand (fonts a PDF names but doesn't
+ * embed, character maps for Chinese, Japanese and Korean text, and
+ * decoders for JPEG 2000 and JBIG2 images) into the build, so page previews
+ * never fetch anything from another site. See src/ui/pdfPreview.ts.
+ */
+function pdfjsData(): Plugin {
+  return {
+    name: 'pdfjs-data',
+    apply: 'build',
+    generateBundle() {
+      const root = new URL('./node_modules/pdfjs-dist/', import.meta.url);
+      for (const dir of ['cmaps', 'standard_fonts', 'wasm', 'iccs']) {
+        for (const file of readdirSync(new URL(`${dir}/`, root))) {
+          // QuickJS runs a PDF's own JavaScript, which previews never do.
+          if (/quickjs/i.test(file)) continue;
+          this.emitFile({ type: 'asset', fileName: `assets/pdfjs/${dir}/${file}`, source: readFileSync(new URL(`${dir}/${file}`, root)) });
+        }
+      }
+    },
+  };
+}
+
+/** Files left out of the offline precache because only some tools need them; the service worker caches them on first use. */
+const cachedOnFirstUse = (file: string): boolean => {
+  // PDF.js loads its small colour-management module for every document, so it is precached.
+  if (file === 'assets/pdfjs/wasm/qcms_bg.wasm') return false;
+  return (
+    // WebAssembly codecs are large (up to 3.5 MB for AVIF).
+    file.endsWith('.wasm') ||
+    /_mt[.-]/.test(file) ||
+    // PDF.js's fonts, character maps and decoders: only some PDFs need them. (PDF.js itself is
+    // precached, so page previews work offline like everything else.)
+    file.startsWith('assets/pdfjs/')
+  );
+};
+
+/**
  * Emits a service worker that precaches every built file, so the whole
  * studio (including lazily loaded workers and codecs) works offline after
  * the first visit. The cache name is derived from the asset list, so each
@@ -55,10 +92,9 @@ function offlineServiceWorker(): Plugin {
     name: 'offline-service-worker',
     apply: 'build',
     generateBundle(_options, bundle) {
-      // WebAssembly codecs are large (up to 3.5 MB for AVIF) and only needed by some tools,
-      // so they are cached on first use (see sw.template.js), not downloaded up front.
+      // Large files only some tools need are cached on first use (see sw.template.js), not downloaded up front.
       const assets = Object.keys(bundle)
-        .filter((f) => !f.endsWith('.map') && !f.endsWith('.html') && !f.endsWith('.wasm') && !/_mt[.-]/.test(f))
+        .filter((f) => !f.endsWith('.map') && !f.endsWith('.html') && !cachedOnFirstUse(f))
         .map((f) => BASE + f)
         .sort();
       // Icons the browser asks for on every visit, so they work offline too. (The large PWA icons
@@ -139,7 +175,7 @@ function prerenderPages(): Plugin {
 
 export default defineConfig({
   base: BASE,
-  plugins: [react(), contentSecurityPolicy(), offlineServiceWorker(), prerenderPages()],
+  plugins: [react(), contentSecurityPolicy(), pdfjsData(), offlineServiceWorker(), prerenderPages()],
   worker: { format: 'es' },
   build: { target: 'es2022', sourcemap: true },
   test: {
