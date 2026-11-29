@@ -19,7 +19,7 @@ Live at https://bowo-prasetyo.github.io/files/
 
 | Module | Operations |
 |---|---|
-| PDF | Merge, split, rotate, reorder/extract, delete pages |
+| PDF | Merge, split, rotate, reorder/extract, delete pages (pick pages by clicking their thumbnails), images to PDF |
 | Images | Resize (fit / cover / stretch), convert (PNG, JPEG, WebP, AVIF; reads GIF, BMP), compress with MozJPEG/OxiPNG, remove photo metadata losslessly |
 | Archives | Create ZIP, extract ZIP (with zip-slip and zip-bomb protection), list ZIP contents |
 | Data | Convert between Excel (XLSX), CSV, JSON, XML and YAML, or reformat (keeps `00123` and IDs exact); export every Excel sheet; combine files into one workbook |
@@ -31,6 +31,7 @@ Live at https://bowo-prasetyo.github.io/files/
 - **Memory pre-flight:** jobs are checked against the device's memory before they run; large batches automatically run fewer files at once, and images too large for the browser are flagged.
 - **Results on disk:** long batches save each result in the browser's own storage on the device (OPFS) as it is made, instead of in memory, and ZIPs are built streaming. Intermediate and cleared results are deleted automatically.
 - **Private and offline:** a strict Content-Security-Policy, no third-party requests, and a service worker that precaches everything.
+- **PDF page previews:** PDFs show their first page and page count, and the page tools show every page: click to delete or rotate, drag to reorder, click between pages to split. Drawn with PDF.js, on the device.
 - **Fidelity:** PDF metadata is preserved, and JPEG EXIF and ICC profiles survive re-encoding. When something cannot be preserved, the app says so.
 
 ## Development
@@ -84,14 +85,14 @@ The tool page, drag-and-drop suggestion, settings form, batch support and recipe
 
 ```
 src/core/            registry, params, detection, pipeline runner, executors, worker pool, ZIP, reports
-src/modules/pdf/     page ranges, pdf-lib helpers, operations (+ lazy impl)
+src/modules/pdf/     page ranges, pdf-lib helpers, image page layout, operations (+ lazy impl)
 src/modules/image/   geometry, JPEG metadata/EXIF, lossless metadata removal, header sizes, canvas + WASM encoders, operations
 src/modules/archive/ ZIP central-directory reader, create/extract/inspect
 src/modules/data/    JSON value model, CSV/JSON/XML/YAML parse + serialise, XLSX reader/writer (+ test corpus)
 src/modules/files/   rename patterns, digests (MD5/CRC-32/SHA), file info
 src/landing/         search landing pages (operation + presets + copy)
 src/brand/           name, tagline, colours, mark and wordmark (the source for every logo and icon)
-src/ui/              React UI, page metadata, library (IndexedDB), memory pre-flight
+src/ui/              React UI, page metadata, library (IndexedDB), memory pre-flight, PDF page previews (PDF.js)
 src/entry-prerender.tsx  build-time renderer for static HTML
 scripts/             fixture and brand-asset generators (see docs/BRAND.md)
 e2e/                 Playwright tests against the production build (served like GitHub Pages)

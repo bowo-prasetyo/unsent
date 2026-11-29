@@ -992,3 +992,227 @@ input[aria-invalid='true'] {
   font-size: 1.1rem;
   box-shadow: var(--shadow);
 }
+
+/* PDF pages: file-row thumbnails and the page picker */
+.thumb .page-thumb {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+.page-thumb {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.page-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  box-shadow: 0 0 0 1px rgb(27 29 38 / 12%);
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-thumb img {
+    transition: none;
+  }
+}
+.page-thumb-failed::after {
+  content: '?';
+  color: var(--muted);
+}
+.page-picker {
+  margin-top: 14px;
+  border-top: 1px dashed var(--border);
+  padding-top: 12px;
+}
+.page-picker-note {
+  margin: 12px 0 0;
+}
+.page-picker-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.page-picker-head p {
+  margin: 0;
+}
+.page-picker-actions {
+  display: flex;
+  gap: 4px;
+}
+.page-picker-subhead {
+  margin: 12px 0 6px;
+}
+.page-grid {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-height: 28rem;
+  overflow-y: auto;
+}
+.page-grid-muted .page-frame {
+  opacity: 0.6;
+}
+.page-tile {
+  width: 96px;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+.page-button,
+.page-frame {
+  position: relative;
+  display: block;
+  width: 96px;
+  height: 112px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 2px solid transparent;
+}
+.page-button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+.page-button:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+.page-button:focus-visible,
+.page-cut:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.page-button:disabled {
+  cursor: not-allowed;
+}
+.page-num {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  transform: translate(-50%, 50%);
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 18px;
+  text-align: center;
+}
+.page-tile .page-num {
+  bottom: 0;
+}
+.is-deleted .page-button {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+.is-deleted .page-thumb {
+  opacity: 0.35;
+}
+.is-deleted .page-button::after {
+  content: '×';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 2.5rem;
+  font-weight: 300;
+  color: var(--danger);
+}
+.is-selected .page-button {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.page-tools {
+  display: flex;
+  gap: 2px;
+  margin-top: 8px;
+}
+.btn-small {
+  width: 28px;
+  min-height: 28px;
+  font-size: 0.85rem;
+}
+.btn-link.btn-small {
+  width: auto;
+}
+.page-tile-sortable {
+  cursor: grab;
+}
+.page-tile-sortable.is-dragging {
+  opacity: 0.4;
+}
+.page-tile-sortable.is-drop-target .page-frame {
+  border-color: var(--accent);
+  border-style: dashed;
+}
+.page-grid-split {
+  gap: 0;
+  row-gap: 14px;
+}
+.page-split-item {
+  display: flex;
+  align-items: stretch;
+}
+.page-split-item .page-tile {
+  display: block;
+}
+.page-cut {
+  font: inherit;
+  width: 22px;
+  margin: 0 2px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--border-strong);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 4px;
+}
+.page-cut span {
+  font-size: 0.8rem;
+  opacity: 0.45;
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  line-height: 1.2;
+}
+.page-cut::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  border-left: 2px dashed transparent;
+}
+.page-cut:hover:not(:disabled) span {
+  opacity: 1;
+}
+.page-cut:hover:not(:disabled)::before {
+  border-left-color: var(--border-strong);
+}
+.page-cut.is-cut {
+  color: var(--accent);
+}
+.page-cut.is-cut span {
+  opacity: 1;
+}
+.page-cut.is-cut::before {
+  border-left-color: var(--accent);
+}
+.page-grid-preview {
+  max-height: 18rem;
+}
