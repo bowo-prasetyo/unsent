@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { LANDINGS, landingBySlug, popularLandings, primaryLanding, type Landing } from '../landing/landings';
 import { MODULES } from '../modules';
-import { pageMeta, landingFor } from './meta';
+import { pageMeta, landingFor, SITE_NAME, TAGLINE } from './meta';
 import { homePath, landingPath, onLinkClick, toolPath, useRoute, withBase, type Route } from './router';
 import { registry } from './runtime';
 import { LibraryPage } from './LibraryPage';
@@ -26,10 +26,13 @@ export function App({ path }: { path?: string }) {
   return (
     <>
       <header className="site-header">
-        <a href={homePath()} className="brand" onClick={onLinkClick}>
-          <img src={withBase('/favicon.svg')} alt="" width="28" height="28" />
-          <span>File Studio</span>
-        </a>
+        <div className="brand-lockup">
+          <a href={homePath()} className="brand" onClick={onLinkClick}>
+            <img src={withBase('/favicon.svg')} alt="" width="28" height="28" />
+            <span className="wordmark">{SITE_NAME}</span>
+          </a>
+          <span className="tagline">{TAGLINE}</span>
+        </div>
         <nav className="site-nav" aria-label="Main">
           <a href={withBase('/library')} onClick={onLinkClick} aria-current={route.page === 'library' ? 'page' : undefined}>
             Library
@@ -47,7 +50,7 @@ export function App({ path }: { path?: string }) {
       </main>
       <footer className="site-footer container">
         <p className="muted small">
-          Files are processed locally with Web Workers. No uploads, no accounts, no tracking. Works offline once loaded.
+          {SITE_NAME} processes files locally with Web Workers. No uploads, no accounts, no tracking. Works offline once loaded.
         </p>
       </footer>
     </>
@@ -58,8 +61,10 @@ function Home() {
   return (
     <>
       <section className="hero">
-        <h1>Every file task, one private studio.</h1>
-        <p className="lead">Drop any files to see what you can do: PDFs, images, ZIPs, CSV/JSON/XML/YAML and more. Process one file or hundreds, chain steps into reusable recipes, and download the results. Nothing leaves your device.</p>
+        <h1>
+          Every file task. <span className="hero-accent">Nothing sent.</span>
+        </h1>
+        <p className="lead">Drop any files to see what you can do: PDFs, images, ZIPs, Excel/CSV/JSON/XML/YAML and more. Process one file or hundreds, chain steps into reusable recipes, and download the results. Your files stay on your device, always.</p>
       </section>
       <Workspace />
       <ToolDirectory />

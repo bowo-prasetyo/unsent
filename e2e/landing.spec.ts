@@ -6,7 +6,7 @@ test.describe('search landing pages', () => {
     const response = await page.goto('tools/csv-to-json');
     expect(response?.status()).toBe(200);
     const html = await response!.text();
-    expect(html).toContain('<title>CSV to JSON converter — free, private, no upload | File Studio</title>');
+    expect(html).toContain('<title>CSV to JSON converter — free, private, no upload | Unsent</title>');
     expect(html).toContain('<meta name="description" content="Convert CSV files to JSON in your browser.');
     expect(html).toContain('<link rel="canonical" href="http://localhost:4173/files/tools/csv-to-json" />');
     expect(html).toContain('<h1>CSV to JSON converter</h1>');

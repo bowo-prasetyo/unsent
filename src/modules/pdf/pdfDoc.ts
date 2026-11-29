@@ -3,7 +3,7 @@ import type { StudioFile } from '../../core/types';
 
 /**
  * Load a PDF without touching its metadata. pdf-lib rewrites Producer and
- * ModDate by default; a file studio that promises fidelity must not.
+ * ModDate by default; a tool that promises fidelity must not.
  */
 export async function loadPdf(file: StudioFile): Promise<PDFDocument> {
   const bytes = new Uint8Array(await file.blob.arrayBuffer());

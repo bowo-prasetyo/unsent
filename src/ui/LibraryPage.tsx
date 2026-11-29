@@ -96,7 +96,7 @@ export function LibraryPage() {
                   type="button"
                   className="btn btn-link"
                   disabled={recipes.length === 0}
-                  onClick={() => downloadBlob(new Blob([exportRecipes(recipes)], { type: 'application/json' }), 'file-studio-recipes.json')}
+                  onClick={() => downloadBlob(new Blob([exportRecipes(recipes)], { type: 'application/json' }), 'unsent-recipes.json')}
                 >
                   Export
                 </button>

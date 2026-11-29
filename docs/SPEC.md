@@ -1,4 +1,4 @@
-# Universal File Studio — Product & Technical Specification
+# Unsent — Product & Technical Specification
 
 Status: **Draft v0.8** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
 
@@ -6,7 +6,7 @@ Status: **Draft v0.8** · Covers the product direction and the architecture. Imp
 
 ## 1. Summary
 
-Universal File Studio is a browser application that handles common file tasks, such as merging PDFs, resizing photos and converting formats, **entirely on the user's device**. People usually visit a different website for each of these tasks, and most of those sites upload the user's files. We offer one place to do them that is private, handles batches and can repeat a saved workflow.
+Unsent (formerly Universal File Studio) is a browser application that handles common file tasks, such as merging PDFs, resizing photos and converting formats, **entirely on the user's device**. People usually visit a different website for each of these tasks, and most of those sites upload the user's files. We offer one place to do them that is private, handles batches and can repeat a saved workflow.
 
 **Positioning:** we do not compete on "does everything". We compete on three things that few competitors combine:
 
@@ -351,4 +351,4 @@ Processing happens locally, so serving a user costs almost nothing.
 1. **Hosting and headers:** which host? It must send the CSP (including `frame-ancestors`) as HTTP headers, plus long-lived cache headers for hashed assets.
 2. **Licensing:** MuPDF (AGPL) vs. PDFium for Phase 3. HEIC decoding.
 3. **Analytics:** is any measurement acceptable under the privacy promise (e.g. self-hosted, aggregate counters per tool page)?
-4. **Brand/domain** for the tool pages.
+4. **Domain** for the tool pages. The brand is decided: **Unsent** ([BRAND.md](BRAND.md)). Internal identifiers keep the `file-studio` prefix (§5.3).

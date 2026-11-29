@@ -440,7 +440,7 @@ export function writeWorkbook(input: SheetInput[]): WriteResult {
   );
   put(
     'docProps/app.xml',
-    `${XML_HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Universal File Studio</Application></Properties>`,
+    `${XML_HEAD}<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Unsent</Application></Properties>`,
   );
   put(
     'xl/workbook.xml',
