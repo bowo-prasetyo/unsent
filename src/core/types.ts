@@ -50,8 +50,8 @@ export type OutputKind = FileKind | typeof DYNAMIC;
 export const IMAGE_KINDS = ['png', 'jpeg', 'webp', 'gif', 'bmp', 'avif'] as const satisfies readonly FileKind[];
 export type ImageKind = (typeof IMAGE_KINDS)[number];
 
-/** Image formats that the browser can reliably encode via canvas. */
-export const ENCODABLE_IMAGE_KINDS = ['png', 'jpeg', 'webp'] as const satisfies readonly ImageKind[];
+/** Image formats the studio can write (PNG/JPEG/WebP via canvas or WASM; AVIF via WASM only). */
+export const ENCODABLE_IMAGE_KINDS = ['png', 'jpeg', 'webp', 'avif'] as const satisfies readonly ImageKind[];
 export type EncodableImageKind = (typeof ENCODABLE_IMAGE_KINDS)[number];
 
 /** A file flowing through the system. `Blob` is structured-cloneable, so it can cross into workers cheaply. */

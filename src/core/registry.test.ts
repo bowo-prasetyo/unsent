@@ -17,7 +17,7 @@ describe('OperationRegistry', () => {
 
     expect(ids(['pdf'])).toEqual(['pdf.split', 'pdf.rotate', 'pdf.reorder', 'pdf.delete-pages', ...universal]);
     expect(ids(['pdf', 'pdf'])[0]).toBe('pdf.merge');
-    expect(ids(['png', 'jpeg'])).toEqual(['image.resize', 'image.convert', 'image.compress', ...universal]);
+    expect(ids(['png', 'jpeg'])).toEqual(['image.strip-metadata', 'image.resize', 'image.convert', 'image.compress', ...universal]);
     expect(ids(['csv', 'json'])).toEqual(['data.convert', 'data.combine-workbook', ...universal]);
     expect(ids(['xlsx'])).toEqual(['data.split-sheets', 'data.convert', 'data.combine-workbook', ...universal]);
     expect(ids(['zip'])).toEqual(['archive.extract', 'archive.inspect', ...universal]);

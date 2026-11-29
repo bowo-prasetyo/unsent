@@ -16,7 +16,17 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const controller = new AbortController();
   controllers.set(msg.id, controller);
   try {
-    const { outputs, warnings } = await executeInline(registry, msg.opId, msg.inputs, msg.params, controller.signal);
+    // Throttle progress messages: at most one per percent and per 100 ms.
+    let lastFraction = 0;
+    let lastTime = 0;
+    const onProgress = (fraction: number) => {
+      const now = Date.now();
+      if (fraction - lastFraction < 0.01 && now - lastTime < 100 && fraction < 1) return;
+      lastFraction = fraction;
+      lastTime = now;
+      post({ type: 'progress', id: msg.id, fraction });
+    };
+    const { outputs, warnings } = await executeInline(registry, msg.opId, msg.inputs, msg.params, controller.signal, onProgress);
     post({ type: 'done', id: msg.id, outputs, warnings });
   } catch (err) {
     const e = err instanceof Error ? err : new Error(String(err));

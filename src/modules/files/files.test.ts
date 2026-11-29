@@ -5,7 +5,8 @@ import { executeInline } from '../../core/executor';
 import { defaultParams } from '../../core/params';
 import type { ParamValues, StudioFile } from '../../core/types';
 import { injectMetadata } from '../image/jpegMetadata';
-import { crc32, digest, md5 } from './digest';
+import { createHash } from 'node:crypto';
+import { digest, digestBlob } from './digest';
 import { renameOne, validatePattern, type RenameOptions } from './renamePattern';
 
 const registry = createRegistry();
@@ -20,15 +21,44 @@ describe('digests', () => {
     ['abc', '900150983cd24fb0d6963f7d28e17f72'],
     ['The quick brown fox jumps over the lazy dog', '9e107d9d372bb6826bd81d3542a419d6'],
     ['a'.repeat(1000), 'cabe45dcc9ae5b66ba86600cca6b8ba8'],
-  ])('md5(%j)', (input, expected) => {
-    expect(md5(enc(input))).toBe(expected);
+  ])('md5(%j)', async (input, expected) => {
+    expect(await digest('md5', enc(input))).toBe(expected);
   });
 
   it('crc32 and SHA', async () => {
-    expect(crc32(enc('123456789')).toString(16)).toBe('cbf43926');
+    expect(await digest('crc32', enc('123456789'))).toBe('cbf43926');
     expect(await digest('sha256', enc('abc'))).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
     expect(await digest('sha1', enc('abc'))).toBe('a9993e364706816aba3e25717850c26c9cd0d89d');
-    expect(await digest('crc32', enc('123456789'))).toBe('cbf43926');
+    expect(await digest('sha512', enc('abc'))).toMatch(/^ddaf35a193617aba/);
+  });
+
+  it('streams across many chunks with the same result as hashing at once', async () => {
+    // 3 MB in 977 odd-sized parts, so chunk boundaries fall everywhere.
+    const parts: Uint8Array[] = [];
+    let total = 0;
+    for (let i = 0; total < 3_000_000; i++) {
+      const part = new Uint8Array(1 + ((i * 7919) % 6000)).map((_, j) => (i * 31 + j) & 0xff);
+      parts.push(part);
+      total += part.length;
+    }
+    const whole = new Uint8Array(total);
+    let o = 0;
+    for (const p of parts) {
+      whole.set(p, o);
+      o += p.length;
+    }
+    const expected = createHash('sha256').update(whole).digest('hex');
+    const seen: number[] = [];
+    const got = await digestBlob('sha256', new Blob(parts as Uint8Array<ArrayBuffer>[]), { onBytes: (b) => seen.push(b) });
+    expect(got).toBe(expected);
+    expect(seen.at(-1)).toBe(total);
+    expect(seen).toEqual([...seen].sort((a, b) => a - b));
+  });
+
+  it('can be cancelled mid-file', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    await expect(digestBlob('sha256', new Blob([new Uint8Array(10)]), { signal: controller.signal })).rejects.toThrow('Cancelled');
   });
 });
 

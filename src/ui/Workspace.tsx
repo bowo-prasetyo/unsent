@@ -8,6 +8,7 @@ import { DropZone } from './DropZone';
 import { downloadBlob, formatBytes, kindLabel } from './format';
 import { ParamForm } from './ParamForm';
 import { PRESET_RECIPES, loadRecipes, saveRecipes } from './recipes';
+import { canSaveToFolder, pickFolder, saveToFolder } from './saveToFolder';
 import { executor, registry } from './runtime';
 
 interface Item {
@@ -372,12 +373,15 @@ function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: 
 
 function Progress({ progress }: { progress: RunProgress | null }) {
   if (!progress) return null;
-  const fraction = progress.total ? (progress.step + progress.done / progress.total) / progress.stepCount : 0;
+  const doneInStep = progress.total ? Math.min(progress.total, progress.done + (progress.partial ?? 0)) / progress.total : 0;
+  const fraction = (progress.step + doneInStep) / progress.stepCount;
   return (
     <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)} aria-label="Processing">
       <div className="progress-bar" style={{ width: `${fraction * 100}%` }} />
       <span className="progress-label">
-        Step {progress.step + 1} of {progress.stepCount} · {progress.done}/{progress.total}
+        {progress.stepCount > 1 && `Step ${progress.step + 1} of ${progress.stepCount} · `}
+        {progress.total > 1 ? `${progress.done}/${progress.total} · ` : ''}
+        {Math.floor(fraction * 100)}%
       </span>
     </div>
   );
@@ -385,6 +389,34 @@ function Progress({ progress }: { progress: RunProgress | null }) {
 
 function Results({ result, onUseAsInput }: { result: RunResult & { inputBytes: number; inputKinds: FileKind[] }; onUseAsInput: () => void }) {
   const [zipping, setZipping] = useState(false);
+  const [folderStatus, setFolderStatus] = useState<{ kind: 'busy' | 'ok' | 'error'; text: string } | null>(null);
+  // Feature-detected after mount, so the button never flashes in browsers without the API.
+  const [folderSupported, setFolderSupported] = useState(false);
+  useEffect(() => setFolderSupported(canSaveToFolder()), []);
+
+  async function saveAllToFolder() {
+    let dir;
+    try {
+      dir = await pickFolder();
+    } catch (err) {
+      setFolderStatus({ kind: 'error', text: `Could not open the folder: ${err instanceof Error ? err.message : String(err)}` });
+      return;
+    }
+    if (!dir) return; // cancelled
+    const total = result.outputs.length;
+    setFolderStatus({ kind: 'busy', text: `Saving to “${dir.name}”…` });
+    try {
+      const { saved, renamed } = await saveToFolder(result.outputs, dir, (n) =>
+        setFolderStatus({ kind: 'busy', text: `Saving to “${dir.name}”… ${n}/${total}` }),
+      );
+      setFolderStatus({
+        kind: 'ok',
+        text: `Saved ${saved} file${saved === 1 ? '' : 's'} to “${dir.name}”.${renamed ? ` ${renamed} got a new name because a file with that name already existed.` : ''}`,
+      });
+    } catch (err) {
+      setFolderStatus({ kind: 'error', text: `Saving stopped: ${err instanceof Error ? err.message : String(err)}` });
+    }
+  }
   const outBytes = result.outputs.reduce((n, f) => n + f.blob.size, 0);
   // A size change only means something when the format stays the same (compress, resize);
   // converting CSV to Excel or splitting a PDF changes size for reasons that aren't savings.
@@ -423,6 +455,11 @@ function Results({ result, onUseAsInput }: { result: RunResult & { inputBytes: n
               Download {result.outputs[0]!.name}
             </button>
           )}
+          {result.outputs.length > 0 && folderSupported && (
+            <button type="button" className="btn" onClick={saveAllToFolder} disabled={folderStatus?.kind === 'busy'}>
+              Save to folder…
+            </button>
+          )}
           {result.outputs.length > 0 && (
             <button type="button" className="btn" onClick={onUseAsInput}>
               Use as new input
@@ -430,6 +467,11 @@ function Results({ result, onUseAsInput }: { result: RunResult & { inputBytes: n
           )}
         </div>
       </div>
+      {folderStatus && (
+        <p className={`notice${folderStatus.kind === 'error' ? ' notice-error' : folderStatus.kind === 'ok' ? ' notice-ok' : ''}`} role="status">
+          {folderStatus.text}
+        </p>
+      )}
       {result.warnings.map((w) => <p key={w} className="notice notice-warn">{w}</p>)}
       {result.failures.length > 0 && (
         <div className="notice notice-error">

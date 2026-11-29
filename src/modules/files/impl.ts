@@ -5,7 +5,7 @@ import { makeReport, type ReportRow } from '../../core/report';
 import type { FileKind, ParamValues, RunContext, StudioFile } from '../../core/types';
 import { readImageSize } from '../image/imageInfo';
 import { readExifSummary, readSegments, isExif } from '../image/jpegMetadata';
-import { ALGORITHMS, digest, type Algorithm } from './digest';
+import { ALGORITHMS, digestBlob, type Algorithm } from './digest';
 import { renameOne, type RenameOptions } from './renamePattern';
 
 export async function rename(inputs: StudioFile[], params: ParamValues): Promise<StudioFile[]> {
@@ -27,10 +27,17 @@ export async function hash(inputs: StudioFile[], params: ParamValues, ctx: RunCo
   const def = ALGORITHMS.find((a) => a.value === algorithm)!;
   const expected = String(params.expected).trim().toLowerCase();
   const results: { name: string; hash: string; size: number }[] = [];
-  for (const [i, file] of inputs.entries()) {
+  // Progress is by bytes across all files, so one huge file still shows movement.
+  const totalBytes = inputs.reduce((n, f) => n + f.blob.size, 0) || 1;
+  let doneBytes = 0;
+  for (const file of inputs) {
     throwIfAborted(ctx.signal);
-    results.push({ name: file.name, hash: await digest(algorithm, new Uint8Array(await file.blob.arrayBuffer())), size: file.blob.size });
-    ctx.progress((i + 1) / inputs.length);
+    const hash = await digestBlob(algorithm, file.blob, {
+      signal: ctx.signal,
+      onBytes: (b) => ctx.progress((doneBytes + b) / totalBytes),
+    });
+    doneBytes += file.blob.size;
+    results.push({ name: file.name, hash, size: file.blob.size });
   }
   if (params.format === 'sums') {
     // Same layout as sha256sum/md5sum, so `sha256sum -c SHA256SUMS.txt` verifies it.

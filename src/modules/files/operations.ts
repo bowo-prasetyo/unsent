@@ -1,6 +1,6 @@
 import { REPORT_FORMAT_PARAM } from '../../core/report';
 import { ALL_KINDS, type OperationDef } from '../../core/types';
-import { ALGORITHMS } from './digest';
+import { ALGORITHMS } from './algorithms';
 import { validatePattern, validateRegex } from './renamePattern';
 
 const MODULE = 'file';

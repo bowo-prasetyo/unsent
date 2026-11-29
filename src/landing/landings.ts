@@ -154,7 +154,7 @@ function dataConversion(from: DataFormat, to: DataFormat, related: string[]): La
 // ---------------------------------------------------------------------------
 
 type ImageFrom = 'png' | 'jpeg' | 'webp' | 'avif' | 'gif' | 'bmp';
-type ImageTo = 'png' | 'jpeg' | 'webp';
+type ImageTo = 'png' | 'jpeg' | 'webp' | 'avif';
 const IMG_LABEL: Record<ImageFrom, string> = { png: 'PNG', jpeg: 'JPG', webp: 'WebP', avif: 'AVIF', gif: 'GIF', bmp: 'BMP' };
 const IMG_SLUG: Record<ImageFrom, string> = { png: 'png', jpeg: 'jpg', webp: 'webp', avif: 'avif', gif: 'gif', bmp: 'bmp' };
 
@@ -163,6 +163,7 @@ function imageNotes(from: ImageFrom, to: ImageTo): string[] {
   if (to === 'jpeg') notes.push('JPG has no transparency, so transparent areas are filled with a background colour (white by default).');
   if (to === 'png') notes.push('PNG is lossless: no further quality is lost, but files are usually larger than JPG or WebP.');
   if (to === 'webp') notes.push('WebP is typically 25–35% smaller than JPG at similar quality, and keeps transparency.');
+  if (to === 'avif') notes.push('AVIF is usually the smallest of all at similar quality, and keeps transparency. Encoding takes a few seconds per photo.');
   if (from === 'gif') notes.push('Animated GIFs are converted using their first frame.');
   if (from === 'jpeg' && to === 'jpeg') notes.push('EXIF and colour profile are kept unless you choose to remove them.');
   if (from === 'jpeg' && to !== 'jpeg') notes.push('Photos are turned upright using their EXIF orientation. Camera metadata is not carried into the new format.');
@@ -202,7 +203,7 @@ function imageConversion(from: ImageFrom, to: ImageTo, related: string[]): Landi
 // ---------------------------------------------------------------------------
 
 const DATA_RELATED = ['excel-to-csv', 'csv-to-excel', 'csv-to-json', 'json-to-csv', 'xml-to-json', 'json-formatter'];
-const IMG_RELATED = ['png-to-jpg', 'jpg-to-webp', 'webp-to-png', 'compress-images', 'resize-images'];
+const IMG_RELATED = ['png-to-jpg', 'jpg-to-webp', 'jpg-to-avif', 'webp-to-png', 'compress-images', 'resize-images'];
 
 export const LANDINGS: Landing[] = [
   // --- PDF -----------------------------------------------------------------
@@ -293,12 +294,13 @@ export const LANDINGS: Landing[] = [
     opId: 'image.compress',
     primary: true,
     title: 'Compress images',
-    description: 'Make JPG, PNG and WebP images smaller in your browser without uploading them. Choose the quality, optionally switch to WebP, and strip location data.',
+    description: 'Make JPG, PNG and WebP images smaller in your browser with MozJPEG, OxiPNG and libwebp. No upload. Optionally switch to WebP or AVIF and strip location.',
     inputLabel: 'images',
     accept: ACCEPT.image,
     highlights: [
       'Already well-compressed images are kept as they are instead of growing (unless you remove metadata, which requires re-encoding).',
-      'Switch to WebP for the smallest files.',
+      'Uses open-source encoders (MozJPEG, OxiPNG, libwebp) that make smaller files than the browser’s own.',
+      'Switch to WebP or AVIF for the smallest files.',
       'Remove EXIF metadata, including GPS location, while you compress.',
     ],
     faq: [PRIVACY_FAQ, BATCH_FAQ],
@@ -309,14 +311,36 @@ export const LANDINGS: Landing[] = [
     opId: 'image.convert',
     primary: true,
     title: 'Convert images',
-    description: 'Convert images between PNG, JPG and WebP in your browser. Reads GIF, BMP and AVIF too. Free, private, and fast for hundreds of files at once.',
+    description: 'Convert images between PNG, JPG, WebP and AVIF in your browser. Reads GIF and BMP too. Free, private, and fast for hundreds of files at once.',
     inputLabel: 'images',
     accept: ACCEPT.image,
-    highlights: ['Write PNG, JPG or WebP; read GIF, BMP and AVIF as well.', 'Pick the quality and a background colour for transparency.'],
+    highlights: ['Write PNG, JPG, WebP or AVIF; read GIF and BMP as well.', 'Pick the quality and a background colour for transparency.'],
     faq: [PRIVACY_FAQ, BATCH_FAQ],
     related: IMG_RELATED,
   },
+  {
+    slug: 'remove-photo-metadata',
+    opId: 'image.strip-metadata',
+    primary: true,
+    title: 'Remove EXIF and GPS location from photos',
+    description: 'Strip GPS location, camera details and other hidden data from JPEG, PNG and WebP images without re-compressing them. In your browser; nothing is uploaded.',
+    inputLabel: 'photos',
+    accept: [ACCEPT.jpeg, ACCEPT.png, ACCEPT.webp].join(','),
+    highlights: [
+      'Lossless: the picture data is copied byte for byte, so quality is exactly the same.',
+      'Removes EXIF (GPS, camera, dates, thumbnails), XMP, IPTC and comments.',
+      'Keeps the orientation so photos stay upright, and the colour profile so colours stay right; both can be removed too.',
+    ],
+    faq: [
+      PRIVACY_FAQ,
+      { q: 'How is this different from compressing with “Metadata: Remove”?', a: 'Compressing re-encodes the image, which changes the pixels. This tool only removes the metadata, so the image itself is untouched.' },
+      BATCH_FAQ,
+    ],
+    related: ['check-photo-location', 'compress-images', 'resize-images'],
+  },
   imageConversion('png', 'jpeg', ['jpg-to-png', 'png-to-webp', 'compress-images']),
+  imageConversion('png', 'avif', ['jpg-to-avif', 'png-to-webp', 'compress-images']),
+  imageConversion('jpeg', 'avif', ['png-to-avif', 'jpg-to-webp', 'compress-images']),
   imageConversion('jpeg', 'png', ['png-to-jpg', 'jpg-to-webp', 'resize-images']),
   imageConversion('png', 'webp', ['webp-to-png', 'jpg-to-webp', 'compress-images']),
   imageConversion('jpeg', 'webp', ['webp-to-jpg', 'png-to-webp', 'compress-images']),
@@ -525,13 +549,13 @@ export const LANDINGS: Landing[] = [
     accept: ACCEPT.jpeg,
     highlights: [
       'Shows camera model, date taken and whether GPS location is embedded.',
-      'Then remove it with Compress images and "Metadata: Remove".',
+      'Then remove it without touching the picture with “Remove EXIF and GPS location from photos”.',
     ],
     faq: [
       PRIVACY_FAQ,
       { q: 'Do social networks remove location?', a: 'Many do, but messaging apps, email and file sharing often keep it. Checking before you send is the safe default.' },
     ],
-    related: ['compress-images', 'file-type-checker'],
+    related: ['remove-photo-metadata', 'file-type-checker'],
   },
 ];
 

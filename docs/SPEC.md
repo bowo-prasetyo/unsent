@@ -1,6 +1,6 @@
 # Universal File Studio — Product & Technical Specification
 
-Status: **Draft v0.4** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
+Status: **Draft v0.5** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
 
 ---
 
@@ -48,7 +48,7 @@ Universal File Studio is a browser application that handles common file tasks, s
 - Suggestions are ordered most specific first. Type-specific tools ("Merge PDFs") come before **universal** tools (Create ZIP, Batch rename, Checksums, File info), which accept any file, including unrecognised ones. A mixed selection gets the universal tools plus a hint that type-specific tools need files of one type.
 
 ### 4.2 Tool pages and search landing pages
-- **Landing pages** (`src/landing/landings.ts`) target what people search for: `/tools/csv-to-json`, `/tools/merge-pdf`, `/tools/excel-to-csv`, `/tools/sha256-checksum`… There are 46 of them. Each is one operation with **preset settings**. Preset fields are hidden, so the page does exactly what its title says, and further steps can still be added.
+- **Landing pages** (`src/landing/landings.ts`) target what people search for: `/tools/csv-to-json`, `/tools/merge-pdf`, `/tools/excel-to-csv`, `/tools/sha256-checksum`… There are 49 of them. Each is one operation with **preset settings**. Preset fields are hidden, so the page does exactly what its title says, and further steps can still be added.
 - Every operation has exactly one **primary** landing. Its slug is the canonical URL for the operation. `/tools/<module.verb>` (e.g. `/tools/pdf.merge`) keeps working and shows the same page, with `rel="canonical"` pointing to the slug.
 - Page content: H1, a lead (the meta description, 100–170 characters), "What you get" (facts specific to the page, which must match what the code does), "How it works", an FAQ (always opening with the upload question), related pages, and a directory of every tool and conversion for internal linking.
 - **Pre-rendered at build time** (`src/entry-prerender.tsx`, rendered through Vite's module runner). Every route is written as static HTML with its real content, then hydrated. The page reads correctly with JavaScript disabled. If the HTML is for a different route (the offline fallback serves the home page for every URL), the app renders afresh instead of hydrating.
@@ -60,7 +60,7 @@ Universal File Studio is a browser application that handles common file tasks, s
 ### 4.3 Batch processing
 - Each step runs over all of its files with bounded concurrency. The limit is the worker pool size, `min(cores − 1, 4)`.
 - **A failure in one file never fails the batch.** Failures are collected per file and shown with the reason.
-- Progress is reported per step. Cancelling stops work in progress and discards it.
+- Progress is reported per step and **inside** a running invocation (workers post throttled 0–1 fractions), so one huge file still shows movement. Cancelling stops work in progress and discards it.
 - Output order matches input order. The user can reorder inputs, which matters for merge.
 
 ### 4.4 Recipes (visual workflow)
@@ -131,22 +131,24 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
 
 ### 5.3 Storage
 - Today: localStorage for saved recipes, with every access guarded.
-- Phase 2: IndexedDB for recipes and history; OPFS for spilling large intermediate files during long batches; File System Access API (Chromium) to write results straight to a folder, with ZIP as the fallback.
+- **Save to folder** (implemented, `src/ui/saveToFolder.ts`): in browsers with the File System Access API (Chromium-based desktop browsers), results can be written straight into a folder the user picks. Each file is streamed to disk, so large results never have to be zipped in memory. Subfolders come from paths (e.g. extracted archives), path segments are sanitised, and existing files are never overwritten: a new name like `photo (2).jpg` is used. Elsewhere the button is hidden and ZIP download remains.
+- Next: IndexedDB for recipes and history; OPFS for spilling large intermediate files during long batches.
 
 ### 5.4 Offline
 - A build-time plugin emits `sw.js`, which precaches every built file. Lazily loaded worker chunks are included. The cache name is a hash of the file list, so each deploy replaces the old cache.
 - Navigation requests fall back to the cached app shell, so every route works offline.
+- WebAssembly codecs (`.wasm`, up to 3.5 MB for AVIF) are left out of the upfront precache, so the first visit stays light. The service worker caches any content-hashed asset when it is first fetched, so a codec used once also works offline afterwards.
 - e2e coverage: load once, go offline, reload, merge PDFs.
 
 ## 6. Privacy and trust
 
 "Local" must be **verifiable**, not just claimed:
 
-1. **Content-Security-Policy** (injected at build): `default-src 'self'; connect-src 'self'; …`. Even a compromised dependency cannot send data to another origin.
+1. **Content-Security-Policy** (injected at build): `default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; …`. Even a compromised dependency cannot send data to another origin. `'wasm-unsafe-eval'` allows compiling WebAssembly (codecs, hashing) and nothing else: `eval()` stays blocked.
    - Deployments **must** also send `frame-ancestors 'none'` as an HTTP header, because browsers ignore it in `<meta>`.
 2. **No third-party scripts, fonts, analytics or ads.** Ads and trackers would contradict the product's core promise. Any future analytics must be self-hosted, aggregate and opt-in.
 3. **e2e test** that fails if the page makes any request to another origin during a full workflow.
-4. **Metadata control:** image operations offer "Keep where possible / Remove", which strips EXIF including GPS location.
+4. **Metadata control:** image operations offer "Keep where possible / Remove", which strips EXIF including GPS location. "Remove photo metadata" does it losslessly, and File info shows whether a photo reveals its location.
 5. **Open-source core** (MPL-2.0), so the claims can be audited.
 
 ## 7. Modules
@@ -173,23 +175,45 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
 - **PDFium compiled to WASM** (BSD-like) for forms and annotations.
 - **MuPDF WASM** is the most capable, but it is **AGPL**. Using it requires a licensing decision.
 
-### 7.2 Images (Phase 1 — implemented)
+### 7.2 Images (Phases 1 and 2 — implemented)
 
 | Operation | id | Notes |
 |---|---|---|
 | Resize | `image.resize` | contain / cover (centre crop) / fill; 0 = auto side; no enlarging unless asked; multi-step halving for quality downscales. |
-| Convert | `image.convert` | To PNG / JPEG / WebP. Reads GIF, BMP, AVIF. JPEG background fill for transparency. |
-| Compress | `image.compress` | Re-encode at lower quality. **Never returns a larger file**: if the result is bigger, the original is kept and the user is told. |
+| Convert | `image.convert` | To PNG / JPEG / WebP / **AVIF**. Reads GIF and BMP too. JPEG background fill for transparency. |
+| Compress | `image.compress` | Re-encode at lower quality, using the smallest-file encoders by default. Already well-compressed images are kept as they are, unless their metadata has to be removed (then they are re-encoded and the user is told). |
+| Remove photo metadata | `image.strip-metadata` | **Lossless**: removes metadata from JPEG, PNG and WebP without decoding or re-encoding (see below). |
 
-**Backend today:** OffscreenCanvas + `createImageBitmap` in the worker.
+**Decoding:** `createImageBitmap` in the worker (fast, native, applies EXIF orientation).
+
+**Encoders:** a per-operation **Encoder** setting: *Fast* (the browser's canvas encoder) or *Smallest files* (WebAssembly: MozJPEG, OxiPNG; jSquash builds, Apache-2.0). AVIF has no canvas encoder anywhere, so it always uses libavif. Measured in Chromium on a 3000×2000 photo-like image (synthetic, generated with PIL: blurred shapes, gradients, grain), quality 70:
+
+| Output | Fast (browser) | Smallest (WebAssembly) |
+|---|---|---|
+| JPEG | 268 KB, 0.23 s | **171 KB (−36%)**, 0.84 s (MozJPEG) |
+| WebP | 117 KB, 0.83 s | 117 KB, 1.33 s (libwebp — no gain) |
+| AVIF | — | **96 KB**, 5.4 s (libavif) |
+| PNG | 9,395 KB, 0.83 s | **5,700 KB (−39%)**, 9.4 s (OxiPNG) |
+
+- WebAssembly encoders are **smaller, not faster**. Compress defaults to *Smallest*; Resize and Convert default to *Fast*.
+- Chromium's canvas WebP encoder already is libwebp, so for WebP *Smallest* uses the browser encoder when it can. The WASM build is used only where the browser cannot write WebP (Safari), which previously was an error.
+- Codecs are separate WASM files (0.16–3.5 MB), downloaded on first use and then cached for offline use (§5.4). Multi-threaded builds need cross-origin isolation, which GitHub Pages can't provide, so the single-threaded builds are used.
+- The CSP allows `'wasm-unsafe-eval'` (§6), which permits compiling WebAssembly, not `eval()`.
+
+**Lossless metadata removal** (`stripMetadata.ts`): works on the container only (JPEG segments, PNG chunks, WebP RIFF chunks), so the compressed image data is byte-for-byte unchanged.
+- **Removed:** EXIF (GPS, camera, dates, thumbnails), XMP, IPTC/Photoshop, comments, PNG text and time chunks, and unknown ancillary chunks that could carry private data.
+- **Kept:** everything needed to decode and display the image as intended. That includes JFIF, Adobe APP14 (colour transform), quantisation and Huffman tables, PNG gamma/chromaticity/sRGB/physical size/transparency, and APNG animation chunks.
+- **Orientation** is kept by default, rewritten as a minimal EXIF block that contains nothing else; otherwise phone photos turn sideways. The **colour profile** is kept by default. Both can be removed.
+- WebP's VP8X feature flags and the RIFF size are rewritten to match what remains.
+- The result reports, per category, what was removed ("Removed GPS location."). Files with no metadata are returned unchanged.
 
 **Fidelity rules:**
 - EXIF orientation is applied on decode (`imageOrientation: 'from-image'`), so outputs display upright.
 - **JPEG → JPEG keeps EXIF and ICC profile segments.** Canvas encoding drops them, so they are copied over at byte level (`jpegMetadata.ts`). The orientation tag is reset to 1, because the pixels are already rotated. When an ICC profile is kept, decoding uses `colorSpaceConversion: 'none'` so the pixels stay in the profile's colour space.
 - Other format pairs: metadata is not carried over yet, and the user is warned.
-- Browsers that cannot encode a requested format (Safari, for WebP) silently return PNG. We detect this and fail with a clear message instead of mislabelling the file.
+- Browsers that cannot encode a requested format with canvas silently return PNG. This is detected and the WebAssembly encoder is used instead, with a note.
 
-**Roadmap (Phase 2):** a WASM codec backend (jSquash: mozjpeg, oxipng, libwebp, libavif) for better compression, AVIF output and the same output on every browser. It is selected per operation through the same `ImageJob` interface. HEIC input needs a licensing review first, because of patents.
+**Roadmap:** HEIC input (needs a licensing review, because of patents); JPEG XL once browsers ship it.
 
 ### 7.3 Archives (Phase 2 — implemented)
 
@@ -245,10 +269,10 @@ Roadmap: JSON Schema validation; query/filter (JSONPath); `.xls` import.
 | Operation | id | Notes |
 |---|---|---|
 | Batch rename | `file.rename` | Pattern tokens `{name} {ext} {n} {n:3} {date} {time} {type}`; find/replace (plain or regex) on `{name}`; case: keep / lower / UPPER / web-safe-slug. Folder paths are kept, characters invalid on any OS are replaced, collisions get ` (2)`. Bytes are not copied or re-encoded. |
-| Checksums | `file.hash` | SHA-256/512/384/1 via WebCrypto. MD5 and CRC-32 are implemented in-house (not in WebCrypto) for checking downloads. Output is a `sha256sum -c`-compatible `SHA256SUMS.txt`, or a CSV/JSON report that can verify against a pasted expected value. |
+| Checksums | `file.hash` | SHA-256/512/384/1, MD5 and CRC-32, **streamed**: files are read chunk by chunk (`Blob.stream()`) into incremental WebAssembly hashers (hash-wasm, MIT), so memory stays constant for multi-GB files. Progress is reported by bytes, including inside a single file, and hashing can be cancelled mid-file. Output is a `sha256sum -c`-compatible `SHA256SUMS.txt`, or a CSV/JSON report that can verify against a pasted expected value. |
 | File info | `file.info` | One row per file: true type, MIME, **whether the extension matches the content**, size and date. Images: dimensions read from headers (no decoding, works on huge images). JPEG: camera, date taken, orientation, **GPS present**. PDF: pages, title, author, producer, encrypted. ZIP: entries, uncompressed size. Text: encoding, lines, line endings. Warns about disguised files and about photos that reveal location. |
 
-Known limit: hashing reads each whole file into memory, because WebCrypto has no streaming API. A streaming WASM hasher is on the roadmap for multi-GB files.
+Hashing used to rely on WebCrypto, which needs the whole file in one buffer and fails for files of a few GB; it no longer does. e2e coverage: a 512 MB file built in the browser hashes to the same SHA-256 as Node's, with progress shown mid-file.
 
 ### 7.6 Later modules
 
@@ -289,7 +313,8 @@ Processing happens locally, so serving a user costs almost nothing.
 | **2a. Modules** | Archives (create, extract, inspect), Data (CSV/JSON/XML/YAML convert), Files (rename, checksums, info); text-format detection; universal operations; dynamic output kinds; result previews; static per-tool HTML | **Done** |
 | **2b. Search** | 40 pre-rendered landing pages with presets, canonical URLs, structured data, sitemap and robots.txt | **Done** |
 | **2c. Excel** | XLSX read/write (own implementation), sheet export, combine into a workbook, 6 landing pages, openpyxl/LibreOffice-checked corpus | **Done** |
-| 2d. Reach | IndexedDB/OPFS, File System Access output, WASM image codecs, lossless metadata removal, memory pre-flight, streaming hashing, broader test corpora | Next |
+| **2d. Depth** | WASM image encoders (MozJPEG, OxiPNG, libavif; AVIF output), lossless metadata removal, streaming checksums, in-file progress, save to folder, 3 landing pages | **Done** |
+| 2e. Reach | IndexedDB/OPFS for recipes and spill, memory pre-flight, broader test corpora (real camera files, Excel-saved workbooks) | Next |
 | 3. Depth | PDF thumbnails and visual reorder (PDF.js), annotate and forms, media metadata, first media operations | |
 | 4. Desktop | Tauri build, Office conversion | |
 

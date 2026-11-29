@@ -13,7 +13,14 @@ export interface ExecuteResult {
  * or on a pool of Web Workers (the app).
  */
 export interface Executor {
-  execute(opId: string, inputs: StudioFile[], params: ParamValues, signal: AbortSignal): Promise<ExecuteResult>;
+  /** `onProgress` receives 0..1 for this invocation (e.g. bytes hashed of a 4 GB file). */
+  execute(
+    opId: string,
+    inputs: StudioFile[],
+    params: ParamValues,
+    signal: AbortSignal,
+    onProgress?: (fraction: number) => void,
+  ): Promise<ExecuteResult>;
   dispose?(): void;
 }
 
@@ -35,6 +42,7 @@ export async function executeInline(
   inputs: StudioFile[],
   params: ParamValues,
   signal: AbortSignal,
+  onProgress?: (fraction: number) => void,
 ): Promise<ExecuteResult> {
   const op = registry.require(opId);
   const resolved = resolveParams(op.params, params);
@@ -50,7 +58,7 @@ export async function executeInline(
   const warnings: string[] = [];
   const outputs = await op.run(inputs, resolved, {
     signal,
-    progress: () => {},
+    progress: (f) => onProgress?.(Math.min(1, Math.max(0, f))),
     warn: (m) => warnings.push(m),
   });
   throwIfAborted(signal);
@@ -60,7 +68,7 @@ export async function executeInline(
 export class InlineExecutor implements Executor {
   constructor(private readonly registry: OperationRegistry) {}
 
-  execute(opId: string, inputs: StudioFile[], params: ParamValues, signal: AbortSignal): Promise<ExecuteResult> {
-    return executeInline(this.registry, opId, inputs, params, signal);
+  execute(opId: string, inputs: StudioFile[], params: ParamValues, signal: AbortSignal, onProgress?: (f: number) => void): Promise<ExecuteResult> {
+    return executeInline(this.registry, opId, inputs, params, signal, onProgress);
   }
 }

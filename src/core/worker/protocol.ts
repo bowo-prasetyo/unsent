@@ -5,5 +5,6 @@ export type WorkerRequest =
   | { type: 'cancel'; id: number };
 
 export type WorkerResponse =
+  | { type: 'progress'; id: number; fraction: number }
   | { type: 'done'; id: number; outputs: StudioFile[]; warnings: string[] }
   | { type: 'error'; id: number; error: string; name: string };

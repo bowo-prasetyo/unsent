@@ -22,7 +22,8 @@ function normalizeBase(base: string): string {
  */
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  // 'wasm-unsafe-eval' lets the page compile WebAssembly (image codecs, hashing). It does not allow eval().
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "connect-src 'self'",
@@ -54,8 +55,10 @@ function offlineServiceWorker(): Plugin {
     name: 'offline-service-worker',
     apply: 'build',
     generateBundle(_options, bundle) {
+      // WebAssembly codecs are large (up to 3.5 MB for AVIF) and only needed by some tools,
+      // so they are cached on first use (see sw.template.js), not downloaded up front.
       const assets = Object.keys(bundle)
-        .filter((f) => !f.endsWith('.map') && !f.endsWith('.html'))
+        .filter((f) => !f.endsWith('.map') && !f.endsWith('.html') && !f.endsWith('.wasm') && !/_mt[.-]/.test(f))
         .map((f) => BASE + f)
         .sort();
       const publicFiles = [`${BASE}favicon.svg`];
