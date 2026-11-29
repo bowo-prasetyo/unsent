@@ -21,3 +21,15 @@ describe('router', () => {
     expect(withBase('/', '/')).toBe('/');
   });
 });
+
+describe('landing routes', () => {
+  it('distinguishes landing slugs from operation ids', () => {
+    expect(parseRoute('/files/tools/csv-to-json', '/files/')).toEqual({ page: 'landing', slug: 'csv-to-json' });
+    expect(parseRoute('/files/tools/merge-pdf/', '/files/')).toEqual({ page: 'landing', slug: 'merge-pdf' });
+    expect(parseRoute('/files/tools/merge-pdf.html', '/files/')).toEqual({ page: 'landing', slug: 'merge-pdf' });
+    expect(parseRoute('/files/tools/pdf.merge.html', '/files/')).toEqual({ page: 'tool', opId: 'pdf.merge' });
+    expect(parseRoute('/files/tools/pdf.merge', '/files/')).toEqual({ page: 'tool', opId: 'pdf.merge' });
+    expect(parseRoute('/files/tools/Bad_Slug', '/files/')).toEqual({ page: 'not-found' });
+    expect(parseRoute('/files/tools/-x', '/files/')).toEqual({ page: 'not-found' });
+  });
+});

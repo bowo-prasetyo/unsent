@@ -43,15 +43,19 @@ npm run e2e
 
 `npm run e2e` builds the app and runs Playwright against the production build. The first time, run `npx playwright install chromium`.
 
+## Landing pages
+
+Every tool has search-optimised pages such as `/tools/csv-to-json` or `/tools/merge-pdf`. They are defined in `src/landing/landings.ts` (an operation plus preset settings and copy) and pre-rendered to static HTML at build time, with canonical links, structured data and a `sitemap.xml`. To add one, add an entry; the unit tests check that its slug, presets and related links are valid.
+
 ## Deploying
 
 The app is a static site. `BASE_PATH` sets the URL path it is served from (default `/`):
 
 ```bash
-BASE_PATH=/files/ npm run build
+BASE_PATH=/files/ SITE_URL=https://bowo-prasetyo.github.io/files/ npm run build
 ```
 
-The build writes a static HTML page for each tool (`tools/<id>/index.html`) and a `404.html`, so deep links work on hosts without a single-page-app fallback.
+The build pre-renders every page to `tools/<slug>.html` (plus `index.html` and `404.html`), so deep links work on hosts without a single-page-app fallback. `SITE_URL` is used for canonical links, `sitemap.xml` and `robots.txt`.
 
 **GitHub Pages:** `.github/workflows/deploy-pages.yml` builds and deploys on every push to `main`. This needs a one-time setting: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Don't use "Deploy from a branch", which serves the raw source files and shows a blank page.
 
@@ -73,6 +77,8 @@ src/modules/image/   geometry, JPEG metadata/EXIF, header sizes, canvas backend,
 src/modules/archive/ ZIP central-directory reader, create/extract/inspect
 src/modules/data/    JSON value model, CSV/JSON/XML/YAML parse + serialise
 src/modules/files/   rename patterns, digests (MD5/CRC-32/SHA), file info
-src/ui/              React UI
+src/landing/         search landing pages (operation + presets + copy)
+src/ui/              React UI, page metadata
+src/entry-prerender.tsx  build-time renderer for static HTML
 e2e/                 Playwright tests against the production build (served like GitHub Pages)
 ```

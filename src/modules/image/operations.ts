@@ -133,7 +133,7 @@ export const compressImage: OperationDef = {
   id: 'image.compress',
   module: MODULE,
   title: 'Compress images',
-  description: 'Make images smaller by re-encoding at a lower quality. Never returns a file larger than the original.',
+  description: 'Make images smaller by re-encoding at a lower quality. Already well-compressed images are kept as they are, unless their metadata has to be removed.',
   keywords: ['optimize', 'reduce', 'smaller', 'file size', 'shrink', 'kb'],
   accepts,
   cardinality: 'each',
@@ -148,10 +148,14 @@ export const compressImage: OperationDef = {
   async run([input], params, ctx) {
     const format = outputFormatFor(input!.kind, String(params.format));
     const out = await (await canvas()).processImage(input!, job(params, format), ctx);
-    // Re-encoding an already-optimised file can make it bigger. Keep the original then.
+    // Re-encoding an already-optimised file can make it bigger; keep the original then.
+    // Never when metadata must be removed: the original still carries it (e.g. GPS location).
     if (format === input!.kind && out.blob.size >= input!.blob.size) {
-      ctx.warn('Some files were already well compressed and were kept as they were.');
-      return [input!];
+      if (params.metadata !== 'strip') {
+        ctx.warn('Some files were already well compressed and were kept as they were.');
+        return [input!];
+      }
+      ctx.warn('Some files got slightly larger because their metadata had to be removed by re-encoding them.');
     }
     return [out];
   },

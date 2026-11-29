@@ -70,41 +70,71 @@ function offlineServiceWorker(): Plugin {
   };
 }
 
+/** Absolute public URL of the site, e.g. https://user.github.io/files/ (for canonical links and the sitemap). */
+const SITE_URL = process.env.SITE_URL?.replace(/\/?$/, '/') ?? '';
+
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
- * Static hosts such as GitHub Pages have no single-page-app fallback, so a
- * deep link like /files/tools/pdf.merge would 404. Emit a real HTML file for
- * every tool, with its own <title> and description in the static HTML for
- * search engines, plus a 404.html that boots the app for anything else.
+ * Pre-render every route to static HTML: the home page, every landing page
+ * (/tools/csv-to-json), every operation page (/tools/pdf.merge, canonical to
+ * its landing) and 404.html. Static hosts such as GitHub Pages then serve a
+ * real page with real content for every URL, and the app hydrates it.
+ * Also writes sitemap.xml and robots.txt.
  */
-function staticToolPages(): Plugin {
+function prerenderPages(): Plugin {
   return {
-    name: 'static-tool-pages',
+    name: 'prerender-pages',
     apply: 'build',
     enforce: 'post',
     async generateBundle(_options, bundle) {
-      // Load the registry through Vite's module runner (same resolution as the app).
-      const { module } = await runnerImport<typeof import('./src/modules/index')>('./src/modules/index.ts');
       const index = bundle['index.html'];
       if (!index || index.type !== 'asset') throw new Error('index.html missing from bundle');
       const shell = String(index.source);
-      for (const op of module.createRegistry().list()) {
-        const title = escapeHtml(`${op.title} — private, in your browser | Universal File Studio`);
-        const description = escapeHtml(`${op.description} Free, and your files never leave your device.`);
+      // Render through Vite's module runner, with the same base path as the app.
+      const { module } = await runnerImport<typeof import('./src/entry-prerender')>('./src/entry-prerender.tsx', {
+        configFile: false,
+        base: BASE,
+        logLevel: 'error',
+      });
+      const pages = module.prerender(SITE_URL);
+      for (const page of pages) {
+        const urlPath = BASE + page.path.replace(/^\//, '');
         const html = shell
-          .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
-          .replace(/(<meta name="description" content=")[^"]*(")/, `$1${description}$2`);
-        this.emitFile({ type: 'asset', fileName: `tools/${op.id}/index.html`, source: html });
+          .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(page.title)}</title>`)
+          .replace(/(<meta name="description" content=")[^"]*(")/, `$1${escapeHtml(page.description)}$2`)
+          .replace('</head>', `${page.head}\n  </head>`)
+          .replace('<div id="root"></div>', `<div id="root" data-route="${escapeHtml(urlPath)}">${page.html}</div>`);
+        if (page.file === 'index.html') index.source = html;
+        else this.emitFile({ type: 'asset', fileName: page.file, source: html });
       }
-      this.emitFile({ type: 'asset', fileName: '404.html', source: shell });
+
+      const sitemapUrl = SITE_URL ? `${SITE_URL}sitemap.xml` : null;
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: `User-agent: *\nAllow: /\n${sitemapUrl ? `Sitemap: ${sitemapUrl}\n` : ''}`,
+      });
+      if (SITE_URL) {
+        const urls = pages
+          .filter((p) => p.indexable)
+          .map((p) => `  <url><loc>${escapeHtml(SITE_URL + p.path.replace(/^\//, ''))}</loc></url>`)
+          .join('\n');
+        this.emitFile({
+          type: 'asset',
+          fileName: 'sitemap.xml',
+          source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+        });
+      } else {
+        this.warn('SITE_URL is not set: no canonical links or sitemap.xml were generated.');
+      }
     },
   };
 }
 
 export default defineConfig({
   base: BASE,
-  plugins: [react(), contentSecurityPolicy(), offlineServiceWorker(), staticToolPages()],
+  plugins: [react(), contentSecurityPolicy(), offlineServiceWorker(), prerenderPages()],
   worker: { format: 'es' },
   build: { target: 'es2022', sourcemap: true },
   test: {

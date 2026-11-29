@@ -3,7 +3,7 @@ import { zipFiles } from '../core/archive';
 import { detectKind } from '../core/detect';
 import { defaultParams, paramErrors } from '../core/params';
 import { acceptsKinds, checkRecipe, isUniversal, runRecipe, type Recipe, type RecipeStep, type RunProgress, type RunResult } from '../core/pipeline';
-import { IMAGE_KINDS, type FileKind, type OperationDef, type OutputKind, type StudioFile } from '../core/types';
+import { IMAGE_KINDS, type FileKind, type OperationDef, type OutputKind, type ParamValues, type StudioFile } from '../core/types';
 import { DropZone } from './DropZone';
 import { downloadBlob, formatBytes, kindLabel } from './format';
 import { ParamForm } from './ParamForm';
@@ -25,12 +25,19 @@ const withId = <T,>(x: T) => ({ ...x, id: nextId++ });
 interface Props {
   /** On a tool page the first step is fixed to that operation. */
   tool?: OperationDef;
+  /** Settings preset by a landing page; their fields are hidden. */
+  preset?: ParamValues;
+  /** e.g. "CSV files", for the drop zone. */
+  inputLabel?: string;
+  accept?: string;
 }
 
-export function Workspace({ tool }: Props) {
+const firstStep = (tool: OperationDef, preset: ParamValues = {}): Step[] => [withId({ opId: tool.id, params: { ...defaultParams(tool.params), ...preset } })];
+
+export function Workspace({ tool, preset, inputLabel, accept }: Props) {
   const [items, setItems] = useState<Item[]>([]);
   const [skipped, setSkipped] = useState<string[]>([]);
-  const [steps, setSteps] = useState<Step[]>(() => (tool ? [withId({ opId: tool.id, params: defaultParams(tool.params) })] : []));
+  const [steps, setSteps] = useState<Step[]>(() => (tool ? firstStep(tool, preset) : []));
   const [progress, setProgress] = useState<RunProgress | null>(null);
   const [result, setResult] = useState<(RunResult & { inputBytes: number }) | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,10 +46,10 @@ export function Workspace({ tool }: Props) {
 
   // Reset when switching between tool pages.
   useEffect(() => {
-    setSteps(tool ? [withId({ opId: tool.id, params: defaultParams(tool.params) })] : []);
+    setSteps(tool ? firstStep(tool, preset) : []);
     setResult(null);
     setError(null);
-  }, [tool]);
+  }, [tool, preset]);
 
   const kinds = items.map((i) => i.file.kind);
   const checks = useMemo(() => checkRecipe(registry, steps, kinds), [steps, kinds.join()]);
@@ -54,7 +61,8 @@ export function Workspace({ tool }: Props) {
     const detected: StudioFile[] = await Promise.all(
       files.map(async (f) => ({ name: f.name, kind: await detectKind(f, f.name), blob: f as Blob, lastModified: f.lastModified })),
     );
-    const supported = detected.filter((f) => f.kind !== 'unknown' && registry.operationsFor([f.kind]).length > 0);
+    // Unrecognised files are kept too: the universal tools (ZIP, rename, checksums, info) accept them.
+    const supported = detected.filter((f) => registry.operationsFor([f.kind]).length > 0);
     setSkipped(detected.filter((f) => !supported.includes(f)).map((f) => f.name));
     setItems((prev) => [...prev, ...supported.map((file) => withId({ file }))]);
     setResult(null);
@@ -118,7 +126,12 @@ export function Workspace({ tool }: Props) {
           )}
         </div>
         {items.length === 0 ? (
-          <DropZone onFiles={addFiles} hint={tool ? `Add files for “${tool.title}”.` : undefined} />
+          <DropZone
+            onFiles={addFiles}
+            title={inputLabel ? `Drop ${inputLabel} here` : undefined}
+            hint={tool ? 'Or choose them from your device. They are processed right here and never uploaded.' : undefined}
+            accept={accept}
+          />
         ) : (
           <>
             <ul className="file-list" aria-label="Selected files">
@@ -134,7 +147,7 @@ export function Workspace({ tool }: Props) {
                 />
               ))}
             </ul>
-            <DropZone onFiles={addFiles} compact />
+            <DropZone onFiles={addFiles} compact accept={accept} />
           </>
         )}
         {skipped.length > 0 && (
@@ -182,6 +195,7 @@ export function Workspace({ tool }: Props) {
                   errors={paramErrors(op.params, step.params)}
                   disabled={running}
                   inputKinds={items.length > 0 ? (check?.inputKinds ?? []) : []}
+                  hiddenKeys={tool && i === 0 && preset ? Object.keys(preset) : []}
                   onChange={(params) => setSteps((prev) => prev.map((s) => (s.id === step.id ? { ...s, params } : s)))}
                 />
                 {check && !check.ok && items.length > 0 && <p className="field-error">{check.error}</p>}
@@ -220,7 +234,7 @@ export function Workspace({ tool }: Props) {
             result={result}
             onUseAsInput={() => {
               setItems(result.outputs.map((file) => withId({ file })));
-              setSteps(tool ? [withId({ opId: tool.id, params: defaultParams(tool.params) })] : []);
+              setSteps(tool ? firstStep(tool, preset) : []);
               setResult(null);
             }}
           />
@@ -310,7 +324,9 @@ function AddStep({ ops, onAdd, disabled }: { ops: OperationDef[]; onAdd: (id: st
 }
 
 function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: Recipe) => void; disabled: boolean }) {
-  const [saved, setSaved] = useState<Recipe[]>(() => loadRecipes());
+  // Loaded after mount: pre-rendered HTML has no saved recipes, and hydration must match it.
+  const [saved, setSaved] = useState<Recipe[]>([]);
+  useEffect(() => setSaved(loadRecipes()), []);
   const [note, setNote] = useState<string | null>(null);
   const all = [...PRESET_RECIPES, ...saved];
 

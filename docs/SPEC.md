@@ -1,6 +1,6 @@
 # Universal File Studio — Product & Technical Specification
 
-Status: **Draft v0.2** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
+Status: **Draft v0.3** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
 
 ---
 
@@ -47,11 +47,16 @@ Universal File Studio is a browser application that handles common file tasks, s
 - The studio offers only the operations that accept **every** dropped file, `registry.operationsFor(kinds)`.
 - Suggestions are ordered most specific first. Type-specific tools ("Merge PDFs") come before **universal** tools (Create ZIP, Batch rename, Checksums, File info), which accept any file, including unrecognised ones. A mixed selection gets the universal tools plus a hint that type-specific tools need files of one type.
 
-### 4.2 Tool pages
-- `/tools/<module>.<verb>` (e.g. `/tools/pdf.merge`). Each has its own `<title>`, meta description and H1, and links to every other tool.
-- The first step is fixed to the page's operation. Users can add more steps ("Then…") and the page becomes a recipe.
-- **SEO requirement (Phase 2):** pre-render each tool page to static HTML at build time, so crawlers and first paint do not depend on JavaScript. Today the pages are client-rendered, with per-page titles set at runtime.
-
+### 4.2 Tool pages and search landing pages
+- **Landing pages** (`src/landing/landings.ts`) target what people search for: `/tools/csv-to-json`, `/tools/merge-pdf`, `/tools/png-to-jpg`, `/tools/sha256-checksum`… There are 41 of them. Each is one operation with **preset settings**. Preset fields are hidden, so the page does exactly what its title says, and further steps can still be added.
+- Every operation has exactly one **primary** landing. Its slug is the canonical URL for the operation. `/tools/<module.verb>` (e.g. `/tools/pdf.merge`) keeps working and shows the same page, with `rel="canonical"` pointing to the slug.
+- Page content: H1, a lead (the meta description, 100–170 characters), "What you get" (facts specific to the page, which must match what the code does), "How it works", an FAQ (always opening with the upload question), related pages, and a directory of every tool and conversion for internal linking.
+- **Pre-rendered at build time** (`src/entry-prerender.tsx`, rendered through Vite's module runner). Every route is written as static HTML with its real content, then hydrated. The page reads correctly with JavaScript disabled. If the HTML is for a different route (the offline fallback serves the home page for every URL), the app renders afresh instead of hydrating.
+- **Head:** a unique `<title>` and description, `rel="canonical"`, Open Graph and Twitter tags, and JSON-LD (`WebApplication`, `FAQPage`, `BreadcrumbList`, with `<` escaped). The 404 page is `noindex`. During client-side navigation, the title, description and canonical are updated.
+- **URLs without redirects:** pages are written as `tools/<slug>.html`, which GitHub Pages serves at `/tools/<slug>` directly. A folder `index.html` would answer with a 301 redirect to `/tools/<slug>/`.
+- **`sitemap.xml`** lists canonical pages only, and **`robots.txt`** points to it. Both need `SITE_URL` at build time; the deploy workflow derives it from the repository.
+- A mistyped slug (e.g. `/tools/csv-json`) gets a 404 with a "Did you mean…" link.
+- Not done yet: localized pages, per-page Open Graph images, and a search box.
 ### 4.3 Batch processing
 - Each step runs over all of its files with bounded concurrency. The limit is the worker pool size, `min(cores − 1, 4)`.
 - **A failure in one file never fails the batch.** Failures are collected per file and shown with the reason.
@@ -251,7 +256,7 @@ Known limit: hashing reads each whole file into memory, because WebCrypto has no
 |---|---|---|
 | Unit | Vitest (Node) | Registry, params, detection (binary and text), page ranges, resize geometry, JPEG segment surgery, EXIF summary, image headers, pipeline semantics (type-checking incl. dynamic kinds, concurrency, per-file failure, abort), ZIP naming, ZIP directory reading, path sanitising, data model (typing, flatten/unflatten, table finding, XML naming), rename patterns, MD5/CRC-32/SHA test vectors |
 | Module fidelity | Vitest + real documents and archives | PDF page order, rotation, metadata round-trip, structure preservation; ZIP round-trip of paths/dates/types, zip slip, zip bomb, encrypted entries; CSV/JSON/XML/YAML round-trips, leading zeros, BOMs, UTF-16, malformed input |
-| End-to-end | Playwright on the **production build** (with CSP + service worker) served under `/files/` by a GitHub-Pages-like static server | Real workers and canvas codecs; 5×4000×3000 batch → WebP ZIP; EXIF kept, orientation applied, tag reset; metadata stripping; offline reload; no external requests; deep links; CSV → JSON with preview; ZIP create → extract with traversal and junk; disguised file detection; checksums; rename → ZIP recipe; no horizontal scroll at phone width |
+| End-to-end | Playwright on the **production build** (with CSP, service worker and pre-rendered pages) served under `/files/` by a GitHub-Pages-like static server (extensionless `.html`, no SPA fallback) | Real workers and canvas codecs; 5×4000×3000 batch → WebP ZIP; EXIF kept, orientation applied, tag reset; metadata stripping; offline reload; no external requests; deep links; CSV → JSON with preview; ZIP create → extract with traversal and junk; disguised file detection; checksums; rename → ZIP recipe; landing pages: static HTML content, structured data, rendering without JavaScript, clean hydration, presets, client navigation updating the head, sitemap/robots, 404 suggestions; metadata stripping never returns the original; no horizontal scroll at phone width |
 
 **Per-module test corpora (Phase 2):** a versioned set of real-world files, such as PDFs from different producers, damaged files, PDF/A, CMYK JPEGs, 16-bit PNGs and animated GIFs. Each module runs it in CI with expected outputs or invariants.
 
@@ -269,7 +274,8 @@ Processing happens locally, so serving a user costs almost nothing.
 |---|---|---|
 | **1. Core + MVP** | Registry, worker pool, pipeline runner, recipes, PDF (merge, split, rotate, reorder, delete), images (resize, convert, compress), ZIP output, CSP, offline, e2e | **Done** |
 | **2a. Modules** | Archives (create, extract, inspect), Data (CSV/JSON/XML/YAML convert), Files (rename, checksums, info); text-format detection; universal operations; dynamic output kinds; result previews; static per-tool HTML | **Done** |
-| 2b. Reach | Full pre-rendering of tool pages, landing pages per conversion pair, IndexedDB/OPFS, File System Access output, WASM image codecs, memory pre-flight, streaming hashing, test corpora | Next |
+| **2b. Search** | 41 pre-rendered landing pages with presets, canonical URLs, structured data, sitemap and robots.txt | **Done** |
+| 2c. Reach | IndexedDB/OPFS, File System Access output, WASM image codecs, XLSX, lossless metadata removal, memory pre-flight, streaming hashing, test corpora | Next |
 | 3. Depth | PDF thumbnails and visual reorder (PDF.js), annotate and forms, media metadata, first media operations | |
 | 4. Desktop | Tauri build, Office conversion | |
 

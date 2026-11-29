@@ -9,11 +9,13 @@ interface Props {
   disabled?: boolean;
   /** Kinds this step will receive, so input-specific settings can hide. */
   inputKinds?: readonly OutputKind[];
+  /** Settings fixed by the page (e.g. "Convert to" on /tools/csv-to-json). */
+  hiddenKeys?: readonly string[];
 }
 
 /** Renders any operation's settings from its parameter schema. */
-export function ParamForm({ defs, values, errors, onChange, disabled, inputKinds = [] }: Props) {
-  const visible = defs.filter((d) => !d.visibleWhen || d.visibleWhen(values, inputKinds));
+export function ParamForm({ defs, values, errors, onChange, disabled, inputKinds = [], hiddenKeys = [] }: Props) {
+  const visible = defs.filter((d) => !hiddenKeys.includes(d.key) && (!d.visibleWhen || d.visibleWhen(values, inputKinds)));
   if (visible.length === 0) return <p className="muted small">No settings needed.</p>;
   return (
     <div className="param-grid">

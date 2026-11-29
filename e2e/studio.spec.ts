@@ -139,6 +139,32 @@ test.describe('fidelity', () => {
     expect(readOrientation(exif!.bytes)).toBe(1);
   });
 
+  test('stripping metadata never falls back to the original file, even when re-encoding makes it larger', async ({ page }) => {
+    await page.goto('tools/image.compress');
+    // A heavily compressed source re-encoded at 100% quality grows, which used to return the original (with its GPS data).
+    const source = await page.evaluate(async () => {
+      const c = new OffscreenCanvas(200, 200);
+      const x = c.getContext('2d')!;
+      for (let i = 0; i < 400; i++) {
+        x.fillStyle = `hsl(${i * 37},80%,50%)`;
+        x.fillRect((i * 13) % 200, (i * 29) % 200, 9, 9);
+      }
+      const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: 0.2 })).arrayBuffer());
+      return Array.from(b);
+    });
+    const withExif = Buffer.from(injectMetadata(new Uint8Array(source), { exif: exifSegment(1), icc: [] }));
+    await addFiles(page, [{ name: 'gps.jpg', mimeType: 'image/jpeg', buffer: withExif }]);
+    await page.getByLabel('Metadata').selectOption('strip');
+    await page.getByLabel('Quality').fill('100');
+    await page.getByRole('button', { name: 'Process' }).click();
+    await expect(page.getByText(/got slightly larger because their metadata had to be removed/)).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download gps.jpg' }).click();
+    const out = new Uint8Array(await downloadBytes(await downloadPromise));
+    expect(out.length).toBeGreaterThan(withExif.length);
+    expect(readSegments(out).some(isExif)).toBe(false);
+  });
+
   test('metadata can be stripped', async ({ page }) => {
     await page.goto('tools/image.compress');
     const plain = await makeImage(page, 300, 300, 'image/jpeg');
@@ -154,17 +180,15 @@ test.describe('fidelity', () => {
   });
 });
 
-test('tool pages have their own title and link to every tool', async ({ page }) => {
+test('operation URLs still work and link onward to landing pages', async ({ page }) => {
   const response = await page.goto('tools/pdf.split');
-  // A real file on a static host, not a 404 fallback, with SEO metadata in the static HTML.
   expect(response?.status()).toBe(200);
-  expect(await response?.text()).toContain('<title>Split PDF');
-  await expect(page).toHaveTitle(/^Split PDF/);
+  const html = await response!.text();
+  expect(html).toContain('<title>Split PDF');
+  expect(html).toContain('<link rel="canonical" href="http://localhost:4173/files/tools/split-pdf" />');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Split PDF');
-  const links = page.getByRole('region', { name: 'More tools' }).getByRole('link');
-  await expect(links).toHaveCount(15);
-  await links.filter({ hasText: 'Compress images' }).click();
-  await expect(page).toHaveURL(/\/files\/tools\/image\.compress$/);
+  await page.getByRole('region', { name: 'More tools' }).getByRole('link', { name: 'Compress images', exact: true }).click();
+  await expect(page).toHaveURL(/\/files\/tools\/compress-images$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Compress images');
   await page.getByRole('link', { name: 'File Studio' }).click();
   await expect(page).toHaveURL(/\/files\/$/);

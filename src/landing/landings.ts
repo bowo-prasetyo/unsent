@@ -1,0 +1,490 @@
+import type { ParamValues } from '../core/types';
+
+/**
+ * Search-optimised landing pages. Each page is one operation with preset
+ * settings and copy written for what people search for ("csv to json",
+ * "merge pdf"). Pages are pre-rendered at build time, so the copy, FAQ and
+ * structured data are in the static HTML that search engines read.
+ *
+ * Every operation has exactly one `primary` landing; its slug is the
+ * canonical URL for that operation (`/tools/pdf.merge` → `/tools/merge-pdf`).
+ */
+export interface Landing {
+  /** URL slug: lowercase words and hyphens, no dots (dots are operation ids). */
+  slug: string;
+  opId: string;
+  primary?: boolean;
+  /** Preset parameter values; their fields are hidden so the page does one thing. */
+  params?: ParamValues;
+  /** H1 and the main part of the <title>. */
+  title: string;
+  /** Meta description and lead paragraph (aim for 120–160 characters). */
+  description: string;
+  /** What to drop, for the drop zone: "CSV files". */
+  inputLabel: string;
+  /** File picker filter (extensions and MIME types). Drops are never restricted. */
+  accept?: string;
+  /** Short facts specific to this page, shown as bullet points. */
+  highlights: string[];
+  faq: { q: string; a: string }[];
+  /** Slugs of related pages, for internal links. */
+  related: string[];
+}
+
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+// ---------------------------------------------------------------------------
+// Shared copy
+// ---------------------------------------------------------------------------
+
+export const PRIVACY_FAQ: FaqItem = {
+  q: 'Are my files uploaded to a server?',
+  a: 'No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline.',
+};
+
+const BATCH_FAQ: FaqItem = {
+  q: 'Can I process many files at once?',
+  a: 'Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP.',
+};
+
+const ACCEPT = {
+  csv: '.csv,.tsv,.txt,text/csv,text/tab-separated-values',
+  json: '.json,application/json',
+  xml: '.xml,application/xml,text/xml',
+  yaml: '.yaml,.yml,application/yaml',
+  png: '.png,image/png',
+  jpeg: '.jpg,.jpeg,image/jpeg',
+  webp: '.webp,image/webp',
+  avif: '.avif,image/avif',
+  gif: '.gif,image/gif',
+  bmp: '.bmp,image/bmp',
+  image: 'image/*',
+  pdf: '.pdf,application/pdf',
+  zip: '.zip,application/zip',
+} as const;
+
+// ---------------------------------------------------------------------------
+// Data conversions
+// ---------------------------------------------------------------------------
+
+type DataFormat = 'csv' | 'json' | 'xml' | 'yaml';
+const DATA_LABEL: Record<DataFormat, string> = { csv: 'CSV', json: 'JSON', xml: 'XML', yaml: 'YAML' };
+
+/** What happens in each direction, stated precisely. */
+const DATA_NOTES: Partial<Record<`${DataFormat}-${DataFormat}`, string[]>> = {
+  'csv-json': [
+    'Each row becomes a JSON object keyed by the header row.',
+    'Numbers and true/false are detected per column, so ZIP codes like 00123 and long IDs stay exactly as written.',
+    'Optionally turn dotted columns such as address.city into nested objects.',
+  ],
+  'json-csv': [
+    'Arrays of objects become rows; columns are the union of all keys, in first-seen order.',
+    'Nested objects and arrays are flattened into dotted columns such as address.city.',
+    'Choose comma, semicolon (European Excel) or tab, and an Excel-friendly UTF-8 BOM.',
+  ],
+  'xml-json': [
+    'Attributes become "@name" keys and repeated elements become arrays.',
+    'Numbers and true/false are detected only when they read back identically, so 0441013597 stays text.',
+  ],
+  'json-xml': [
+    'Produces a single-rooted document; arrays become repeated elements.',
+    'Keys starting with "@" become attributes; names that are not valid XML are adjusted and reported.',
+  ],
+  'yaml-json': ['Multi-document YAML files become a JSON list.', 'Anchors and aliases are resolved.'],
+  'json-yaml': ['Strings that would otherwise read as numbers or booleans in YAML (like "00123" or "true") are quoted.', 'Long lines are never wrapped.'],
+  'csv-xml': ['Each row becomes an <item> element under a root you can name.', 'Header names that are not valid XML element names are adjusted and reported.'],
+  'xml-csv': ['The repeated element is found automatically (e.g. catalog → book) and each becomes a row.', 'Attributes become "@name" columns.'],
+  'csv-yaml': ['Each row becomes a YAML mapping keyed by the header row.', 'Values are typed per column, so ZIP codes keep their leading zeros.'],
+  'yaml-csv': ['Lists of mappings become rows; nested values are flattened into dotted columns.'],
+};
+
+function dataConversion(from: DataFormat, to: DataFormat, related: string[]): Landing {
+  const F = DATA_LABEL[from];
+  const T = DATA_LABEL[to];
+  return {
+    slug: `${from}-to-${to}`,
+    opId: 'data.convert',
+    params: { to },
+    title: `${F} to ${T} converter`,
+    description: `Convert ${F} files to ${T} in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.`,
+    inputLabel: `${F} files`,
+    accept: ACCEPT[from],
+    highlights: DATA_NOTES[`${from}-${to}`] ?? [],
+    faq: [
+      PRIVACY_FAQ,
+      {
+        q: `What happens if my ${F} file is invalid?`,
+        a: `The converter stops and tells you what is wrong${from === 'xml' ? ', including the line number' : ''}, instead of producing a half-converted file.`,
+      },
+      BATCH_FAQ,
+    ],
+    related,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Image conversions
+// ---------------------------------------------------------------------------
+
+type ImageFrom = 'png' | 'jpeg' | 'webp' | 'avif' | 'gif' | 'bmp';
+type ImageTo = 'png' | 'jpeg' | 'webp';
+const IMG_LABEL: Record<ImageFrom, string> = { png: 'PNG', jpeg: 'JPG', webp: 'WebP', avif: 'AVIF', gif: 'GIF', bmp: 'BMP' };
+const IMG_SLUG: Record<ImageFrom, string> = { png: 'png', jpeg: 'jpg', webp: 'webp', avif: 'avif', gif: 'gif', bmp: 'bmp' };
+
+function imageNotes(from: ImageFrom, to: ImageTo): string[] {
+  const notes: string[] = [];
+  if (to === 'jpeg') notes.push('JPG has no transparency, so transparent areas are filled with a background colour (white by default).');
+  if (to === 'png') notes.push('PNG is lossless: no further quality is lost, but files are usually larger than JPG or WebP.');
+  if (to === 'webp') notes.push('WebP is typically 25–35% smaller than JPG at similar quality, and keeps transparency.');
+  if (from === 'gif') notes.push('Animated GIFs are converted using their first frame.');
+  if (from === 'jpeg' && to === 'jpeg') notes.push('EXIF and colour profile are kept unless you choose to remove them.');
+  if (from === 'jpeg' && to !== 'jpeg') notes.push('Photos are turned upright using their EXIF orientation. Camera metadata is not carried into the new format.');
+  notes.push('Choose the quality, or remove metadata such as GPS location before sharing.');
+  return notes;
+}
+
+function imageConversion(from: ImageFrom, to: ImageTo, related: string[]): Landing {
+  const F = IMG_LABEL[from];
+  const T = IMG_LABEL[to];
+  return {
+    slug: `${IMG_SLUG[from]}-to-${IMG_SLUG[to]}`,
+    opId: 'image.convert',
+    params: { format: to },
+    title: `${F} to ${T} converter`,
+    description: `Convert ${F} images to ${T} in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.`,
+    inputLabel: `${F} images`,
+    accept: ACCEPT[from],
+    highlights: imageNotes(from, to),
+    faq: [
+      PRIVACY_FAQ,
+      {
+        q: `Will converting ${F} to ${T} reduce quality?`,
+        a:
+          to === 'png'
+            ? 'Converting to PNG adds no further loss. Any quality already lost in the original stays lost.'
+            : `${T} is a lossy format. At the default quality of 80% the difference is rarely visible; raise it for maximum fidelity.`,
+      },
+      BATCH_FAQ,
+    ],
+    related,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// The catalogue
+// ---------------------------------------------------------------------------
+
+const DATA_RELATED = ['csv-to-json', 'json-to-csv', 'xml-to-json', 'json-to-yaml', 'json-formatter'];
+const IMG_RELATED = ['png-to-jpg', 'jpg-to-webp', 'webp-to-png', 'compress-images', 'resize-images'];
+
+export const LANDINGS: Landing[] = [
+  // --- PDF -----------------------------------------------------------------
+  {
+    slug: 'merge-pdf',
+    opId: 'pdf.merge',
+    primary: true,
+    title: 'Merge PDF files',
+    description: 'Combine PDFs into one document in your browser. Free, private and without uploading: set the order with the arrows, and keep the first document’s title and author.',
+    inputLabel: 'PDF files',
+    accept: ACCEPT.pdf,
+    highlights: [
+      'Put files in any order with the arrows before merging.',
+      'Keeps the first document’s title, author, keywords and dates.',
+      'Tells you if bookmarks or form fields will not be carried over.',
+    ],
+    faq: [PRIVACY_FAQ, { q: 'Can I merge password-protected PDFs?', a: 'Not yet. Remove the password first; the tool tells you which file is protected.' }, BATCH_FAQ],
+    related: ['split-pdf', 'reorder-pdf-pages', 'rotate-pdf', 'delete-pdf-pages'],
+  },
+  {
+    slug: 'split-pdf',
+    opId: 'pdf.split',
+    primary: true,
+    title: 'Split PDF',
+    description: 'Split a PDF into single pages or custom page ranges, right in your browser. Free, no upload, no watermark. Split many PDFs in one go.',
+    inputLabel: 'PDF files',
+    accept: ACCEPT.pdf,
+    highlights: ['One file per page, or ranges like "1-3, 4-6, 7-".', 'Each part keeps the original title and author.', 'Download all parts as one ZIP.'],
+    faq: [PRIVACY_FAQ, { q: 'How do I write page ranges?', a: 'Separate ranges with commas: "1-3, 7" or "5-" for page 5 to the end. "last" means the final page.' }, BATCH_FAQ],
+    related: ['merge-pdf', 'reorder-pdf-pages', 'delete-pdf-pages'],
+  },
+  {
+    slug: 'rotate-pdf',
+    opId: 'pdf.rotate',
+    primary: true,
+    title: 'Rotate PDF pages',
+    description: 'Rotate all or selected PDF pages by 90°, 180° or 270° in your browser. Free and private. Forms and bookmarks are kept because the file is edited in place.',
+    inputLabel: 'PDF files',
+    accept: ACCEPT.pdf,
+    highlights: ['Rotate every page or just some, e.g. "2, 5-7".', 'Edits the file in place, so forms, bookmarks and links survive.'],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['merge-pdf', 'split-pdf', 'reorder-pdf-pages'],
+  },
+  {
+    slug: 'reorder-pdf-pages',
+    opId: 'pdf.reorder',
+    primary: true,
+    title: 'Reorder or extract PDF pages',
+    description: 'Rearrange PDF pages or extract the ones you need, in your browser. Type the new order like "3, 1, 2" or "last-1" to reverse. Free, private, no upload.',
+    inputLabel: 'PDF files',
+    accept: ACCEPT.pdf,
+    highlights: ['List pages in any order; pages you leave out are dropped.', '"last-1" reverses the whole document.'],
+    faq: [PRIVACY_FAQ, { q: 'How do I extract a few pages?', a: 'List only the pages you want, for example "2, 5-7". The new PDF contains just those pages.' }],
+    related: ['delete-pdf-pages', 'split-pdf', 'merge-pdf'],
+  },
+  {
+    slug: 'delete-pdf-pages',
+    opId: 'pdf.delete-pages',
+    primary: true,
+    title: 'Delete pages from a PDF',
+    description: 'Remove pages from a PDF in your browser and keep everything else, including forms and bookmarks. Free, private and without uploading.',
+    inputLabel: 'PDF files',
+    accept: ACCEPT.pdf,
+    highlights: ['List the pages to remove, e.g. "2, 5-7" or "last".', 'Edits the file in place, so everything else stays as it was.'],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['reorder-pdf-pages', 'split-pdf', 'merge-pdf'],
+  },
+
+  // --- Images --------------------------------------------------------------
+  {
+    slug: 'resize-images',
+    opId: 'image.resize',
+    primary: true,
+    title: 'Resize images',
+    description: 'Resize JPG, PNG and WebP images to any size in your browser: fit, crop or stretch. Free and private. Resize hundreds of photos at once.',
+    inputLabel: 'images',
+    accept: ACCEPT.image,
+    highlights: [
+      'Fit inside a box, cover and crop the centre, or stretch to an exact size.',
+      'Set one side to 0 to keep the aspect ratio.',
+      'Small images are never enlarged unless you ask. JPEG EXIF and colour profiles are kept.',
+    ],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['compress-images', 'jpg-to-webp', 'convert-images'],
+  },
+  {
+    slug: 'compress-images',
+    opId: 'image.compress',
+    primary: true,
+    title: 'Compress images',
+    description: 'Make JPG, PNG and WebP images smaller in your browser without uploading them. Choose the quality, optionally switch to WebP, and strip location data.',
+    inputLabel: 'images',
+    accept: ACCEPT.image,
+    highlights: [
+      'Already well-compressed images are kept as they are instead of growing (unless you remove metadata, which requires re-encoding).',
+      'Switch to WebP for the smallest files.',
+      'Remove EXIF metadata, including GPS location, while you compress.',
+    ],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['resize-images', 'jpg-to-webp', 'png-to-webp'],
+  },
+  {
+    slug: 'convert-images',
+    opId: 'image.convert',
+    primary: true,
+    title: 'Convert images',
+    description: 'Convert images between PNG, JPG and WebP in your browser. Reads GIF, BMP and AVIF too. Free, private, and fast for hundreds of files at once.',
+    inputLabel: 'images',
+    accept: ACCEPT.image,
+    highlights: ['Write PNG, JPG or WebP; read GIF, BMP and AVIF as well.', 'Pick the quality and a background colour for transparency.'],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: IMG_RELATED,
+  },
+  imageConversion('png', 'jpeg', ['jpg-to-png', 'png-to-webp', 'compress-images']),
+  imageConversion('jpeg', 'png', ['png-to-jpg', 'jpg-to-webp', 'resize-images']),
+  imageConversion('png', 'webp', ['webp-to-png', 'jpg-to-webp', 'compress-images']),
+  imageConversion('jpeg', 'webp', ['webp-to-jpg', 'png-to-webp', 'compress-images']),
+  imageConversion('webp', 'png', ['webp-to-jpg', 'png-to-webp', 'convert-images']),
+  imageConversion('webp', 'jpeg', ['webp-to-png', 'jpg-to-webp', 'convert-images']),
+  imageConversion('avif', 'jpeg', ['avif-to-png', 'webp-to-jpg', 'convert-images']),
+  imageConversion('avif', 'png', ['avif-to-jpg', 'webp-to-png', 'convert-images']),
+  imageConversion('gif', 'png', ['png-to-jpg', 'convert-images']),
+  imageConversion('bmp', 'png', ['png-to-jpg', 'convert-images']),
+
+  // --- Archives ------------------------------------------------------------
+  {
+    slug: 'zip-files',
+    opId: 'archive.create',
+    primary: true,
+    title: 'Create a ZIP file',
+    description: 'Put files into one ZIP archive in your browser without uploading them. Keeps modification dates, and skips re-compressing photos so it stays fast.',
+    inputLabel: 'files',
+    highlights: ['Any number and type of files.', 'Photos and archives are stored as-is; everything else is compressed.', 'Keeps modification dates, and folder paths of files extracted here.'],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['unzip-files', 'view-zip-contents', 'bulk-rename-files'],
+  },
+  {
+    slug: 'unzip-files',
+    opId: 'archive.extract',
+    primary: true,
+    title: 'Unzip files online',
+    description: 'Extract ZIP archives in your browser with no upload and no software to install. Blocks unsafe paths and zip bombs, and skips __MACOSX junk.',
+    inputLabel: 'ZIP files',
+    accept: ACCEPT.zip,
+    highlights: [
+      'Paths that try to escape the folder ("zip slip") are made safe.',
+      'Suspected zip bombs are refused before anything is unpacked.',
+      'Each extracted file’s type is detected, so you can keep working on it here.',
+    ],
+    faq: [PRIVACY_FAQ, { q: 'Can it open password-protected ZIPs?', a: 'Not yet. Encrypted archives are detected and reported instead of failing silently.' }],
+    related: ['zip-files', 'view-zip-contents'],
+  },
+  {
+    slug: 'view-zip-contents',
+    opId: 'archive.inspect',
+    primary: true,
+    title: 'View ZIP contents',
+    description: 'See what is inside a ZIP without extracting it: names, sizes, dates, compression and CRC-32. Runs in your browser; nothing is uploaded.',
+    inputLabel: 'ZIP files',
+    accept: ACCEPT.zip,
+    highlights: ['Nothing is decompressed, so it is instant even for large archives.', 'Flags encrypted entries and unsafe paths.', 'Download the listing as CSV or JSON.'],
+    faq: [PRIVACY_FAQ],
+    related: ['unzip-files', 'zip-files'],
+  },
+
+  // --- Data ----------------------------------------------------------------
+  {
+    slug: 'data-converter',
+    opId: 'data.convert',
+    primary: true,
+    title: 'CSV, JSON, XML and YAML converter',
+    description: 'Convert data files between CSV, JSON, XML and YAML in any direction, in your browser. Keeps leading zeros and IDs exact. Free and private.',
+    inputLabel: 'CSV, JSON, XML or YAML files',
+    accept: [ACCEPT.csv, ACCEPT.json, ACCEPT.xml, ACCEPT.yaml].join(','),
+    highlights: ['Any direction between four formats, or reformat a file.', 'Values like 00123, 1.50 and long IDs are never altered.'],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: DATA_RELATED,
+  },
+  dataConversion('csv', 'json', ['json-to-csv', 'csv-to-xml', 'csv-to-yaml', 'json-formatter']),
+  dataConversion('json', 'csv', ['csv-to-json', 'json-to-xml', 'json-to-yaml', 'json-formatter']),
+  dataConversion('xml', 'json', ['json-to-xml', 'xml-to-csv', 'json-formatter']),
+  dataConversion('json', 'xml', ['xml-to-json', 'csv-to-xml', 'json-to-csv']),
+  dataConversion('yaml', 'json', ['json-to-yaml', 'yaml-to-csv', 'json-formatter']),
+  dataConversion('json', 'yaml', ['yaml-to-json', 'csv-to-yaml', 'json-to-csv']),
+  dataConversion('csv', 'xml', ['xml-to-csv', 'csv-to-json']),
+  dataConversion('xml', 'csv', ['csv-to-xml', 'xml-to-json']),
+  dataConversion('csv', 'yaml', ['yaml-to-csv', 'csv-to-json']),
+  dataConversion('yaml', 'csv', ['csv-to-yaml', 'yaml-to-json']),
+  {
+    slug: 'json-formatter',
+    opId: 'data.convert',
+    params: { to: 'json', indent: '2' },
+    title: 'JSON formatter and validator',
+    description: 'Pretty-print and validate JSON files in your browser. Invalid JSON is reported with the reason. Free, private, no upload, any file size your device can hold.',
+    inputLabel: 'JSON files',
+    accept: ACCEPT.json,
+    highlights: ['Formats with 2 spaces; switch to 4 spaces or tabs.', 'Invalid JSON stops with a clear error instead of a broken file.'],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['json-minifier', 'json-to-csv', 'json-to-yaml'],
+  },
+  {
+    slug: 'json-minifier',
+    opId: 'data.convert',
+    params: { to: 'json', indent: 'min' },
+    title: 'JSON minifier',
+    description: 'Minify JSON files to a single line in your browser, removing all whitespace. Validates as it goes. Free and private: files are never uploaded.',
+    inputLabel: 'JSON files',
+    accept: ACCEPT.json,
+    highlights: ['Removes all insignificant whitespace.', 'Invalid JSON is reported instead of being minified.'],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['json-formatter', 'json-to-csv'],
+  },
+
+  // --- Files ---------------------------------------------------------------
+  {
+    slug: 'bulk-rename-files',
+    opId: 'file.rename',
+    primary: true,
+    title: 'Bulk rename files',
+    description: 'Rename many files at once with patterns, numbering, dates, find and replace, and case changes. In your browser, with no upload. Download as a ZIP.',
+    inputLabel: 'files',
+    highlights: [
+      'Patterns like "holiday-{n:3}.{ext}" give holiday-001.jpg, holiday-002.jpg…',
+      'Use {date} and {time} from each file, find and replace with plain text or regex.',
+      'Characters that are invalid on Windows or macOS are replaced automatically.',
+    ],
+    faq: [PRIVACY_FAQ, { q: 'Does renaming change the files?', a: 'No. Only the names change; the contents are byte-for-byte identical.' }],
+    related: ['zip-files', 'file-type-checker'],
+  },
+  {
+    slug: 'checksum-calculator',
+    opId: 'file.hash',
+    primary: true,
+    title: 'File checksum calculator',
+    description: 'Calculate SHA-256, SHA-1, SHA-512, MD5 or CRC-32 checksums of files in your browser, or verify a download against its published checksum. No upload.',
+    inputLabel: 'files',
+    highlights: ['Output works with sha256sum -c.', 'Paste an expected checksum to verify a download.'],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['sha256-checksum', 'md5-checksum', 'file-type-checker'],
+  },
+  {
+    slug: 'sha256-checksum',
+    opId: 'file.hash',
+    params: { algorithm: 'sha256' },
+    title: 'SHA-256 checksum calculator',
+    description: 'Get the SHA-256 hash of any file in your browser, or check a download against its published SHA-256. Free, instant, and files are never uploaded.',
+    inputLabel: 'files',
+    highlights: ['Produces a SHA256SUMS.txt that sha256sum -c accepts.', 'Choose CSV output and paste the expected value to verify a download.'],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['md5-checksum', 'checksum-calculator'],
+  },
+  {
+    slug: 'md5-checksum',
+    opId: 'file.hash',
+    params: { algorithm: 'md5' },
+    title: 'MD5 checksum calculator',
+    description: 'Get the MD5 hash of any file in your browser to check a download. Free and private: files are never uploaded. For security, prefer SHA-256.',
+    inputLabel: 'files',
+    highlights: ['Produces an MD5SUMS.txt that md5sum -c accepts.', 'MD5 is fine for spotting corrupted downloads but not for security; use SHA-256 for that.'],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['sha256-checksum', 'checksum-calculator'],
+  },
+  {
+    slug: 'file-type-checker',
+    opId: 'file.info',
+    primary: true,
+    title: 'What type of file is this?',
+    description: 'Find out what a file really is, whatever its extension says, plus size, dates, image dimensions and PDF details. Runs in your browser; nothing is uploaded.',
+    inputLabel: 'files',
+    highlights: [
+      'Identifies files by their content and flags extensions that lie.',
+      'Shows image dimensions, PDF page counts and authors, and ZIP entry counts.',
+      'Reveals whether photos contain GPS location.',
+    ],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['check-photo-location', 'checksum-calculator'],
+  },
+  {
+    slug: 'check-photo-location',
+    opId: 'file.info',
+    title: 'Check if a photo reveals your location',
+    description: 'See whether your photos contain GPS location and camera details before you share them. Checked in your browser: the photos never leave your device.',
+    inputLabel: 'photos',
+    accept: ACCEPT.jpeg,
+    highlights: [
+      'Shows camera model, date taken and whether GPS location is embedded.',
+      'Then remove it with Compress images and "Metadata: Remove".',
+    ],
+    faq: [
+      PRIVACY_FAQ,
+      { q: 'Do social networks remove location?', a: 'Many do, but messaging apps, email and file sharing often keep it. Checking before you send is the safe default.' },
+    ],
+    related: ['compress-images', 'file-type-checker'],
+  },
+];
+
+// ---------------------------------------------------------------------------
+// Lookups
+// ---------------------------------------------------------------------------
+
+const BY_SLUG = new Map(LANDINGS.map((l) => [l.slug, l]));
+
+export const landingBySlug = (slug: string): Landing | undefined => BY_SLUG.get(slug);
+
+/** The canonical landing page of an operation. */
+export const primaryLanding = (opId: string): Landing | undefined => LANDINGS.find((l) => l.opId === opId && l.primary);
+
+/** Non-primary landings, grouped for the "Popular conversions" directory. */
+export const popularLandings = (): Landing[] => LANDINGS.filter((l) => !l.primary);
