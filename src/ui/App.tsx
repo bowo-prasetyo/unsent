@@ -1,25 +1,26 @@
-import { useEffect } from 'react';
-import type { OperationDef } from '../core/types';
+import { useEffect, useMemo } from 'react';
+import { LANDINGS, landingBySlug, popularLandings, primaryLanding, type Landing } from '../landing/landings';
 import { MODULES } from '../modules';
-import { homePath, onLinkClick, toolPath, useRoute, withBase } from './router';
+import { pageMeta, landingFor } from './meta';
+import { homePath, landingPath, onLinkClick, toolPath, useRoute, withBase, type Route } from './router';
 import { registry } from './runtime';
 import { Workspace } from './Workspace';
 
-const SITE = 'Universal File Studio';
+/** `path` is passed when pre-rendering at build time; in the browser the URL decides. */
+export function App({ path }: { path?: string }) {
+  const route = useRoute(path);
+  const landing = landingFor(route);
 
-export function App() {
-  const route = useRoute();
-  const tool = route.page === 'tool' ? registry.get(route.opId) : undefined;
-
+  // Keep the head in sync during client-side navigation (pre-rendered pages already have it).
   useEffect(() => {
-    document.title = tool ? `${tool.title} — private, in your browser | ${SITE}` : SITE;
-    document.querySelector('meta[name="description"]')?.setAttribute(
-      'content',
-      tool
-        ? `${tool.description} Free, and your files never leave your device.`
-        : 'PDF, image, ZIP, CSV/JSON/XML/YAML and file tools. Everything runs on your device — files are never uploaded.',
-    );
-  }, [tool]);
+    const meta = pageMeta(route);
+    document.title = meta.title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description);
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (canonical && meta.canonicalPath) {
+      canonical.href = new URL(withBase(meta.canonicalPath), canonical.href).href;
+    }
+  }, [route]);
 
   return (
     <>
@@ -34,8 +35,8 @@ export function App() {
       </header>
       <main className="container">
         {route.page === 'home' && <Home />}
-        {route.page === 'tool' && tool && <ToolPage tool={tool} />}
-        {(route.page === 'not-found' || (route.page === 'tool' && !tool)) && <NotFound />}
+        {landing && <LandingPage landing={landing} />}
+        {!landing && route.page !== 'home' && <NotFound route={route} />}
       </main>
       <footer className="site-footer container">
         <p className="muted small">
@@ -59,23 +60,80 @@ function Home() {
   );
 }
 
-function ToolPage({ tool }: { tool: OperationDef }) {
+function LandingPage({ landing }: { landing: Landing }) {
+  const tool = registry.require(landing.opId);
+  const module = MODULES.find((m) => m.id === tool.module);
+  const related = landing.related.map(landingBySlug).filter((l): l is Landing => l !== undefined);
   return (
     <>
       <nav className="breadcrumb" aria-label="Breadcrumb">
-        <a href={homePath()} onClick={onLinkClick}>All tools</a> <span aria-hidden="true">/</span> {MODULES.find((m) => m.id === tool.module)?.title}
+        <a href={homePath()} onClick={onLinkClick}>All tools</a> <span aria-hidden="true">/</span> {module?.title}
       </nav>
       <section className="hero hero-tool">
-        <h1>{tool.title}</h1>
-        <p className="lead">{tool.description}</p>
+        <h1>{landing.title}</h1>
+        <p className="lead">{landing.description}</p>
       </section>
-      <Workspace tool={tool} />
-      <ToolDirectory current={tool.id} />
+      <Workspace tool={tool} preset={landing.params} inputLabel={landing.inputLabel} accept={landing.accept} />
+
+      <div className="landing-info">
+        {landing.highlights.length > 0 && (
+          <section aria-labelledby="highlights-heading">
+            <h2 id="highlights-heading">What you get</h2>
+            <ul className="checklist">
+              {landing.highlights.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <section aria-labelledby="how-heading">
+          <h2 id="how-heading">How it works</h2>
+          <ol className="how">
+            <li>Drop your {landing.inputLabel} above, or choose them from your device.</li>
+            <li>Check the settings{landing.params ? '; the essentials are already set for you' : ''}.</li>
+            <li>Press Process and download the result, or all results as one ZIP.</li>
+          </ol>
+          <p className="muted small">Everything happens in this browser tab. Your files are never uploaded.</p>
+        </section>
+      </div>
+
+      <section className="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Questions</h2>
+        {landing.faq.map((f) => (
+          <div key={f.q} className="faq-item">
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </div>
+        ))}
+      </section>
+
+      {related.length > 0 && (
+        <section className="related" aria-labelledby="related-heading">
+          <h2 id="related-heading">Related tools</h2>
+          <ul className="related-list">
+            {related.map((r) => (
+              <li key={r.slug}>
+                <a href={landingPath(r.slug)} onClick={onLinkClick}>
+                  {r.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <ToolDirectory current={landing.slug} />
     </>
   );
 }
 
+/** Links to every tool. Also the site's internal linking for search engines. */
 function ToolDirectory({ current }: { current?: string }) {
+  const popular = useMemo(() => popularLandings(), []);
+  const link = (slug: string, title: string) => (
+    <a href={landingPath(slug)} onClick={onLinkClick} aria-current={slug === current ? 'page' : undefined}>
+      {title}
+    </a>
+  );
   return (
     <section className="directory" aria-labelledby="directory-heading">
       <h2 id="directory-heading">{current ? 'More tools' : 'All tools'}</h2>
@@ -87,25 +145,40 @@ function ToolDirectory({ current }: { current?: string }) {
               {registry
                 .list()
                 .filter((op) => op.module === m.id)
-                .map((op) => (
-                  <li key={op.id}>
-                    <a href={toolPath(op.id)} onClick={onLinkClick} aria-current={op.id === current ? 'page' : undefined}>
-                      {op.title}
-                    </a>
-                  </li>
-                ))}
+                .map((op) => {
+                  const primary = primaryLanding(op.id);
+                  return (
+                    <li key={op.id}>
+                      {primary ? link(primary.slug, op.title) : <a href={toolPath(op.id)} onClick={onLinkClick}>{op.title}</a>}
+                    </li>
+                  );
+                })}
             </ul>
           </div>
         ))}
       </div>
+      <h3 className="directory-subheading">Popular conversions</h3>
+      <ul className="popular-list">
+        {popular.map((l) => (
+          <li key={l.slug}>{link(l.slug, l.title.replace(/ (converter|calculator)$/, ''))}</li>
+        ))}
+      </ul>
     </section>
   );
 }
 
-function NotFound() {
+function NotFound({ route }: { route: Route }) {
+  // Suggest a close match for mistyped slugs, e.g. /tools/csv-json.
+  const guess =
+    route.page === 'landing' ? LANDINGS.find((l) => l.slug.replace(/-to-/, '-') === route.slug || l.slug.startsWith(route.slug)) : undefined;
   return (
     <section className="hero">
       <h1>Page not found</h1>
+      {guess && (
+        <p>
+          Did you mean <a href={landingPath(guess.slug)} onClick={onLinkClick}>{guess.title}</a>?
+        </p>
+      )}
       <p>
         <a href={homePath()} onClick={onLinkClick}>Go to all tools</a>
       </p>

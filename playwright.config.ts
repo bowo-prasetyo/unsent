@@ -22,7 +22,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `BASE_PATH=${BASE} npm run build && node e2e/static-server.mjs 4173 ${BASE}`,
+    command: `BASE_PATH=${BASE} SITE_URL=http://localhost:4173${BASE} npm run build && node e2e/static-server.mjs 4173 ${BASE}`,
     url: `http://localhost:4173${BASE}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

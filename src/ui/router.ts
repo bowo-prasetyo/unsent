@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 
-/** A tiny History API router; the app has two kinds of pages. */
-export type Route = { page: 'home' } | { page: 'tool'; opId: string } | { page: 'not-found' };
+/**
+ * A tiny History API router.
+ * - /tools/<slug>        landing page (search-optimised, e.g. /tools/csv-to-json)
+ * - /tools/<module.verb> operation page; same content as its primary landing, which is canonical
+ */
+export type Route = { page: 'home' } | { page: 'landing'; slug: string } | { page: 'tool'; opId: string } | { page: 'not-found' };
 
 /**
  * Where the app is served from, always ending in "/". "/" in development,
@@ -15,14 +19,17 @@ export const withBase = (appPath: string, base = BASE): string => base + appPath
 export function parseRoute(pathname: string, base = BASE): Route {
   const baseNoSlash = base.replace(/\/+$/, '');
   if (baseNoSlash && pathname !== baseNoSlash && !pathname.startsWith(`${baseNoSlash}/`)) return { page: 'not-found' };
-  const path = pathname.slice(baseNoSlash.length).replace(/\/(index\.html)?$/, '').replace(/\/+$/, '') || '/';
+  const path = pathname.slice(baseNoSlash.length).replace(/\/(index\.html)?$/, '').replace(/\.html$/, '').replace(/\/+$/, '') || '/';
   if (path === '/') return { page: 'home' };
   const tool = /^\/tools\/([a-z0-9-]+\.[a-z0-9-]+)$/.exec(path);
   if (tool) return { page: 'tool', opId: tool[1]! };
+  const landing = /^\/tools\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
+  if (landing) return { page: 'landing', slug: landing[1]! };
   return { page: 'not-found' };
 }
 
 export const toolPath = (opId: string) => withBase(`/tools/${opId}`);
+export const landingPath = (slug: string) => withBase(`/tools/${slug}`);
 export const homePath = () => withBase('/');
 
 export function navigate(path: string): void {
@@ -32,8 +39,9 @@ export function navigate(path: string): void {
   window.scrollTo(0, 0);
 }
 
-export function useRoute(): Route {
-  const [route, setRoute] = useState(() => parseRoute(window.location.pathname));
+/** `initialPath` is given when pre-rendering, where there is no window. */
+export function useRoute(initialPath?: string): Route {
+  const [route, setRoute] = useState(() => parseRoute(initialPath ?? window.location.pathname));
   useEffect(() => {
     const update = () => setRoute(parseRoute(window.location.pathname));
     window.addEventListener('popstate', update);
