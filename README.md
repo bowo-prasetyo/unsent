@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo-dark.svg" />
+    <img src="docs/brand/logo.svg" alt="Unsent" height="56" />
+  </picture>
+</p>
+
 # Unsent
 
 **File tools that never upload.** One private place for everyday file tasks: PDFs, images, ZIP archives, Excel/CSV/JSON/XML/YAML data, and generic file tools. Process one file or hundreds, and chain steps into reusable recipes. **Everything runs in your browser. Files are never uploaded.**
@@ -83,8 +90,10 @@ src/modules/archive/ ZIP central-directory reader, create/extract/inspect
 src/modules/data/    JSON value model, CSV/JSON/XML/YAML parse + serialise, XLSX reader/writer (+ test corpus)
 src/modules/files/   rename patterns, digests (MD5/CRC-32/SHA), file info
 src/landing/         search landing pages (operation + presets + copy)
+src/brand/           name, tagline, colours, mark and wordmark (the source for every logo and icon)
 src/ui/              React UI, page metadata, library (IndexedDB), memory pre-flight
 src/entry-prerender.tsx  build-time renderer for static HTML
+scripts/             fixture and brand-asset generators (see docs/BRAND.md)
 e2e/                 Playwright tests against the production build (served like GitHub Pages)
 test/corpus/         Real-world PDFs, workbooks, photos and camera files used by the tests
 ```

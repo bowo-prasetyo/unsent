@@ -2,8 +2,12 @@ import { landingBySlug, primaryLanding, type Landing } from '../landing/landings
 import { MODULES } from '../modules';
 import type { Route } from './router';
 
-export const SITE_NAME = 'Unsent';
-export const TAGLINE = 'File tools that never upload';
+import { BRAND_NAME, TAGLINE } from '../brand/brand';
+
+export const SITE_NAME = BRAND_NAME;
+export { TAGLINE };
+/** The social image, relative to the site root. */
+export const OG_IMAGE = { path: 'og-image.png', width: 1200, height: 630, alt: `${BRAND_NAME}: every file task, nothing sent. ${TAGLINE}.` };
 const HOME_DESCRIPTION = 'Private PDF, image, ZIP, CSV/JSON/XML/YAML and file tools that run in your browser. Free, no upload, no sign-up, works offline.';
 
 /** Resolve the landing a route shows: a landing slug, or an operation's primary landing. */
@@ -89,6 +93,8 @@ const escapeAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;
 /** Head tags for the static HTML. `<` is escaped in JSON-LD so it can never close the script element. */
 export function headTags(meta: PageMeta, siteUrl: string): string {
   const url = meta.canonicalPath && siteUrl ? siteUrl.replace(/\/$/, '') + meta.canonicalPath : null;
+  // Social previews need an absolute image URL, so the image is only announced when SITE_URL is known.
+  const image = siteUrl ? siteUrl.replace(/\/?$/, '/') + OG_IMAGE.path : null;
   const tags = [
     url ? `<link rel="canonical" href="${escapeAttr(url)}" />` : '<meta name="robots" content="noindex" />',
     `<meta property="og:type" content="website" />`,
@@ -96,7 +102,11 @@ export function headTags(meta: PageMeta, siteUrl: string): string {
     `<meta property="og:title" content="${escapeAttr(meta.title)}" />`,
     `<meta property="og:description" content="${escapeAttr(meta.description)}" />`,
     url ? `<meta property="og:url" content="${escapeAttr(url)}" />` : '',
-    `<meta name="twitter:card" content="summary" />`,
+    image ? `<meta property="og:image" content="${escapeAttr(image)}" />` : '',
+    image ? `<meta property="og:image:width" content="${OG_IMAGE.width}" />` : '',
+    image ? `<meta property="og:image:height" content="${OG_IMAGE.height}" />` : '',
+    image ? `<meta property="og:image:alt" content="${escapeAttr(OG_IMAGE.alt)}" />` : '',
+    `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`,
     ...meta.jsonLd.map((d) => `<script type="application/ld+json">${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`),
   ];
   return tags.filter(Boolean).map((t) => `    ${t}`).join('\n');

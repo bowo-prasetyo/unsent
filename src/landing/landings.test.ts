@@ -84,4 +84,15 @@ describe('page metadata', () => {
     expect(ld.join('')).not.toContain('<');
     expect(JSON.parse(ld[1]!)['@type']).toBe('FAQPage');
   });
+
+  it('announces the social image only with an absolute site URL', () => {
+    const meta = pageMeta(parseRoute('/tools/merge-pdf', '/'), site);
+    const tags = headTags(meta, site);
+    expect(tags).toContain('<meta property="og:image" content="https://example.org/files/og-image.png" />');
+    expect(tags).toContain('<meta property="og:image:width" content="1200" />');
+    expect(tags).toContain('<meta name="twitter:card" content="summary_large_image" />');
+    const local = headTags(meta, '');
+    expect(local).not.toContain('og:image');
+    expect(local).toContain('<meta name="twitter:card" content="summary" />');
+  });
 });

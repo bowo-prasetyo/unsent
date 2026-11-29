@@ -61,7 +61,9 @@ function offlineServiceWorker(): Plugin {
         .filter((f) => !f.endsWith('.map') && !f.endsWith('.html') && !f.endsWith('.wasm') && !/_mt[.-]/.test(f))
         .map((f) => BASE + f)
         .sort();
-      const publicFiles = [`${BASE}favicon.svg`];
+      // Icons the browser asks for on every visit, so they work offline too. (The large PWA icons
+      // and the social image are only fetched when installing or sharing.)
+      const publicFiles = ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'manifest.webmanifest', 'icon-192.png'].map((f) => BASE + f);
       const precache = [BASE, ...publicFiles, ...assets];
       const version = createHash('sha256').update(precache.join('\n')).digest('hex').slice(0, 12);
       const source = readFileSync(new URL('./src/sw.template.js', import.meta.url), 'utf8')
