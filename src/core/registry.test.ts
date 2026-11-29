@@ -10,15 +10,19 @@ describe('OperationRegistry', () => {
     expect(() => r.register(fakeOp({ id: 'x.b', module: 'y' }))).toThrow(/must start with/);
   });
 
-  it('offers operations based on file kinds and counts', () => {
+  it('offers operations based on file kinds and counts, most specific first', () => {
     const registry = createRegistry();
     const ids = (kinds: Parameters<typeof registry.operationsFor>[0]) => registry.operationsFor(kinds).map((o) => o.id);
+    const universal = ['archive.create', 'file.rename', 'file.hash', 'file.info'];
 
-    expect(ids(['pdf'])).toEqual(['pdf.split', 'pdf.rotate', 'pdf.reorder', 'pdf.delete-pages']);
-    expect(ids(['pdf', 'pdf'])).toContain('pdf.merge');
-    expect(ids(['png', 'jpeg'])).toEqual(['image.resize', 'image.convert', 'image.compress']);
-    expect(ids(['png', 'pdf'])).toEqual([]);
-    expect(ids(['unknown'])).toEqual([]);
+    expect(ids(['pdf'])).toEqual(['pdf.split', 'pdf.rotate', 'pdf.reorder', 'pdf.delete-pages', ...universal]);
+    expect(ids(['pdf', 'pdf'])[0]).toBe('pdf.merge');
+    expect(ids(['png', 'jpeg'])).toEqual(['image.resize', 'image.convert', 'image.compress', ...universal]);
+    expect(ids(['csv', 'json'])).toEqual(['data.convert', ...universal]);
+    expect(ids(['zip'])).toEqual(['archive.extract', 'archive.inspect', ...universal]);
+    // Mixed or unrecognised files still get the generic file tools.
+    expect(ids(['png', 'pdf'])).toEqual(universal);
+    expect(ids(['unknown'])).toEqual(universal);
     expect(ids([])).toEqual([]);
   });
 

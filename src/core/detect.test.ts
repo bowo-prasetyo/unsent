@@ -7,7 +7,7 @@ const bytes = (...xs: (number | string)[]) =>
 describe('detectKindFromBytes', () => {
   it.each([
     ['pdf', bytes('%PDF-1.7\n')],
-    ['pdf', bytes(0xef, 0xbb, 0xbf, '%PDF-1.4')],
+    ['pdf', bytes(0x00, 0x01, 0x02, 0xff, '%PDF-1.4')],
     ['png', bytes(0x89, 'PNG', 0x0d, 0x0a, 0x1a, 0x0a, 0, 0)],
     ['jpeg', bytes(0xff, 0xd8, 0xff, 0xe0, 0, 0x10)],
     ['webp', bytes('RIFF', 0, 0, 0, 0, 'WEBPVP8 ')],
@@ -35,5 +35,36 @@ describe('file names', () => {
   it('adds suffixes', () => {
     expect(withSuffix('doc.pdf', '-p1')).toBe('doc-p1.pdf');
     expect(withSuffix('img.png', '-small', 'webp')).toBe('img-small.webp');
+  });
+});
+
+describe('text formats', () => {
+  const kindOf = (text: string, name: string) => detectKind(new Blob([text]), name);
+
+  it.each([
+    ['data.json', '{"a": 1}', 'json'],
+    ['data.txt', '  [1, 2]', 'json'],
+    ['data.json', 'not json at all', 'text'],
+    ['feed.xml', '<rss></rss>', 'xml'],
+    ['noext', '<?xml version="1.0"?><a/>', 'xml'],
+    ['icon.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>', 'xml'],
+    ['config.yml', 'a: 1', 'yaml'],
+    ['noext', '---\na: 1\n', 'yaml'],
+    ['people.csv', 'a', 'csv'],
+    ['export.txt', 'a;b;c\n1;2;3\n4;5;6\n', 'csv'],
+    ['notes.txt', 'Hello there,\nthis is a note.\nBye', 'text'],
+    ['notes.md', 'This mentions %PDF-1.7 in passing.', 'text'],
+    ['empty.txt', '', 'text'],
+  ])('%s -> %s', async (name, text, expected) => {
+    expect(await kindOf(text, name)).toBe(expected);
+  });
+
+  it('binary content wins over a text extension', async () => {
+    expect(await detectKind(new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])]), 'fake.csv')).toBe('png');
+    expect(await detectKind(new Blob([new Uint8Array([0, 1, 2, 3, 0, 0, 9, 200])]), 'blob.txt')).toBe('unknown');
+  });
+
+  it('recognises UTF-16 text by its BOM', async () => {
+    expect(await detectKind(new Blob([new Uint8Array([0xff, 0xfe, 0x61, 0x00, 0x3a, 0x00])]), 'a.yaml')).toBe('yaml');
   });
 });

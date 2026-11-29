@@ -1,16 +1,21 @@
 # Universal File Studio
 
-One private studio for everyday file tasks. Merge, split and rotate PDFs. Resize, convert and compress images. Process one file or hundreds, and chain steps into reusable recipes. **Everything runs in your browser. Files are never uploaded.**
+One private studio for everyday file tasks: PDFs, images, ZIP archives, CSV/JSON/XML/YAML data, and generic file tools. Process one file or hundreds, and chain steps into reusable recipes. **Everything runs in your browser. Files are never uploaded.**
 
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
 - License: MPL-2.0
 
-## Features (Phase 1)
+Live at https://bowo-prasetyo.github.io/files/
+
+## Features
 
 | Module | Operations |
 |---|---|
 | PDF | Merge, split, rotate, reorder/extract, delete pages |
 | Images | Resize (fit / cover / stretch), convert (PNG, JPEG, WebP; reads GIF, BMP, AVIF), compress |
+| Archives | Create ZIP, extract ZIP (with zip-slip and zip-bomb protection), list ZIP contents |
+| Data | Convert between CSV, JSON, XML and YAML, or reformat (keeps `00123` and IDs exact) |
+| Files | Batch rename with patterns, checksums (SHA-256/1/512, MD5, CRC-32; `sha256sum`-compatible), file info (true type, dimensions, PDF details, EXIF and GPS) |
 
 - **Universal drop:** files are identified by content, and only the operations that apply are offered.
 - **Batch:** runs on a pool of Web Workers. A failure in one file never fails the batch. Results download as a ZIP.
@@ -62,9 +67,12 @@ The tool page, drag-and-drop suggestion, settings form, batch support and recipe
 ## Layout
 
 ```
-src/core/          registry, params, detection, pipeline runner, executors, worker pool, ZIP
-src/modules/pdf/   page ranges, pdf-lib helpers, operations (+ lazy impl)
-src/modules/image/ geometry, JPEG metadata, canvas backend, operations
-src/ui/            React UI
-e2e/               Playwright tests against the production build
+src/core/            registry, params, detection, pipeline runner, executors, worker pool, ZIP, reports
+src/modules/pdf/     page ranges, pdf-lib helpers, operations (+ lazy impl)
+src/modules/image/   geometry, JPEG metadata/EXIF, header sizes, canvas backend, operations
+src/modules/archive/ ZIP central-directory reader, create/extract/inspect
+src/modules/data/    JSON value model, CSV/JSON/XML/YAML parse + serialise
+src/modules/files/   rename patterns, digests (MD5/CRC-32/SHA), file info
+src/ui/              React UI
+e2e/                 Playwright tests against the production build (served like GitHub Pages)
 ```

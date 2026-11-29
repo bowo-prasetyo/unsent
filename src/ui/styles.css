@@ -304,9 +304,12 @@ input:focus-visible {
   object-fit: cover;
 }
 .thumb-kind {
-  font-size: 0.65rem;
+  font-size: 0.6rem;
   font-weight: 700;
-  color: var(--danger);
+  color: var(--accent);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Suggestions */
@@ -327,6 +330,15 @@ input:focus-visible {
   border-radius: 8px;
   padding: 10px 12px;
   cursor: pointer;
+}
+.chips-heading {
+  margin: 14px 0 0;
+}
+.chips-compact {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.chips-compact .chip {
+  padding: 8px 12px;
 }
 .chip:hover {
   border-color: var(--accent);
@@ -588,4 +600,19 @@ input[aria-invalid='true'] {
   .row-actions {
     margin-left: auto;
   }
+}
+
+/* Text preview of results */
+.preview {
+  margin: 4px 0 0;
+}
+.preview pre {
+  margin: 4px 0 0;
+  max-height: 320px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font: 0.82rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
 }

@@ -14,14 +14,18 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "fast-xml-parser": "^5.12.1",
     "fflate": "^0.8.3",
+    "papaparse": "^5.7.1",
     "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
     "@types/node": "^26.6.11",
+    "@types/papaparse": "^5.5.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

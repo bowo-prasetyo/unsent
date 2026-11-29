@@ -1,0 +1,129 @@
+import { PDFDocument } from 'pdf-lib';
+import { describe, expect, it } from 'vitest';
+import { createRegistry } from '..';
+import { executeInline } from '../../core/executor';
+import { defaultParams } from '../../core/params';
+import type { ParamValues, StudioFile } from '../../core/types';
+import { injectMetadata } from '../image/jpegMetadata';
+import { crc32, digest, md5 } from './digest';
+import { renameOne, validatePattern, type RenameOptions } from './renamePattern';
+
+const registry = createRegistry();
+const signal = new AbortController().signal;
+const run = (opId: string, inputs: StudioFile[], params: ParamValues = {}) =>
+  executeInline(registry, opId, inputs, { ...defaultParams(registry.require(opId).params), ...params }, signal);
+const enc = (s: string) => new TextEncoder().encode(s);
+
+describe('digests', () => {
+  it.each([
+    ['', 'd41d8cd98f00b204e9800998ecf8427e'],
+    ['abc', '900150983cd24fb0d6963f7d28e17f72'],
+    ['The quick brown fox jumps over the lazy dog', '9e107d9d372bb6826bd81d3542a419d6'],
+    ['a'.repeat(1000), 'cabe45dcc9ae5b66ba86600cca6b8ba8'],
+  ])('md5(%j)', (input, expected) => {
+    expect(md5(enc(input))).toBe(expected);
+  });
+
+  it('crc32 and SHA', async () => {
+    expect(crc32(enc('123456789')).toString(16)).toBe('cbf43926');
+    expect(await digest('sha256', enc('abc'))).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+    expect(await digest('sha1', enc('abc'))).toBe('a9993e364706816aba3e25717850c26c9cd0d89d');
+    expect(await digest('crc32', enc('123456789'))).toBe('cbf43926');
+  });
+});
+
+describe('rename patterns', () => {
+  const base: RenameOptions = { pattern: '{name}.{ext}', find: '', replace: '', regex: false, caseMode: 'keep', start: 1 };
+  const file = { name: 'trip/IMG 0042.JPG', kind: 'jpeg', lastModified: new Date(2024, 6, 9, 14, 5, 3).getTime() };
+
+  it.each<[Partial<RenameOptions>, string]>([
+    [{}, 'trip/IMG 0042.JPG'],
+    [{ pattern: 'holiday-{n:3}.{ext}' }, 'trip/holiday-003.JPG'],
+    [{ pattern: '{date}_{time}_{name}.{ext}' }, 'trip/2024-07-09_14-05-03_IMG 0042.JPG'],
+    [{ find: 'IMG ', replace: 'photo-' }, 'trip/photo-0042.JPG'],
+    [{ find: '(\\d+)', replace: '#$1', regex: true }, 'trip/IMG #0042.JPG'],
+    [{ caseMode: 'lower' }, 'trip/img 0042.jpg'],
+    [{ caseMode: 'slug' }, 'trip/img-0042.jpg'],
+    [{ pattern: '{type}/{name}' }, 'trip/jpeg-IMG 0042'],
+    [{ pattern: '{name}.' }, 'trip/IMG 0042'],
+  ])('%j', (opts, expected) => {
+    expect(renameOne(file, 2, { ...base, ...opts })).toBe(expected);
+  });
+
+  it('slugs accented names', () => {
+    expect(renameOne({ name: 'Café Crème!.PNG', kind: 'png' }, 0, { ...base, caseMode: 'slug' })).toBe('cafe-creme.png');
+  });
+
+  it('validates tokens', () => {
+    expect(validatePattern('{name}-{nope}')).toBe('Unknown token {nope}');
+    expect(validatePattern('{name}-{n:4}.{ext}')).toBeNull();
+    expect(validatePattern(' ')).toMatch(/Enter a pattern/);
+  });
+});
+
+describe('file operations', () => {
+  const files: StudioFile[] = [
+    { name: 'a.txt', kind: 'text', blob: new Blob(['abc']) },
+    { name: 'b.txt', kind: 'text', blob: new Blob(['abc']) },
+  ];
+
+  it('batch-renames with numbering and de-duplicates collisions', async () => {
+    const { outputs } = await run('file.rename', files, { pattern: 'doc.{ext}' });
+    expect(outputs.map((o) => o.name)).toEqual(['doc.txt', 'doc (2).txt']);
+    expect(outputs[0]!.blob).toBe(files[0]!.blob);
+  });
+
+  it('rejects an invalid regex', async () => {
+    await expect(run('file.rename', files, { find: '(', regex: true })).rejects.toThrow(/Find:/);
+  });
+
+  it('writes a sha256sum-compatible checksum file', async () => {
+    const { outputs } = await run('file.hash', files);
+    expect(outputs[0]).toMatchObject({ name: 'SHA256SUMS.txt', kind: 'text' });
+    const h = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+    expect(await outputs[0]!.blob.text()).toBe(`${h}  a.txt\n${h}  b.txt\n`);
+  });
+
+  it('verifies against an expected checksum', async () => {
+    const { outputs } = await run('file.hash', files.slice(0, 1), { format: 'json', algorithm: 'md5', expected: '900150983CD24FB0D6963F7D28E17F72' });
+    expect(JSON.parse(await outputs[0]!.blob.text())).toEqual([{ file: 'a.txt', size: 3, algorithm: 'MD5', hash: '900150983cd24fb0d6963f7d28e17f72', matches_expected: true }]);
+  });
+
+  it('reports true types, mismatched extensions and kind-specific details', async () => {
+    const pdf = await PDFDocument.create();
+    pdf.addPage();
+    pdf.addPage();
+    pdf.setTitle('Report');
+    const png = new Uint8Array(33);
+    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0x07, 0x80, 0, 0, 0x04, 0x38]);
+    const inputs: StudioFile[] = [
+      { name: 'doc.pdf', kind: 'pdf', blob: new Blob([(await pdf.save()) as Uint8Array<ArrayBuffer>]), lastModified: Date.UTC(2024, 0, 1) },
+      { name: 'photo.jpg', kind: 'png', blob: new Blob([png]) },
+      { name: 'notes.txt', kind: 'text', blob: new Blob(['a\r\nb\r\n']) },
+      { name: 'blob.bin', kind: 'unknown', blob: new Blob([new Uint8Array([0, 1])]) },
+    ];
+    const { outputs, warnings } = await run('file.info', inputs, { format: 'json' });
+    const rows = JSON.parse(await outputs[0]!.blob.text());
+    expect(outputs[0]!.name).toBe('file-info.json');
+    expect(rows[0]).toMatchObject({ file: 'doc.pdf', type: 'pdf', mime: 'application/pdf', extension_matches_content: true, pages: 2, title: 'Report', encrypted: false, modified: '2024-01-01T00:00:00.000Z' });
+    expect(rows[1]).toMatchObject({ file: 'photo.jpg', type: 'png', extension_matches_content: false, width: 1920, height: 1080 });
+    expect(rows[2]).toMatchObject({ type: 'text', encoding: 'UTF-8', lines: 2, line_endings: 'CRLF (Windows)' });
+    expect(rows[3]).toMatchObject({ type: 'other', mime: null, extension_matches_content: null });
+    expect(warnings[0]).toMatch(/1 file\(s\) have an extension that does not match/);
+  });
+
+  it('flags photos that contain GPS location', async () => {
+    // Exif with Make + GPS IFD pointer, big-endian.
+    const u16 = (n: number) => [n >> 8, n & 0xff];
+    const u32 = (n: number) => [n >>> 24, (n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff];
+    const make = [...enc('Cam\0')];
+    const tiff = [0x4d, 0x4d, ...u16(42), ...u32(8), ...u16(2), ...u16(0x010f), ...u16(2), ...u32(4), ...make, ...u16(0x8825), ...u16(4), ...u32(1), ...u32(0), ...u32(0)];
+    const payload = [...enc('Exif\0\0'), ...tiff];
+    const exif = new Uint8Array([0xff, 0xe1, (payload.length + 2) >> 8, (payload.length + 2) & 0xff, ...payload]);
+    const sof = [0xff, 0xc0, 0, 11, 8, 0, 100, 0, 200, 1, 1, 0x11, 0];
+    const jpeg = injectMetadata(new Uint8Array([0xff, 0xd8, ...sof, 0xff, 0xda, 0, 2, 0xff, 0xd9]), { exif, icc: [] });
+    const { outputs, warnings } = await run('file.info', [{ name: 'p.jpg', kind: 'jpeg', blob: new Blob([jpeg as Uint8Array<ArrayBuffer>]) }], { format: 'json' });
+    expect(JSON.parse(await outputs[0]!.blob.text())[0]).toMatchObject({ width: 200, height: 100, camera: 'Cam', gps_location: true });
+    expect(warnings[0]).toMatch(/GPS location/);
+  });
+});

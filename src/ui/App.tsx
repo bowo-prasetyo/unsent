@@ -17,7 +17,7 @@ export function App() {
       'content',
       tool
         ? `${tool.description} Free, and your files never leave your device.`
-        : 'Merge, split and rotate PDFs; resize, convert and compress images. Everything runs on your device — files are never uploaded.',
+        : 'PDF, image, ZIP, CSV/JSON/XML/YAML and file tools. Everything runs on your device — files are never uploaded.',
     );
   }, [tool]);
 
@@ -51,7 +51,7 @@ function Home() {
     <>
       <section className="hero">
         <h1>Every file task, one private studio.</h1>
-        <p className="lead">Drop PDFs or images to see what you can do. Process one file or hundreds, chain steps into reusable recipes, and download the results. Nothing leaves your device.</p>
+        <p className="lead">Drop any files to see what you can do: PDFs, images, ZIPs, CSV/JSON/XML/YAML and more. Process one file or hundreds, chain steps into reusable recipes, and download the results. Nothing leaves your device.</p>
       </section>
       <Workspace />
       <ToolDirectory />

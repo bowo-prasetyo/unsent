@@ -10,7 +10,8 @@ export function formatBytes(n: number): string {
   return `${v < 10 ? v.toFixed(1) : Math.round(v)} ${units[i]}`;
 }
 
-export const kindLabel = (kind: string): string => (kind === 'unknown' ? 'Unsupported' : kind.toUpperCase());
+export const kindLabel = (kind: string): string =>
+  kind === 'unknown' ? 'File' : kind === 'dynamic' ? 'Any type' : kind === 'text' ? 'Text' : kind.toUpperCase();
 
 export function downloadBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);

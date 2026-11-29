@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { zipFiles } from '../core/archive';
 import { detectKind } from '../core/detect';
 import { defaultParams, paramErrors } from '../core/params';
-import { checkRecipe, runRecipe, type Recipe, type RecipeStep, type RunProgress, type RunResult } from '../core/pipeline';
-import type { FileKind, OperationDef, StudioFile } from '../core/types';
+import { acceptsKinds, checkRecipe, isUniversal, runRecipe, type Recipe, type RecipeStep, type RunProgress, type RunResult } from '../core/pipeline';
+import { IMAGE_KINDS, type FileKind, type OperationDef, type OutputKind, type StudioFile } from '../core/types';
 import { DropZone } from './DropZone';
 import { downloadBlob, formatBytes, kindLabel } from './format';
 import { ParamForm } from './ParamForm';
@@ -46,12 +46,14 @@ export function Workspace({ tool }: Props) {
 
   const kinds = items.map((i) => i.file.kind);
   const checks = useMemo(() => checkRecipe(registry, steps, kinds), [steps, kinds.join()]);
-  const finalKinds: FileKind[] = steps.length ? (checks[checks.length - 1]?.outputKinds ?? []) : [...new Set(kinds)];
+  const finalKinds: OutputKind[] = steps.length ? (checks[checks.length - 1]?.outputKinds ?? []) : [...new Set(kinds)];
   const recipeOk = steps.length > 0 && checks.every((c) => c.ok);
   const canRun = items.length > 0 && recipeOk && !running;
 
   async function addFiles(files: File[]) {
-    const detected = await Promise.all(files.map(async (f) => ({ name: f.name, kind: await detectKind(f), blob: f as Blob })));
+    const detected: StudioFile[] = await Promise.all(
+      files.map(async (f) => ({ name: f.name, kind: await detectKind(f, f.name), blob: f as Blob, lastModified: f.lastModified })),
+    );
     const supported = detected.filter((f) => f.kind !== 'unknown' && registry.operationsFor([f.kind]).length > 0);
     setSkipped(detected.filter((f) => !supported.includes(f)).map((f) => f.name));
     setItems((prev) => [...prev, ...supported.map((file) => withId({ file }))]);
@@ -101,8 +103,8 @@ export function Workspace({ tool }: Props) {
     }
   }
 
-  const compatibleOps = (forKinds: FileKind[]) =>
-    forKinds.length ? registry.list().filter((op) => forKinds.every((k) => op.accepts.includes(k))) : [];
+  const compatibleOps = (forKinds: readonly OutputKind[]) =>
+    forKinds.length ? registry.list().filter((op) => acceptsKinds(op, forKinds)) : [];
 
   return (
     <div className="workspace">
@@ -179,6 +181,7 @@ export function Workspace({ tool }: Props) {
                   values={step.params}
                   errors={paramErrors(op.params, step.params)}
                   disabled={running}
+                  inputKinds={items.length > 0 ? (check?.inputKinds ?? []) : []}
                   onChange={(params) => setSteps((prev) => prev.map((s) => (s.id === step.id ? { ...s, params } : s)))}
                 />
                 {check && !check.ok && items.length > 0 && <p className="field-error">{check.error}</p>}
@@ -188,7 +191,7 @@ export function Workspace({ tool }: Props) {
         </ol>
 
         {steps.length > 0 && (
-          <AddStep ops={compatibleOps(finalKinds.length ? finalKinds : (tool?.accepts.slice() ?? []))} onAdd={addStep} disabled={running} />
+          <AddStep ops={compatibleOps(finalKinds.length ? finalKinds : (tool?.accepts ?? []))} onAdd={addStep} disabled={running} />
         )}
       </section>
 
@@ -228,7 +231,7 @@ export function Workspace({ tool }: Props) {
 }
 
 function FileRow({ file, first, last, disabled, onMove, onRemove }: { file: StudioFile; first: boolean; last: boolean; disabled: boolean; onMove: (d: number) => void; onRemove: () => void }) {
-  const thumb = useObjectUrl(file.kind === 'pdf' ? null : file.blob);
+  const thumb = useObjectUrl((IMAGE_KINDS as readonly FileKind[]).includes(file.kind) ? file.blob : null);
   return (
     <li className="file-row">
       <span className="thumb" aria-hidden="true">
@@ -249,21 +252,42 @@ function FileRow({ file, first, last, disabled, onMove, onRemove }: { file: Stud
 
 function Suggestions({ kinds, ops, onPick }: { kinds: FileKind[]; ops: OperationDef[]; onPick: (id: string) => void }) {
   if (kinds.length === 0) return <p className="muted">Add files to see what you can do with them.</p>;
-  if (ops.length === 0) {
-    const distinct = [...new Set(kinds)].map(kindLabel).join(' and ');
-    return <p className="notice">These files are a mix of {distinct}. Remove one type to see the available operations.</p>;
-  }
+  const specific = ops.filter((op) => !isUniversal(op));
+  const general = ops.filter(isUniversal);
+  const distinct = [...new Set(kinds)];
   return (
     <div>
-      <p className="muted">What would you like to do?</p>
-      <div className="chips">
-        {ops.map((op) => (
-          <button key={op.id} type="button" className="chip" onClick={() => onPick(op.id)}>
-            <strong>{op.title}</strong>
-            <span>{op.description}</span>
-          </button>
-        ))}
-      </div>
+      {specific.length > 0 ? (
+        <>
+          <p className="muted">What would you like to do?</p>
+          <div className="chips">
+            {specific.map((op) => (
+              <button key={op.id} type="button" className="chip" onClick={() => onPick(op.id)}>
+                <strong>{op.title}</strong>
+                <span>{op.description}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        distinct.length > 1 && (
+          <p className="notice">
+            These files are a mix of {distinct.map(kindLabel).join(', ')}. Tools for a specific type appear when all files are that type.
+          </p>
+        )
+      )}
+      {general.length > 0 && (
+        <>
+          <p className="muted small chips-heading">For any file</p>
+          <div className="chips chips-compact">
+            {general.map((op) => (
+              <button key={op.id} type="button" className="chip" onClick={() => onPick(op.id)} title={op.description}>
+                <strong>{op.title}</strong>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -392,10 +416,16 @@ function Results({ result, onUseAsInput }: { result: RunResult & { inputBytes: n
         <div className="notice notice-error">
           <strong>{result.failures.length} file{result.failures.length === 1 ? '' : 's'} failed:</strong>
           <ul>
-            {result.failures.map((f, i) => <li key={i}>{f.file}: {f.error}</li>)}
+            {result.failures.map((f, i) => (
+              <li key={i}>
+                {/* Errors often name the file themselves; don't repeat it. */}
+                {f.file}: {f.error.startsWith(`"${f.file}": `) ? f.error.slice(f.file.length + 4) : f.error}
+              </li>
+            ))}
           </ul>
         </div>
       )}
+      {result.outputs.length === 1 && <TextPreview file={result.outputs[0]!} />}
       {result.outputs.length > 1 && (
         <ul className="file-list" aria-label="Output files">
           {result.outputs.map((f, i) => (
@@ -408,6 +438,36 @@ function Results({ result, onUseAsInput }: { result: RunResult & { inputBytes: n
         </ul>
       )}
     </div>
+  );
+}
+
+const TEXT_KINDS: readonly FileKind[] = ['csv', 'json', 'xml', 'yaml', 'text'];
+const PREVIEW_BYTES = 64 * 1024;
+
+/** Inline preview of text results (reports, conversions), so small answers need no download. */
+function TextPreview({ file }: { file: StudioFile }) {
+  const [text, setText] = useState<string | null>(null);
+  useEffect(() => {
+    if (!TEXT_KINDS.includes(file.kind)) return;
+    let live = true;
+    void file.blob
+      .slice(0, PREVIEW_BYTES)
+      .text()
+      .then((t) => live && setText(t));
+    return () => {
+      live = false;
+    };
+  }, [file]);
+  if (text === null) return null;
+  const truncated = file.blob.size > PREVIEW_BYTES;
+  return (
+    <figure className="preview">
+      <figcaption className="muted small">
+        Preview of {file.name}
+        {truncated && ` (first ${formatBytes(PREVIEW_BYTES)})`}
+      </figcaption>
+      <pre tabIndex={0} aria-label={`Preview of ${file.name}`}>{text}</pre>
+    </figure>
   );
 }
 

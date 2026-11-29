@@ -1,6 +1,6 @@
 # Universal File Studio — Product & Technical Specification
 
-Status: **Draft v0.1** · Covers the product direction and the architecture. Phase 1 (core engine, PDF and image modules) is implemented in this repository.
+Status: **Draft v0.2** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
 
 ---
 
@@ -41,9 +41,11 @@ Universal File Studio is a browser application that handles common file tasks, s
 ## 4. Product surface
 
 ### 4.1 Universal drop
-- Files are identified by **content** (magic bytes), never by extension. `src/core/detect.ts`
+- Binary files are identified by **content** (magic bytes), never by extension. `src/core/detect.ts`
+- Text formats (CSV, JSON, XML, YAML) have no magic bytes. A file is first checked to be text (valid UTF-8 or UTF-16 with a BOM, no control bytes). Then the extension is used as a hint **that must agree with the content**: a `.json` that doesn't start with `{` or `[` is plain text. Without a usable extension, content decides (`<?xml`, `---`, consistent delimiters).
+- A `%PDF-` marker counts only at the start of a file or after binary junk, so a note that mentions "%PDF-1.7" stays text.
 - The studio offers only the operations that accept **every** dropped file, `registry.operationsFor(kinds)`.
-- Unsupported files are skipped with a visible notice. A mixed selection (for example PDFs and PNGs) gets an explanation instead of an empty list.
+- Suggestions are ordered most specific first. Type-specific tools ("Merge PDFs") come before **universal** tools (Create ZIP, Batch rename, Checksums, File info), which accept any file, including unrecognised ones. A mixed selection gets the universal tools plus a hint that type-specific tools need files of one type.
 
 ### 4.2 Tool pages
 - `/tools/<module>.<verb>` (e.g. `/tools/pdf.merge`). Each has its own `<title>`, meta description and H1, and links to every other tool.
@@ -59,6 +61,7 @@ Universal File Studio is a browser application that handles common file tasks, s
 ### 4.4 Recipes (visual workflow)
 - A recipe is a **linear** list of `{ opId, params }` steps, serialisable as JSON.
 - Recipes are **type-checked before running** (`checkRecipe`). Each step must accept every kind of file the previous step can produce. Errors appear on the step that is wrong, and Run stays disabled.
+- After a step whose outputs are `dynamic` (Extract ZIP), only universal operations can follow, so "Extract → Rename → Create ZIP" is valid. To work on extracted files by type, "Use as new input" re-enters them with their detected kinds.
 - Presets ship with the app. User recipes are saved in the browser (localStorage today, IndexedDB in Phase 2).
 - **Why linear first:** most users never wire up a node graph. Operations already declare typed inputs and outputs, so a graph editor can be added later on the same engine without a rewrite.
 
@@ -67,6 +70,8 @@ Universal File Studio is a browser application that handles common file tasks, s
 - The total size change is shown, e.g. "88% smaller".
 - "Use as new input" feeds the outputs back in for ad-hoc chaining.
 - Warnings, such as metadata that could not be carried over, are shown once per run, not once per file.
+- Text results (reports, conversions) get an **inline preview** of the first 64 KB, so a checksum or a file-info answer needs no download.
+- **Reports** (List ZIP contents, Checksums, File info) are ordinary CSV or JSON files, so they can feed straight into the data module.
 
 ## 5. Architecture
 
@@ -97,10 +102,10 @@ Every capability is one `OperationDef` (`src/core/types.ts`):
 |---|---|
 | `id` | Stable `<module>.<verb>`. Used in URLs and saved recipes; never renamed. |
 | `accepts: FileKind[]` | Input kinds, from content sniffing |
-| `cardinality` | `each` (resize), `all-to-one` (merge), `each-to-many` (split) |
+| `cardinality` | `each` (resize), `all-to-one` (merge), `each-to-many` (split), `all-to-many` (batch rename) |
 | `minInputs` | e.g. merge needs 2 |
-| `params: ParamDef[]` | Schema that **generates the settings form** and validates input. Supports `visibleWhen` for conditional fields. |
-| `outputKind(input, params)` | Used to type-check recipes before running |
+| `params: ParamDef[]` | Schema that **generates the settings form** and validates input. `visibleWhen(values, inputKinds)` hides settings that don't apply to the current settings or input types. |
+| `outputKind(input, params)` | Used to type-check recipes before running. May return `dynamic` when outputs are only known at run time (extracting a ZIP). |
 | `run(inputs, params, ctx)` | The implementation. `ctx` carries `signal`, `progress`, `warn`. |
 
 All surfaces derive from this one definition:
@@ -181,16 +186,59 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
 
 **Roadmap (Phase 2):** a WASM codec backend (jSquash: mozjpeg, oxipng, libwebp, libavif) for better compression, AVIF output and the same output on every browser. It is selected per operation through the same `ImageJob` interface. HEIC input needs a licensing review first, because of patents.
 
-### 7.3 Later modules (cheap, many entry points)
+### 7.3 Archives (Phase 2 — implemented)
+
+| Operation | id | Notes |
+|---|---|---|
+| Create ZIP | `archive.create` | Any files. Keeps folder paths (`a/b.txt`) and modification dates. "Automatic" compression stores PNG/JPEG/WebP/ZIP and deflates everything else; also "smallest" and "no compression". Duplicate names become `name (2).ext`. |
+| Extract ZIP | `archive.extract` | Outputs are `dynamic` and their kinds are detected per file. Optional flattening; skips `__MACOSX`, `.DS_Store`, `Thumbs.db` by default. |
+| List ZIP contents | `archive.inspect` | CSV/JSON report: path, size, compressed size, ratio, method, date, CRC-32, encrypted, unsafe path. Nothing is inflated. |
+
+**Safety rules** (all checked against the central directory **before** inflating):
+- **Zip slip:** `..`, absolute paths, drive letters and backslashes are normalised (`../../evil.sh` → `evil.sh`), with a warning.
+- **Zip bombs:** refuse archives that expand past 2 GB (the browser holds output in memory), or past 50 MB at more than 200:1.
+- **Encrypted entries** and **ZIP64** (over 4 GB or 65,535 entries) fail with a clear message. Neither is supported yet.
+- Archives are read by our own central-directory reader (`zipReader.ts`) for metadata; fflate inflates the data. Only the wanted entries are inflated.
+
+Roadmap: ZIP64, encrypted ZIP (AES), streaming extraction to a folder via the File System Access API, `.tar`/`.gz` (fflate supports gzip).
+
+### 7.4 Data (Phase 2 — implemented)
+
+| Operation | id | Notes |
+|---|---|---|
+| Convert data files | `data.convert` | CSV ↔ JSON ↔ XML ↔ YAML in any direction. Converting to the same format reformats (indentation, minify, delimiter). |
+
+**Model:** every format parses into plain JSON values and serialises from them (`model.ts`, pure and unit-tested). Libraries: papaparse (CSV), fast-xml-parser (XML), yaml. All load lazily in the worker.
+
+**Fidelity rules:**
+- **Conservative typing.** Only values that read back identically become numbers or booleans: `00123`, `1.50` and 20-digit IDs stay text.
+- **CSV columns are typed as a whole.** One `00123` keeps the whole ZIP-code column as text, so a column never mixes types. Empty cells in typed columns become `null`. Typing can be turned off.
+- CSV input: delimiter auto-detected (`,` `;` tab `|`); UTF-8/UTF-16 BOMs handled. Blank or duplicate headers become unique (`column3`, `a_2`). Rows of empty cells are kept.
+- CSV output: nested data is flattened to dotted columns (`address.city`), with a warning. For documents shaped like `{catalog: {book: [...]}}`, the rows are found automatically and the path used is reported. Options: delimiter (`;` for European Excel), header, UTF-8 BOM for Excel.
+- CSV → JSON can optionally **unflatten** dotted columns back into nested objects (round-trips the above).
+- XML: attributes become `@name` (listed before child elements); text alongside attributes becomes `#text`. XML output always has a single root (`root` by default, configurable), arrays become repeated elements, and invalid element names are adjusted with a warning.
+- YAML: multi-document files become a list, with a warning.
+- Parse errors name the file and say what's wrong (with a line number for XML).
+
+Roadmap: dedicated landing pages per pair (`/tools/csv-to-json` …) for search; XLSX import/export (SheetJS, license check); JSON Schema validation; query/filter (JSONPath).
+
+### 7.5 Files (Phase 2 — implemented)
+
+| Operation | id | Notes |
+|---|---|---|
+| Batch rename | `file.rename` | Pattern tokens `{name} {ext} {n} {n:3} {date} {time} {type}`; find/replace (plain or regex) on `{name}`; case: keep / lower / UPPER / web-safe-slug. Folder paths are kept, characters invalid on any OS are replaced, collisions get ` (2)`. Bytes are not copied or re-encoded. |
+| Checksums | `file.hash` | SHA-256/512/384/1 via WebCrypto. MD5 and CRC-32 are implemented in-house (not in WebCrypto) for checking downloads. Output is a `sha256sum -c`-compatible `SHA256SUMS.txt`, or a CSV/JSON report that can verify against a pasted expected value. |
+| File info | `file.info` | One row per file: true type, MIME, **whether the extension matches the content**, size and date. Images: dimensions read from headers (no decoding, works on huge images). JPEG: camera, date taken, orientation, **GPS present**. PDF: pages, title, author, producer, encrypted. ZIP: entries, uncompressed size. Text: encoding, lines, line endings. Warns about disguised files and about photos that reveal location. |
+
+Known limit: hashing reads each whole file into memory, because WebCrypto has no streaming API. A streaming WASM hasher is on the roadmap for multi-GB files.
+
+### 7.6 Later modules
 
 | Module | Operations | Libraries |
 |---|---|---|
-| Archives | ZIP create / extract / inspect | fflate (already a dependency) |
-| Data | CSV ↔ JSON ↔ XML ↔ YAML | papaparse, fast-xml-parser, yaml |
-| Files | Batch rename, hash (SHA-256 etc.), metadata inspect | WebCrypto |
 | Documents | Markdown editor/preview, text extraction | markdown-it, PDF.js text layer |
 
-### 7.4 Hard modules (separate fidelity suites)
+### 7.7 Hard modules (separate fidelity suites)
 
 | Module | Approach | Risks |
 |---|---|---|
@@ -201,9 +249,9 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
 
 | Layer | Tooling | What it proves |
 |---|---|---|
-| Unit | Vitest (Node) | Registry, params, detection, page ranges, resize geometry, JPEG segment surgery, pipeline semantics (type-checking, concurrency, per-file failure, abort), ZIP naming |
-| Module fidelity | Vitest + real pdf-lib documents | Page order, rotation, metadata round-trip, in-place structure preservation, warnings |
-| End-to-end | Playwright on the **production build** (with CSP + service worker) | Real workers and canvas codecs; 5×4000×3000 batch → WebP ZIP; EXIF kept, orientation applied, tag reset; metadata stripping; offline reload; no external requests; no horizontal scroll at phone width |
+| Unit | Vitest (Node) | Registry, params, detection (binary and text), page ranges, resize geometry, JPEG segment surgery, EXIF summary, image headers, pipeline semantics (type-checking incl. dynamic kinds, concurrency, per-file failure, abort), ZIP naming, ZIP directory reading, path sanitising, data model (typing, flatten/unflatten, table finding, XML naming), rename patterns, MD5/CRC-32/SHA test vectors |
+| Module fidelity | Vitest + real documents and archives | PDF page order, rotation, metadata round-trip, structure preservation; ZIP round-trip of paths/dates/types, zip slip, zip bomb, encrypted entries; CSV/JSON/XML/YAML round-trips, leading zeros, BOMs, UTF-16, malformed input |
+| End-to-end | Playwright on the **production build** (with CSP + service worker) served under `/files/` by a GitHub-Pages-like static server | Real workers and canvas codecs; 5×4000×3000 batch → WebP ZIP; EXIF kept, orientation applied, tag reset; metadata stripping; offline reload; no external requests; deep links; CSV → JSON with preview; ZIP create → extract with traversal and junk; disguised file detection; checksums; rename → ZIP recipe; no horizontal scroll at phone width |
 
 **Per-module test corpora (Phase 2):** a versioned set of real-world files, such as PDFs from different producers, damaged files, PDF/A, CMYK JPEGs, 16-bit PNGs and animated GIFs. Each module runs it in CI with expected outputs or invariants.
 
@@ -219,8 +267,9 @@ Processing happens locally, so serving a user costs almost nothing.
 
 | Phase | Scope | Status |
 |---|---|---|
-| **1. Core + MVP** | Registry, worker pool, pipeline runner, recipes, PDF (merge, split, rotate, reorder, delete), images (resize, convert, compress), ZIP output, CSP, offline, e2e | **Done in this PR** |
-| 2. Reach | Pre-rendered tool pages, IndexedDB/OPFS, File System Access output, WASM image codecs, memory pre-flight, Archives/Data/Files modules, test corpora | Next |
+| **1. Core + MVP** | Registry, worker pool, pipeline runner, recipes, PDF (merge, split, rotate, reorder, delete), images (resize, convert, compress), ZIP output, CSP, offline, e2e | **Done** |
+| **2a. Modules** | Archives (create, extract, inspect), Data (CSV/JSON/XML/YAML convert), Files (rename, checksums, info); text-format detection; universal operations; dynamic output kinds; result previews; static per-tool HTML | **Done** |
+| 2b. Reach | Full pre-rendering of tool pages, landing pages per conversion pair, IndexedDB/OPFS, File System Access output, WASM image codecs, memory pre-flight, streaming hashing, test corpora | Next |
 | 3. Depth | PDF thumbnails and visual reorder (PDF.js), annotate and forms, media metadata, first media operations | |
 | 4. Desktop | Tauri build, Office conversion | |
 

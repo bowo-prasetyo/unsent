@@ -1,7 +1,7 @@
 import { AbortError, type Executor } from './executor';
 import { paramErrors } from './params';
 import type { OperationRegistry } from './registry';
-import type { FileKind, OperationDef, ParamValues, StudioFile } from './types';
+import { ALL_KINDS, DYNAMIC, type FileKind, type OperationDef, type OutputKind, type ParamValues, type StudioFile } from './types';
 
 export interface RecipeStep {
   opId: string;
@@ -17,12 +17,32 @@ export interface Recipe {
 
 export interface StepCheck {
   ok: boolean;
-  inputKinds: FileKind[];
-  outputKinds: FileKind[];
+  inputKinds: OutputKind[];
+  outputKinds: OutputKind[];
   error?: string;
 }
 
 const unique = <T>(xs: T[]): T[] => [...new Set(xs)];
+
+/** Operations that accept every kind of file (hash, rename, ZIP...). */
+export const isUniversal = (op: OperationDef): boolean => ALL_KINDS.every((k) => op.accepts.includes(k));
+
+/**
+ * Whether an operation can take files of these kinds. A DYNAMIC kind (files
+ * whose types are only known at run time) is accepted only by universal operations.
+ */
+export function acceptsKinds(op: OperationDef, kinds: readonly OutputKind[]): boolean {
+  return kinds.every((k) => (k === DYNAMIC ? isUniversal(op) : op.accepts.includes(k)));
+}
+
+/** Kinds of files a step produces from one input kind. Identity on DYNAMIC stays DYNAMIC. */
+function stepOutputKind(op: OperationDef, input: OutputKind, params: ParamValues): OutputKind {
+  if (input !== DYNAMIC) return op.outputKind(input, params);
+  const out = op.outputKind('unknown', params);
+  return out === 'unknown' ? DYNAMIC : out;
+}
+
+const groupsAll = (op: OperationDef) => op.cardinality === 'all-to-one' || op.cardinality === 'all-to-many';
 
 /**
  * Statically check a recipe against the kinds of files it will receive.
@@ -32,7 +52,7 @@ const unique = <T>(xs: T[]): T[] => [...new Set(xs)];
  */
 export function checkRecipe(registry: OperationRegistry, steps: RecipeStep[], inputKinds: FileKind[]): StepCheck[] {
   const results: StepCheck[] = [];
-  let kinds = unique(inputKinds);
+  let kinds: OutputKind[] = unique(inputKinds);
   let count = inputKinds.length;
   let broken = false;
 
@@ -55,18 +75,22 @@ export function checkRecipe(registry: OperationRegistry, steps: RecipeStep[], in
     }
     const outputKinds =
       op.cardinality === 'all-to-one'
-        ? [op.outputKind(kinds[0]!, step.params)]
-        : unique(kinds.map((k) => op.outputKind(k, step.params)));
+        ? [stepOutputKind(op, kinds[0] ?? 'unknown', step.params)]
+        : unique(kinds.map((k) => stepOutputKind(op, k, step.params)));
     results.push({ ok: true, inputKinds: kinds, outputKinds });
     kinds = outputKinds;
-    // Only all-to-one changes the count predictably; each-to-many may grow it.
+    // all-to-one yields exactly one file; the "many" cardinalities make the count unknowable (0 = unknown).
     if (op.cardinality === 'all-to-one') count = 1;
+    else if (op.cardinality !== 'each') count = 0;
   }
   return results;
 }
 
-function stepError(op: OperationDef, params: ParamValues, kinds: FileKind[], count: number): string | null {
-  const unsupported = kinds.filter((k) => !op.accepts.includes(k));
+function stepError(op: OperationDef, params: ParamValues, kinds: OutputKind[], count: number): string | null {
+  if (kinds.includes(DYNAMIC) && !isUniversal(op)) {
+    return `The previous step produces files of any type, so only operations that accept any file can follow. Use “Use as new input” to work on them by type.`;
+  }
+  const unsupported = kinds.filter((k) => k !== DYNAMIC && !op.accepts.includes(k));
   if (unsupported.length) return `${op.title} does not accept ${unsupported.join(', ')} files`;
   if (count > 0 && count < (op.minInputs ?? 1)) return `${op.title} needs at least ${op.minInputs} files`;
   const errors = Object.values(paramErrors(op.params, params));
@@ -121,7 +145,7 @@ export async function runStep(
   const warnings = new Set<string>();
   const failures: FileFailure[] = [];
 
-  const groups: StudioFile[][] = op.cardinality === 'all-to-one' ? [files] : files.map((f) => [f]);
+  const groups: StudioFile[][] = groupsAll(op) ? [files] : files.map((f) => [f]);
   const results: StudioFile[][] = new Array(groups.length);
   let done = 0;
   options.onProgress?.({ step: stepIndex, stepCount, done, total: groups.length });
@@ -139,7 +163,7 @@ export async function runStep(
       } catch (err) {
         if (signal.aborted || (err instanceof Error && err.name === 'AbortError')) throw new AbortError();
         results[index] = [];
-        const label = op.cardinality === 'all-to-one' ? `${group.length} files` : group[0]!.name;
+        const label = groupsAll(op) ? `${group.length} files` : group[0]!.name;
         failures.push({ step: stepIndex, file: label, error: err instanceof Error ? err.message : String(err) });
       }
       done++;
