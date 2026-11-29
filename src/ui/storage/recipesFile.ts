@@ -32,7 +32,7 @@ export function parseRecipesFile(text: string, registry: OperationRegistry): Imp
   }
   const root = data as { format?: unknown; recipes?: unknown };
   if (!root || root.format !== RECIPES_FORMAT || !Array.isArray(root.recipes)) {
-    throw new Error('This is not a File Studio recipes file.');
+    throw new Error('This is not an Unsent recipes file.');
   }
   const result: ImportResult = { recipes: [], skipped: [] };
   for (const raw of root.recipes.slice(0, MAX_RECIPES)) {

@@ -190,7 +190,7 @@ test('operation URLs still work and link onward to landing pages', async ({ page
   await page.getByRole('region', { name: 'More tools' }).getByRole('link', { name: 'Compress images', exact: true }).click();
   await expect(page).toHaveURL(/\/files\/tools\/compress-images$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Compress images');
-  await page.getByRole('link', { name: 'File Studio' }).click();
+  await page.getByRole('link', { name: 'Unsent', exact: true }).click();
   await expect(page).toHaveURL(/\/files\/$/);
 });
 

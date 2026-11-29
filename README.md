@@ -1,8 +1,9 @@
-# Universal File Studio
+# Unsent
 
-One private studio for everyday file tasks: PDFs, images, ZIP archives, Excel/CSV/JSON/XML/YAML data, and generic file tools. Process one file or hundreds, and chain steps into reusable recipes. **Everything runs in your browser. Files are never uploaded.**
+**File tools that never upload.** One private place for everyday file tasks: PDFs, images, ZIP archives, Excel/CSV/JSON/XML/YAML data, and generic file tools. Process one file or hundreds, and chain steps into reusable recipes. **Everything runs in your browser. Files are never uploaded.**
 
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
+- Brand guide: [docs/BRAND.md](docs/BRAND.md)
 - License: MPL-2.0
 
 Live at https://bowo-prasetyo.github.io/files/

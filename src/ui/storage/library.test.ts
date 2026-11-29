@@ -115,7 +115,7 @@ describe('recipes file', () => {
       { name: 'bad', reason: 'Width must be at least 0' },
       { name: '(unnamed)', reason: 'missing name or steps' },
     ]);
-    expect(() => parseRecipesFile('{"hello":1}', registry)).toThrow(/not a File Studio recipes file/);
+    expect(() => parseRecipesFile('{"hello":1}', registry)).toThrow(/not an Unsent recipes file/);
     expect(() => parseRecipesFile('nope', registry)).toThrow(/not valid JSON/);
   });
 });

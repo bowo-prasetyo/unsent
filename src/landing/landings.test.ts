@@ -77,7 +77,7 @@ describe('page metadata', () => {
   it('emits canonical, Open Graph and safe JSON-LD', () => {
     const tags = headTags(pageMeta(parseRoute('/tools/json-to-xml', '/'), site), site);
     expect(tags).toContain('<link rel="canonical" href="https://example.org/files/tools/json-to-xml" />');
-    expect(tags).toContain('<meta property="og:title" content="JSON to XML converter — free, private, no upload | File Studio" />');
+    expect(tags).toContain('<meta property="og:title" content="JSON to XML converter — free, private, no upload | Unsent" />');
     // Copy mentions "<item>"; it must not be able to close the script element.
     const ld = [...tags.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => m[1]!);
     expect(ld).toHaveLength(3);

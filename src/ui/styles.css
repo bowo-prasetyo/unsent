@@ -5,9 +5,11 @@
   --border: #dde1e8;
   --text: #16191f;
   --muted: #5b6372;
-  --accent: #2f5bd3;
+  /* Brand: "ink" (accent) and "seal" (the wax seal on the mark). See docs/BRAND.md. */
+  --accent: #3b4cca;
   --accent-text: #ffffff;
-  --accent-soft: #e6ecfb;
+  --accent-soft: #e8eafa;
+  --seal: #c8431f;
   --danger: #b42318;
   --danger-soft: #fdecea;
   --warn: #8a5a00;
@@ -27,9 +29,10 @@
     --border: #2c313c;
     --text: #e8eaee;
     --muted: #9aa3b2;
-    --accent: #7c9cf5;
+    --accent: #9aa5ff;
     --accent-text: #0b1020;
-    --accent-soft: #1d2640;
+    --accent-soft: #1e2347;
+    --seal: #ff8a65;
     --danger: #ff8a80;
     --danger-soft: #3a1714;
     --warn: #f5c46b;
@@ -93,14 +96,39 @@ h3 {
   margin: 0 auto;
   padding: 14px 16px;
 }
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 650;
-  font-size: 1.1rem;
+  gap: 9px;
   color: var(--text);
   text-decoration: none;
+}
+.wordmark {
+  font-weight: 750;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+.tagline {
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 560px) {
+  .tagline {
+    display: none;
+  }
+}
+.hero-accent {
+  color: var(--seal);
 }
 .badge {
   font-size: 0.8rem;

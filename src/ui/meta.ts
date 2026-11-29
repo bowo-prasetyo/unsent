@@ -2,7 +2,8 @@ import { landingBySlug, primaryLanding, type Landing } from '../landing/landings
 import { MODULES } from '../modules';
 import type { Route } from './router';
 
-export const SITE_NAME = 'Universal File Studio';
+export const SITE_NAME = 'Unsent';
+export const TAGLINE = 'File tools that never upload';
 const HOME_DESCRIPTION = 'Private PDF, image, ZIP, CSV/JSON/XML/YAML and file tools that run in your browser. Free, no upload, no sign-up, works offline.';
 
 /** Resolve the landing a route shows: a landing slug, or an operation's primary landing. */
@@ -28,7 +29,7 @@ export function pageMeta(route: Route, siteUrl = ''): PageMeta {
     const path = `/tools/${landing.slug}`;
     const module = MODULES.find((m) => landing.opId.startsWith(`${m.id}.`));
     return {
-      title: `${landing.title} — free, private, no upload | File Studio`,
+      title: `${landing.title} — free, private, no upload | ${SITE_NAME}`,
       description: landing.description,
       canonicalPath: path,
       jsonLd: [
@@ -62,7 +63,7 @@ export function pageMeta(route: Route, siteUrl = ''): PageMeta {
   }
   if (route.page === 'home') {
     return {
-      title: `${SITE_NAME} — private file tools in your browser`,
+      title: `${SITE_NAME} — ${TAGLINE.toLowerCase()}`,
       description: HOME_DESCRIPTION,
       canonicalPath: '/',
       jsonLd: [

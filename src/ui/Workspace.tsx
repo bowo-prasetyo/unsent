@@ -591,11 +591,11 @@ function Results({
     try {
       // Built in a worker, streaming; when the results are on disk, the ZIP is written there too.
       const res = await holdStored(() =>
-        executor.execute('archive.create', result.outputs, { fileName: 'file-studio.zip', level: 'auto' }, new AbortController().signal, undefined, onDisk ? { spill: spillSession } : undefined),
+        executor.execute('archive.create', result.outputs, { fileName: 'unsent.zip', level: 'auto' }, new AbortController().signal, undefined, onDisk ? { spill: spillSession } : undefined),
       );
       const zip = res.outputs[0]!;
       if (zip.stored) onStored(zip);
-      downloadBlob(zip.blob, 'file-studio.zip');
+      downloadBlob(zip.blob, 'unsent.zip');
     } catch (err) {
       setFolderStatus({ kind: 'error', text: `Could not build the ZIP: ${err instanceof Error ? err.message : String(err)}` });
     } finally {
