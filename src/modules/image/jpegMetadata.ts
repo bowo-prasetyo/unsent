@@ -1,0 +1,124 @@
+/**
+ * Carry EXIF and ICC metadata across a canvas re-encode.
+ *
+ * Canvas encoding throws away every metadata segment. For JPEG -> JPEG we
+ * lift the APP1 (Exif) and APP2 (ICC profile) segments out of the source and
+ * splice them into the output. The Exif orientation tag is reset to 1
+ * because the pixels have already been rotated upright during decoding.
+ */
+
+const SOI = 0xd8;
+const SOS = 0xda;
+const EOI = 0xd9;
+const APP0 = 0xe0;
+const APP1 = 0xe1;
+const APP2 = 0xe2;
+
+export interface JpegSegment {
+  marker: number;
+  /** Full segment bytes, including the 0xFF marker and the length field. */
+  bytes: Uint8Array;
+}
+
+const startsWithAscii = (bytes: Uint8Array, offset: number, text: string): boolean =>
+  [...text].every((c, i) => bytes[offset + i] === c.charCodeAt(0));
+
+/** Walk the header segments of a JPEG, stopping at the start of scan. */
+export function readSegments(jpeg: Uint8Array): JpegSegment[] {
+  if (jpeg[0] !== 0xff || jpeg[1] !== SOI) throw new Error('Not a JPEG file');
+  const segments: JpegSegment[] = [];
+  let offset = 2;
+  while (offset + 4 <= jpeg.length) {
+    if (jpeg[offset] !== 0xff) break;
+    const marker = jpeg[offset + 1]!;
+    if (marker === 0xff) {
+      offset++; // fill byte
+      continue;
+    }
+    if (marker === SOS || marker === EOI) break;
+    const length = (jpeg[offset + 2]! << 8) | jpeg[offset + 3]!;
+    if (length < 2 || offset + 2 + length > jpeg.length) break;
+    segments.push({ marker, bytes: jpeg.subarray(offset, offset + 2 + length) });
+    offset += 2 + length;
+  }
+  return segments;
+}
+
+export const isExif = (s: JpegSegment): boolean => s.marker === APP1 && startsWithAscii(s.bytes, 4, 'Exif\0\0');
+export const isIcc = (s: JpegSegment): boolean => s.marker === APP2 && startsWithAscii(s.bytes, 4, 'ICC_PROFILE\0');
+
+export interface JpegMetadata {
+  exif?: Uint8Array;
+  icc: Uint8Array[];
+}
+
+export function extractMetadata(jpeg: Uint8Array): JpegMetadata {
+  const segments = readSegments(jpeg);
+  const exif = segments.find(isExif);
+  return {
+    exif: exif ? resetOrientation(exif.bytes.slice()) : undefined,
+    icc: segments.filter(isIcc).map((s) => s.bytes.slice()),
+  };
+}
+
+export const hasMetadata = (m: JpegMetadata): boolean => m.exif !== undefined || m.icc.length > 0;
+
+/**
+ * Insert metadata segments into a JPEG produced by canvas, replacing any
+ * Exif/ICC segments it already has. Segments go after SOI and APP0 (JFIF),
+ * which is where readers expect them.
+ */
+export function injectMetadata(jpeg: Uint8Array, meta: JpegMetadata): Uint8Array {
+  const segments = readSegments(jpeg);
+  const headerEnd = 2 + segments.reduce((n, s) => n + s.bytes.length, 0);
+  const kept = segments.filter((s) => !isExif(s) && !isIcc(s));
+  const extra = [meta.exif, ...meta.icc].filter((x): x is Uint8Array => x !== undefined);
+  const leadingApp0 = kept[0]?.marker === APP0 ? [kept.shift()!.bytes] : [];
+  const parts = [new Uint8Array([0xff, SOI]), ...leadingApp0, ...extra, ...kept.map((s) => s.bytes), jpeg.subarray(headerEnd)];
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let pos = 0;
+  for (const part of parts) {
+    out.set(part, pos);
+    pos += part.length;
+  }
+  return out;
+}
+
+/** Set the Exif Orientation tag (0x0112) in IFD0 to 1 ("upright"), in place. */
+export function resetOrientation(app1: Uint8Array): Uint8Array {
+  const tiff = 10; // 0xFFE1, length(2), "Exif\0\0"(6)
+  if (app1.length < tiff + 8) return app1;
+  const view = new DataView(app1.buffer, app1.byteOffset, app1.byteLength);
+  const order = view.getUint16(tiff);
+  const little = order === 0x4949; // "II"
+  if (!little && order !== 0x4d4d) return app1;
+  const ifd0 = tiff + view.getUint32(tiff + 4, little);
+  if (ifd0 + 2 > app1.length) return app1;
+  const count = view.getUint16(ifd0, little);
+  for (let i = 0; i < count; i++) {
+    const entry = ifd0 + 2 + i * 12;
+    if (entry + 12 > app1.length) break;
+    if (view.getUint16(entry, little) === 0x0112) {
+      view.setUint16(entry + 8, 1, little);
+      break;
+    }
+  }
+  return app1;
+}
+
+/** Read the Exif orientation (1-8), or undefined. Exposed for tests and inspection. */
+export function readOrientation(app1: Uint8Array): number | undefined {
+  const tiff = 10;
+  if (app1.length < tiff + 8) return undefined;
+  const view = new DataView(app1.buffer, app1.byteOffset, app1.byteLength);
+  const order = view.getUint16(tiff);
+  const little = order === 0x4949;
+  if (!little && order !== 0x4d4d) return undefined;
+  const ifd0 = tiff + view.getUint32(tiff + 4, little);
+  const count = view.getUint16(ifd0, little);
+  for (let i = 0; i < count; i++) {
+    const entry = ifd0 + 2 + i * 12;
+    if (view.getUint16(entry, little) === 0x0112) return view.getUint16(entry + 8, little);
+  }
+  return undefined;
+}
