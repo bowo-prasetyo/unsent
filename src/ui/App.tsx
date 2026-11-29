@@ -4,6 +4,7 @@ import { MODULES } from '../modules';
 import { pageMeta, landingFor } from './meta';
 import { homePath, landingPath, onLinkClick, toolPath, useRoute, withBase, type Route } from './router';
 import { registry } from './runtime';
+import { LibraryPage } from './LibraryPage';
 import { Workspace } from './Workspace';
 
 /** `path` is passed when pre-rendering at build time; in the browser the URL decides. */
@@ -29,14 +30,20 @@ export function App({ path }: { path?: string }) {
           <img src={withBase('/favicon.svg')} alt="" width="28" height="28" />
           <span>File Studio</span>
         </a>
-        <span className="badge" title="All processing happens in this browser tab. Files are never sent to a server.">
-          100% on-device
-        </span>
+        <nav className="site-nav" aria-label="Main">
+          <a href={withBase('/library')} onClick={onLinkClick} aria-current={route.page === 'library' ? 'page' : undefined}>
+            Library
+          </a>
+          <span className="badge" title="All processing happens in this browser tab. Files are never sent to a server.">
+            100% on-device
+          </span>
+        </nav>
       </header>
       <main className="container">
         {route.page === 'home' && <Home />}
+        {route.page === 'library' && <LibraryPage />}
         {landing && <LandingPage landing={landing} />}
-        {!landing && route.page !== 'home' && <NotFound route={route} />}
+        {!landing && route.page !== 'home' && route.page !== 'library' && <NotFound route={route} />}
       </main>
       <footer className="site-footer container">
         <p className="muted small">

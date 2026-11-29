@@ -19,7 +19,8 @@ Live at https://bowo-prasetyo.github.io/files/
 
 - **Universal drop:** files are identified by content, and only the operations that apply are offered.
 - **Batch:** runs on a pool of Web Workers. A failure in one file never fails the batch. Results download as a ZIP, or are saved straight into a folder (Chromium-based browsers).
-- **Recipes:** linear pipelines, type-checked before they run, with presets that can be saved.
+- **Recipes and library:** linear pipelines, type-checked before they run. Save them, see recent runs and repeat them on the Library page, all stored in this browser (IndexedDB), with export/import.
+- **Memory pre-flight:** jobs are checked against the device's memory before they run; large batches automatically run fewer files at once, and images too large for the browser are flagged.
 - **Private and offline:** a strict Content-Security-Policy, no third-party requests, and a service worker that precaches everything.
 - **Fidelity:** PDF metadata is preserved, and JPEG EXIF and ICC profiles survive re-encoding. When something cannot be preserved, the app says so.
 
@@ -80,7 +81,7 @@ src/modules/archive/ ZIP central-directory reader, create/extract/inspect
 src/modules/data/    JSON value model, CSV/JSON/XML/YAML parse + serialise, XLSX reader/writer (+ test corpus)
 src/modules/files/   rename patterns, digests (MD5/CRC-32/SHA), file info
 src/landing/         search landing pages (operation + presets + copy)
-src/ui/              React UI, page metadata
+src/ui/              React UI, page metadata, library (IndexedDB), memory pre-flight
 src/entry-prerender.tsx  build-time renderer for static HTML
 e2e/                 Playwright tests against the production build (served like GitHub Pages)
 ```

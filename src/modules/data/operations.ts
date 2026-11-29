@@ -1,7 +1,18 @@
+import type { InputInfo } from '../../core/memory';
 import { DATA_KINDS, type OperationDef, type OutputKind, type ParamValues } from '../../core/types';
 import { xmlName } from './model';
 
 const MODULE = 'data';
+
+/**
+ * Parsed data is far larger than its text: JSON objects for each row cost
+ * roughly 12× the CSV/JSON/XML size. A workbook expands from its ZIP, then
+ * its XML is parsed.
+ */
+const dataMemory = (i: InputInfo | undefined) => {
+  if (!i) return 0;
+  return i.kind === 'xlsx' ? (i.uncompressed ?? i.size * 8) * 5 : i.size * 12;
+};
 /** Parsers (papaparse, fast-xml-parser, yaml) load inside the worker on first use. */
 const impl = () => import('./impl');
 
@@ -100,6 +111,7 @@ export const convertData: OperationDef = {
       visibleWhen: outputIs('xml'),
     },
   ],
+  memory: ([i]) => dataMemory(i),
   outputKind: (_input, params) => params.to as OutputKind,
   run: async (inputs, params, ctx) => (await impl()).convert(inputs, params, ctx),
 };
@@ -139,6 +151,7 @@ export const splitSheets: OperationDef = {
     { key: 'header', type: 'boolean', label: 'First row is a header', default: true, visibleWhen: (v) => v.format === 'json' },
     { key: 'hidden', type: 'boolean', label: 'Include hidden sheets', default: false },
   ],
+  memory: ([i]) => dataMemory(i),
   outputKind: (_input, params) => (params.format === 'json' ? 'json' : 'csv'),
   run: async (inputs, params, ctx) => (await impl()).splitSheets(inputs, params, ctx),
 };
@@ -163,6 +176,7 @@ export const combineWorkbook: OperationDef = {
       visibleWhen: (v, kinds) => inputIs('csv')(v, kinds) || inputIs('xml')(v, kinds),
     },
   ],
+  memory: (inputs) => inputs.reduce((n, i) => n + dataMemory(i), 0),
   outputKind: () => 'xlsx',
   run: async (inputs, params, ctx) => (await impl()).combineWorkbook(inputs, params, ctx),
 };

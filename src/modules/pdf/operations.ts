@@ -34,6 +34,8 @@ export const mergePdf: OperationDef = {
   params: [
     { key: 'fileName', type: 'text', label: 'Output file name', default: 'merged.pdf', validate: (v) => (v.trim() ? null : 'Enter a file name') },
   ],
+  // Every source is parsed, then the merged document is serialised.
+  memory: (inputs) => inputs.reduce((n, i) => n + i.size, 0) * 3,
   outputKind: pdfOnly,
   run: async (inputs, params, ctx) => (await impl()).merge(inputs, params, ctx),
 };
@@ -62,6 +64,7 @@ export const splitPdf: OperationDef = {
       visibleWhen: (v) => v.mode === 'ranges',
     },
   ],
+  memory: ([i]) => (i?.size ?? 0) * 4,
   outputKind: pdfOnly,
   run: async (inputs, params, ctx) => (await impl()).split(inputs, params, ctx),
 };
@@ -88,6 +91,7 @@ export const rotatePdf: OperationDef = {
     },
     pagesParam('Pages', 'Leave empty for all pages, or e.g. "1, 3-5".'),
   ],
+  memory: ([i]) => (i?.size ?? 0) * 4,
   outputKind: pdfOnly,
   run: async (inputs, params, ctx) => (await impl()).rotate(inputs, params, ctx),
 };
@@ -106,6 +110,7 @@ export const reorderPdf: OperationDef = {
       validate: (v) => (v.trim() === '' ? 'List the pages to keep' : validatePageExpr(v)),
     },
   ],
+  memory: ([i]) => (i?.size ?? 0) * 4,
   outputKind: pdfOnly,
   run: async (inputs, params, ctx) => (await impl()).reorder(inputs, params, ctx),
 };
@@ -124,6 +129,7 @@ export const deletePdfPages: OperationDef = {
       validate: (v) => (v.trim() === '' ? 'List the pages to delete' : validatePageExpr(v)),
     },
   ],
+  memory: ([i]) => (i?.size ?? 0) * 4,
   outputKind: pdfOnly,
   run: async (inputs, params, ctx) => (await impl()).deletePages(inputs, params, ctx),
 };

@@ -7,6 +7,8 @@
  * batch runner and pipeline type-checker pick it up automatically.
  */
 
+import type { InputInfo } from './memory';
+
 /**
  * A file format. Binary formats are detected from content (magic bytes),
  * never from the extension. Text formats have no reliable signature, so for
@@ -158,5 +160,11 @@ export interface OperationDef {
    * createImageBitmap). Pure operations can run anywhere, including tests.
    */
   requiresDom?: boolean;
+  /**
+   * Estimated peak memory (bytes) of ONE invocation with these inputs, for the
+   * pre-flight check (core/memory.ts). Omit for the default: three times the
+   * input size.
+   */
+  memory?: (inputs: InputInfo[], params: ParamValues) => number;
   run: (inputs: StudioFile[], params: ParamValues, ctx: RunContext) => Promise<StudioFile[]>;
 }

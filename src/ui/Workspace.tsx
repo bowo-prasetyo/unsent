@@ -7,7 +7,12 @@ import { IMAGE_KINDS, type FileKind, type OperationDef, type OutputKind, type Pa
 import { DropZone } from './DropZone';
 import { downloadBlob, formatBytes, kindLabel } from './format';
 import { ParamForm } from './ParamForm';
-import { PRESET_RECIPES, loadRecipes, saveRecipes } from './recipes';
+import { PRESET_RECIPES } from './recipes';
+import { assess, formatBytesShort, type Assessment } from '../core/memory';
+import { currentBudget, describeInputs } from './preflight';
+import { getLibrary, MAX_NAMES, type RunStatus } from './storage/library';
+import { takePendingRecipe, useLibrary } from './storage/useLibrary';
+import { onLinkClick, withBase } from './router';
 import { canSaveToFolder, pickFolder, saveToFolder } from './saveToFolder';
 import { executor, registry } from './runtime';
 
@@ -85,6 +90,28 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
     setResult(null);
   }
 
+  // A recipe picked on the Library page ("Use") arrives here.
+  useEffect(() => {
+    const pendingRecipe = takePendingRecipe();
+    if (pendingRecipe && !tool) applyRecipe(pendingRecipe);
+  }, []);
+
+  // Memory pre-flight: re-assessed whenever the files or the recipe change.
+  const [preflight, setPreflight] = useState<Assessment | null>(null);
+  useEffect(() => {
+    if (!recipeOk || items.length === 0) {
+      setPreflight(null);
+      return;
+    }
+    let live = true;
+    void describeInputs(items.map((i) => i.file)).then((infos) => {
+      if (live) setPreflight(assess(registry, steps, infos, currentBudget(), executor.concurrency ?? 1));
+    });
+    return () => {
+      live = false;
+    };
+  }, [items, steps, recipeOk]);
+
   function applyRecipe(recipe: Recipe) {
     setSteps(recipe.steps.filter((s) => registry.get(s.opId)).map((s) => withId({ opId: s.opId, params: { ...defaultParams(registry.require(s.opId).params), ...s.params } })));
     setResult(null);
@@ -96,20 +123,33 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
     setError(null);
     setResult(null);
     const files = items.map((i) => i.file);
+    const started = performance.now();
+    const ranSteps = steps.map(({ opId, params }) => ({ opId, params }));
+    let outcome: { status: RunStatus; outputs: StudioFile[]; failures: number; error?: string };
     try {
       setProgress({ step: 0, stepCount: steps.length, done: 0, total: files.length });
       const res = await runRecipe(registry, executor, steps, files, {
         signal: controller.signal,
-        concurrency: executor.concurrency,
+        // The pre-flight check lowers parallelism when files in flight together would not fit in memory.
+        concurrency: Math.min(executor.concurrency ?? 1, preflight?.concurrency ?? Infinity),
         onProgress: setProgress,
       });
       setResult({ ...res, inputBytes: files.reduce((n, f) => n + f.blob.size, 0), inputKinds: [...new Set(files.map((f) => f.kind))] });
+      outcome = {
+        status: res.failures.length === 0 ? 'done' : res.outputs.length > 0 ? 'partial' : 'failed',
+        outputs: res.outputs,
+        failures: res.failures.length,
+      };
     } catch (err) {
-      setError(err instanceof Error && err.name === 'AbortError' ? 'Cancelled.' : err instanceof Error ? err.message : String(err));
+      const cancelled = err instanceof Error && err.name === 'AbortError';
+      const message = cancelled ? 'Cancelled.' : err instanceof Error ? err.message : String(err);
+      setError(message);
+      outcome = { status: cancelled ? 'cancelled' : 'failed', outputs: [], failures: files.length, error: cancelled ? undefined : message };
     } finally {
       setProgress(null);
       abort.current = null;
     }
+    void recordHistory(ranSteps, files, outcome, performance.now() - started);
   }
 
   const compatibleOps = (forKinds: readonly OutputKind[]) =>
@@ -229,6 +269,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
             <LockIcon /> Runs on this device. Nothing is uploaded.
           </span>
         </div>
+        {preflight && !running && <MemoryNotice check={preflight} />}
         {error && <p className="notice notice-error" role="alert">{error}</p>}
         {result && (
           <Results
@@ -243,6 +284,71 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
       </section>
     </div>
   );
+}
+
+/** Adds a run to the history, unless the user turned history off. Never stores file contents. */
+async function recordHistory(
+  steps: RecipeStep[],
+  files: StudioFile[],
+  outcome: { status: RunStatus; outputs: StudioFile[]; failures: number; error?: string },
+  durationMs: number,
+) {
+  try {
+    const lib = await getLibrary();
+    if (!(await lib.getSettings()).keepHistory) return;
+    await lib.addHistory({
+      at: Date.now(),
+      durationMs: Math.round(durationMs),
+      steps,
+      titles: steps.map((s) => registry.get(s.opId)?.title ?? s.opId),
+      inputs: {
+        count: files.length,
+        bytes: files.reduce((n, f) => n + f.blob.size, 0),
+        kinds: [...new Set(files.map((f) => f.kind))],
+        names: files.slice(0, MAX_NAMES).map((f) => f.name),
+      },
+      outputs: { count: outcome.outputs.length, bytes: outcome.outputs.reduce((n, f) => n + f.blob.size, 0) },
+      failures: outcome.failures,
+      status: outcome.status,
+      error: outcome.error,
+    });
+  } catch {
+    /* History is a convenience; never let it break a run. */
+  }
+}
+
+function MemoryNotice({ check }: { check: Assessment }) {
+  const budget = formatBytesShort(check.budget.bytes);
+  const basis = check.budget.basis === 'assumed' ? `This browser doesn’t report memory, so about ${budget} is assumed` : `This browser can probably use about ${budget} on this device`;
+  const reduced = check.concurrency < check.requestedConcurrency;
+  const parallel = reduced
+    ? ` To stay within memory, ${check.concurrency === 1 ? 'files will be processed one at a time' : `at most ${check.concurrency} files will be processed at once`} instead of ${check.requestedConcurrency}.`
+    : '';
+  if (check.canvasTooLarge.length > 0) {
+    const first = check.canvasTooLarge[0]!;
+    const mp = (n: number) => `${Math.round(n / 1_000_000)} MP`;
+    return (
+      <p className="notice notice-error" role="status" data-testid="memory-notice">
+        “{first.name}”{check.canvasTooLarge.length > 1 ? ` and ${check.canvasTooLarge.length - 1} more` : ''} {check.canvasTooLarge.length > 1 ? 'are' : 'is'} {first.width}×{first.height} pixels ({mp(first.pixels!)}),
+        more than this browser can draw ({mp(check.budget.maxCanvasPixels)}), so resizing or converting {check.canvasTooLarge.length > 1 ? 'them' : 'it'} will fail here. Try a desktop browser, or remove photo metadata, which doesn’t need to draw the image.
+      </p>
+    );
+  }
+  if (check.level === 'high') {
+    return (
+      <p className="notice notice-error" role="status" data-testid="memory-notice">
+        This job may need about {formatBytesShort(check.peak)} of memory{check.largest ? ` (mostly for “${check.largest.name}”)` : ''}. {basis}, so it may fail or the tab may reload. Try fewer or smaller files, or resize large images first.{parallel}
+      </p>
+    );
+  }
+  if (check.level === 'caution' || reduced) {
+    return (
+      <p className="notice notice-warn" role="status" data-testid="memory-notice">
+        This job may use about {formatBytesShort(check.peak)} of memory. {basis}, so it should work but may be slow.{parallel}
+      </p>
+    );
+  }
+  return null;
 }
 
 function FileRow({ file, first, last, disabled, onMove, onRemove }: { file: StudioFile; first: boolean; last: boolean; disabled: boolean; onMove: (d: number) => void; onRemove: () => void }) {
@@ -325,19 +431,19 @@ function AddStep({ ops, onAdd, disabled }: { ops: OperationDef[]; onAdd: (id: st
 }
 
 function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: Recipe) => void; disabled: boolean }) {
-  // Loaded after mount: pre-rendered HTML has no saved recipes, and hydration must match it.
-  const [saved, setSaved] = useState<Recipe[]>([]);
-  useEffect(() => setSaved(loadRecipes()), []);
+  const { lib, recipes: saved, persistent } = useLibrary();
   const [note, setNote] = useState<string | null>(null);
-  const all = [...PRESET_RECIPES, ...saved];
+  const all: Recipe[] = [...PRESET_RECIPES, ...saved];
 
-  function save() {
+  async function save() {
     const name = window.prompt('Name this recipe', steps.map((s) => registry.require(s.opId).title).join(' → '));
-    if (!name?.trim()) return;
-    const recipe: Recipe = { id: `user.${Date.now()}`, name: name.trim(), steps: steps.map(({ opId, params }) => ({ opId, params })) };
-    const next = [...saved, recipe];
-    setSaved(next);
-    setNote(saveRecipes(next) ? 'Saved in this browser.' : 'Could not save: browser storage is unavailable.');
+    if (!name?.trim() || !lib) return;
+    try {
+      await lib.saveRecipe({ name: name.trim(), steps: steps.map(({ opId, params }) => ({ opId, params })) });
+      setNote(persistent ? 'Saved in your library.' : 'Saved for this visit only: this browser is blocking storage.');
+    } catch (err) {
+      setNote(`Could not save: ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   return (
@@ -362,10 +468,13 @@ function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: 
         )}
       </select>
       {steps.length > 0 && (
-        <button type="button" className="btn btn-link" onClick={save} disabled={disabled}>
+        <button type="button" className="btn btn-link" onClick={() => void save()} disabled={disabled || !lib}>
           Save recipe
         </button>
       )}
+      <a className="btn btn-link" href={withBase('/library')} onClick={onLinkClick}>
+        Library
+      </a>
       {note && <span className="muted small" role="status">{note}</span>}
     </div>
   );
@@ -467,6 +576,12 @@ function Results({ result, onUseAsInput }: { result: RunResult & { inputBytes: n
           )}
         </div>
       </div>
+      {result.outputs.length > 1 && outBytes > currentBudget().bytes * 0.4 && (
+        <p className="notice notice-warn" role="status">
+          These results add up to {formatBytes(outBytes)}. A ZIP of them is built in memory and may fail on this device
+          {folderSupported ? '; “Save to folder…” writes them one by one instead.' : '; downloading them one by one is safer.'}
+        </p>
+      )}
       {folderStatus && (
         <p className={`notice${folderStatus.kind === 'error' ? ' notice-error' : folderStatus.kind === 'ok' ? ' notice-ok' : ''}`} role="status">
           {folderStatus.text}

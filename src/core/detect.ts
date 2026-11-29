@@ -138,11 +138,11 @@ export function detectTextKind(text: string, name = ''): FileKind {
 }
 
 /**
- * Names in a ZIP's central directory, read from the end of the file only
- * (the directory is small even when the archive is huge). Returns null when
- * the directory can't be found.
+ * A ZIP's central directory (names and total uncompressed size), read from
+ * the end of the file only: the directory is small even when the archive is
+ * huge. Returns null when it can't be found (e.g. ZIP64 or damage).
  */
-export async function zipEntryNames(blob: Blob): Promise<string[] | null> {
+export async function zipDirectory(blob: Blob): Promise<{ names: string[]; uncompressed: number } | null> {
   const tailSize = Math.min(blob.size, 65_557); // max comment (65,535) + EOCD record (22)
   const tail = new Uint8Array(await blob.slice(blob.size - tailSize).arrayBuffer());
   const view = new DataView(tail.buffer);
@@ -160,13 +160,19 @@ export async function zipEntryNames(blob: Blob): Promise<string[] | null> {
   const cd = new Uint8Array(await blob.slice(offset, offset + size).arrayBuffer());
   const cdView = new DataView(cd.buffer);
   const names: string[] = [];
+  let uncompressed = 0;
   const decoder = new TextDecoder();
   for (let p = 0; p + 46 <= cd.length && cdView.getUint32(p, true) === 0x02014b50; ) {
     const nameLength = cdView.getUint16(p + 28, true);
+    uncompressed += cdView.getUint32(p + 24, true);
     names.push(decoder.decode(cd.subarray(p + 46, p + 46 + nameLength)));
     p += 46 + nameLength + cdView.getUint16(p + 30, true) + cdView.getUint16(p + 32, true);
   }
-  return names;
+  return { names, uncompressed };
+}
+
+export async function zipEntryNames(blob: Blob): Promise<string[] | null> {
+  return (await zipDirectory(blob))?.names ?? null;
 }
 
 /** Content-first detection. `name` only helps tell text formats apart. */

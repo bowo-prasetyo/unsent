@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 
 /**
  * A tiny History API router.
+ * - /library             saved recipes and history (this browser only)
  * - /tools/<slug>        landing page (search-optimised, e.g. /tools/csv-to-json)
  * - /tools/<module.verb> operation page; same content as its primary landing, which is canonical
  */
-export type Route = { page: 'home' } | { page: 'landing'; slug: string } | { page: 'tool'; opId: string } | { page: 'not-found' };
+export type Route = { page: 'home' } | { page: 'library' } | { page: 'landing'; slug: string } | { page: 'tool'; opId: string } | { page: 'not-found' };
 
 /**
  * Where the app is served from, always ending in "/". "/" in development,
@@ -21,6 +22,7 @@ export function parseRoute(pathname: string, base = BASE): Route {
   if (baseNoSlash && pathname !== baseNoSlash && !pathname.startsWith(`${baseNoSlash}/`)) return { page: 'not-found' };
   const path = pathname.slice(baseNoSlash.length).replace(/\/(index\.html)?$/, '').replace(/\.html$/, '').replace(/\/+$/, '') || '/';
   if (path === '/') return { page: 'home' };
+  if (path === '/library') return { page: 'library' };
   const tool = /^\/tools\/([a-z0-9-]+\.[a-z0-9-]+)$/.exec(path);
   if (tool) return { page: 'tool', opId: tool[1]! };
   const landing = /^\/tools\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
