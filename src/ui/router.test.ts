@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseRoute, withBase } from './router';
+import { onLinkClick, parseRoute, setLeaveGuard, withBase } from './router';
 
 describe('router', () => {
   it.each(['/', '/files/'])('parses routes under base %s', (base) => {
@@ -31,5 +31,26 @@ describe('landing routes', () => {
     expect(parseRoute('/files/tools/pdf.merge', '/files/')).toEqual({ page: 'tool', opId: 'pdf.merge' });
     expect(parseRoute('/files/tools/Bad_Slug', '/files/')).toEqual({ page: 'not-found' });
     expect(parseRoute('/files/tools/-x', '/files/')).toEqual({ page: 'not-found' });
+  });
+
+  it('lets links navigate the ordinary way while a leave guard is set, so the browser can ask first', () => {
+    let prevented = false;
+    const click = {
+      defaultPrevented: false,
+      button: 0,
+      metaKey: false,
+      ctrlKey: false,
+      shiftKey: false,
+      altKey: false,
+      currentTarget: { getAttribute: () => '/library' },
+      preventDefault: () => (prevented = true),
+    } as unknown as React.MouseEvent<HTMLAnchorElement>;
+    const remove = setLeaveGuard(() => true);
+    onLinkClick(click);
+    expect(prevented).toBe(false);
+    remove();
+    // Without a guard the click is intercepted (navigate() itself needs a window, so stop there).
+    expect(() => onLinkClick(click)).toThrow();
+    expect(prevented).toBe(true);
   });
 });

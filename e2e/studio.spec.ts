@@ -92,8 +92,9 @@ test.describe('batch image recipe', () => {
   test('a recipe that does not type-check cannot run', async ({ page }) => {
     await page.goto('tools/pdf.merge');
     await addFiles(page, [{ name: 'a.png', mimeType: 'image/png', buffer: await makeImage(page, 10, 10, 'image/png') }]);
-    await expect(page.getByText('Merge PDFs does not accept png files')).toBeVisible();
+    await expect(page.getByText('Merge PDFs does not accept png files', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Process' })).toBeDisabled();
+    await expect(page.getByTestId('run-blocked')).toHaveText('Step 1 needs attention: Merge PDFs does not accept png files');
   });
 });
 

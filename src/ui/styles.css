@@ -895,3 +895,100 @@ input[aria-invalid='true'] {
 .status-failed {
   color: var(--danger);
 }
+
+/* Why Process is disabled */
+.run-blocked {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* In-page forms that replace window.prompt / window.confirm */
+.inline-form {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.inline-form-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.inline-form input[type='text'] {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.inline-confirm {
+  border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+  background: var(--danger-soft);
+}
+.inline-confirm .inline-form-label {
+  flex: 1 1 14rem;
+  color: var(--danger);
+}
+.change-step {
+  margin: 0 0 12px;
+  background: var(--surface-2);
+}
+.change-step label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.change-step select {
+  flex: 1;
+  min-width: 0;
+  max-width: 22rem;
+}
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--surface);
+  font-weight: 600;
+}
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 85%, var(--text));
+}
+
+/* Targets that receive focus from code (results, step titles, sections) */
+[tabindex='-1']:focus {
+  outline: none;
+}
+[tabindex='-1']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.results-head h3 {
+  scroll-margin: 16px;
+}
+
+/* Drop anywhere on the page */
+.page-drop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--accent-soft) 70%, transparent);
+  border: 3px dashed var(--accent);
+}
+.page-drop p {
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 1.1rem;
+  box-shadow: var(--shadow);
+}

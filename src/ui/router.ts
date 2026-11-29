@@ -52,9 +52,24 @@ export function useRoute(initialPath?: string): Route {
   return route;
 }
 
+/**
+ * Set while leaving the page would lose work (results not yet downloaded, or a
+ * run in progress). Links then navigate the ordinary way instead of
+ * client-side, so the browser's own "Leave site?" check (beforeunload) gets to
+ * ask. Returns a function that removes the guard.
+ */
+let leaveGuard: (() => boolean) | null = null;
+export function setLeaveGuard(guard: () => boolean): () => void {
+  leaveGuard = guard;
+  return () => {
+    if (leaveGuard === guard) leaveGuard = null;
+  };
+}
+
 /** Intercept same-origin link clicks so navigation stays client-side. Hrefs already include BASE. */
 export function onLinkClick(e: React.MouseEvent<HTMLAnchorElement>): void {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (leaveGuard?.()) return;
   const href = e.currentTarget.getAttribute('href');
   if (!href?.startsWith('/')) return;
   e.preventDefault();
