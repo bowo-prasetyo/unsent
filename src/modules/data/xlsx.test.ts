@@ -144,14 +144,20 @@ describe('writing workbooks', () => {
   });
 
   // Independent check: the file must open in openpyxl with the same values and header styling.
+  // Probe exactly the way the check runs (-I: isolated mode, which ignores user site-packages),
+  // so the two can never disagree. In CI the check is mandatory: CI installs openpyxl.
+  const PY_ARGS = ['-I'];
   const python = (() => {
     try {
-      execFileSync('python3', ['-c', 'import openpyxl'], { stdio: 'ignore' });
+      execFileSync('python3', [...PY_ARGS, '-c', 'import openpyxl'], { stdio: 'ignore' });
       return true;
     } catch {
       return false;
     }
   })();
+  it('has openpyxl available in CI', () => {
+    if (process.env.CI) expect(python, 'openpyxl must be importable with python3 -I in CI').toBe(true);
+  });
   it.skipIf(!python)('opens in openpyxl with identical values, bold frozen header and filter', () => {
     const { bytes } = writeWorkbook([
       { name: 'Data', rows, header: true },
@@ -171,7 +177,7 @@ print(json.dumps({
   'freeze': ws.freeze_panes, 'filter': ws.auto_filter.ref,
   'types': [ws['B2'].data_type, ws['F2'].data_type, ws['A2'].data_type],
 }))`;
-    const out = JSON.parse(execFileSync('python3', ['-I', '-c', script, path], { encoding: 'utf8' }));
+    const out = JSON.parse(execFileSync('python3', [...PY_ARGS, '-c', script, path], { encoding: 'utf8' }));
     expect(out.sheets).toEqual(['Data', 'Second']);
     expect(out.rows).toEqual(rows);
     expect(out.bold).toBe(true);
