@@ -1,6 +1,15 @@
 import { resolveParams } from './params';
 import type { OperationRegistry } from './registry';
+import { memoryWriter, normaliseStored, spillingOutputFactory, spillOutputs, type SpillTarget } from './spill';
 import type { ParamValues, StudioFile } from './types';
+
+export interface ExecuteOptions {
+  /**
+   * Write outputs to on-device storage under this session's folder instead of
+   * keeping them in memory (see core/spill.ts). Executors that cannot spill ignore it.
+   */
+  spill?: string;
+}
 
 export interface ExecuteResult {
   outputs: StudioFile[];
@@ -20,6 +29,7 @@ export interface Executor {
     params: ParamValues,
     signal: AbortSignal,
     onProgress?: (fraction: number) => void,
+    options?: ExecuteOptions,
   ): Promise<ExecuteResult>;
   dispose?(): void;
 }
@@ -43,6 +53,7 @@ export async function executeInline(
   params: ParamValues,
   signal: AbortSignal,
   onProgress?: (fraction: number) => void,
+  spill?: SpillTarget,
 ): Promise<ExecuteResult> {
   const op = registry.require(opId);
   const resolved = resolveParams(op.params, params);
@@ -56,19 +67,26 @@ export async function executeInline(
   }
   throwIfAborted(signal);
   const warnings: string[] = [];
+  const warn = (m: string) => void (warnings.includes(m) || warnings.push(m));
   const outputs = await op.run(inputs, resolved, {
     signal,
     progress: (f) => onProgress?.(Math.min(1, Math.max(0, f))),
-    warn: (m) => warnings.push(m),
+    warn,
+    output: spill ? spillingOutputFactory(spill, warn) : async () => memoryWriter(),
   });
   throwIfAborted(signal);
-  return { outputs, warnings };
+  return { outputs: spill ? await spillOutputs(inputs, outputs, spill, warn) : normaliseStored(inputs, outputs), warnings };
 }
 
 export class InlineExecutor implements Executor {
-  constructor(private readonly registry: OperationRegistry) {}
+  /** `spillTarget` makes spilling testable without a browser: it maps a session to where files go. */
+  constructor(
+    private readonly registry: OperationRegistry,
+    private readonly spillTarget?: (session: string) => SpillTarget,
+  ) {}
 
-  execute(opId: string, inputs: StudioFile[], params: ParamValues, signal: AbortSignal, onProgress?: (f: number) => void): Promise<ExecuteResult> {
-    return executeInline(this.registry, opId, inputs, params, signal, onProgress);
+  execute(opId: string, inputs: StudioFile[], params: ParamValues, signal: AbortSignal, onProgress?: (f: number) => void, options?: ExecuteOptions): Promise<ExecuteResult> {
+    const target = options?.spill && this.spillTarget ? this.spillTarget(options.spill) : undefined;
+    return executeInline(this.registry, opId, inputs, params, signal, onProgress, target);
   }
 }

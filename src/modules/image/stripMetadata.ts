@@ -5,13 +5,13 @@
  * compressed image data is copied byte for byte, so quality and pixels are
  * exactly as before and nothing is re-encoded.
  *
- * Removed: EXIF (GPS, camera, dates, thumbnails), XMP, IPTC/Photoshop data,
+ * Removed: EXIF (GPS, camera, dates, thumbnails), JFIF/JFXX thumbnails, XMP, IPTC/Photoshop data,
  * comments and text chunks, plus unknown ancillary chunks that may carry
  * private data. Kept by default: the colour profile (removing it changes how
  * colours look) and the orientation (removing it turns phone photos
  * sideways), which is rewritten as a minimal EXIF block holding nothing else.
  */
-import { isExif, isIcc, readExifSummary, readOrientation, readSegments } from './jpegMetadata';
+import { hasExifThumbnail, isExif, isIcc, readExifSummary, readOrientation, readSegments } from './jpegMetadata';
 
 export interface StripOptions {
   keepColorProfile: boolean;
@@ -49,6 +49,7 @@ function describeExif(tiffOrApp1: Uint8Array, isApp1: boolean, removed: Set<stri
     if (s.hasGps) removed.add('GPS location');
     if (s.make || s.model) removed.add('camera details');
     if (s.taken) removed.add('date taken');
+    if (hasExifThumbnail(app1)) removed.add('embedded thumbnail');
     removed.add('EXIF data');
     return readOrientation(app1);
   } catch {
@@ -64,6 +65,33 @@ function describeExif(tiffOrApp1: Uint8Array, isApp1: boolean, removed: Set<stri
 const APP0 = 0xe0;
 const APP14 = 0xee; // Adobe: describes the colour transform; removing it changes colours.
 const COM = 0xfe;
+
+/**
+ * APP0 holds JFIF, which some decoders want, but may also carry a thumbnail:
+ * inside JFIF itself (rare) or in a "JFXX" extension segment. A thumbnail is
+ * a small copy of the photo as first taken, so it can show what an edit
+ * removed. Returns the segment to keep (JFIF without thumbnail), or null.
+ */
+function cleanApp0(seg: { bytes: Uint8Array }, removed: Set<string>): Uint8Array | null {
+  const b = seg.bytes;
+  const id = ascii(b, 4, 5);
+  if (id === 'JFIF\0' && b.length >= 18) {
+    if (b[16] === 0 && b[17] === 0) return b;
+    // Drop the thumbnail pixels and set its size to 0×0.
+    const out = b.slice(0, 18);
+    out[2] = 0;
+    out[3] = 16;
+    out[16] = 0;
+    out[17] = 0;
+    removed.add('embedded thumbnail');
+    return out;
+  }
+  if (id === 'JFXX\0') {
+    removed.add('embedded thumbnail');
+    return null;
+  }
+  return b; // Unknown APP0: keep, as decoders may rely on it.
+}
 
 function isXmp(seg: { marker: number; bytes: Uint8Array }) {
   return seg.marker === 0xe1 && ascii(seg.bytes, 4, 28) === 'http://ns.adobe.com/xap/1.0/';
@@ -88,6 +116,9 @@ export function stripJpeg(jpeg: Uint8Array, opts: StripOptions): StripResult {
       removed.add('IPTC/Photoshop data');
     } else if (m === COM) {
       removed.add('comments');
+    } else if (m === APP0) {
+      const keep = cleanApp0(seg, removed);
+      if (keep) kept.push(keep);
     } else if (m >= 0xe1 && m <= 0xef && m !== APP14) {
       removed.add('other application data');
     } else {

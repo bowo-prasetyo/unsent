@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import { createRegistry } from '../../modules';
 import { executeInline } from '../executor';
+import { opfsSpillTarget } from './opfsSpill';
 import type { WorkerRequest, WorkerResponse } from './protocol';
 
 const registry = createRegistry();
@@ -26,7 +27,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       lastTime = now;
       post({ type: 'progress', id: msg.id, fraction });
     };
-    const { outputs, warnings } = await executeInline(registry, msg.opId, msg.inputs, msg.params, controller.signal, onProgress);
+    const { outputs, warnings } = await executeInline(registry, msg.opId, msg.inputs, msg.params, controller.signal, onProgress, msg.spill ? opfsSpillTarget(msg.spill) : undefined);
     post({ type: 'done', id: msg.id, outputs, warnings });
   } catch (err) {
     const e = err instanceof Error ? err : new Error(String(err));

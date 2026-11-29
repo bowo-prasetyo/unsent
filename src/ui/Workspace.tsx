@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { zipFiles } from '../core/archive';
 import { detectKind } from '../core/detect';
 import { defaultParams, paramErrors } from '../core/params';
 import { acceptsKinds, checkRecipe, isUniversal, runRecipe, type Recipe, type RecipeStep, type RunProgress, type RunResult } from '../core/pipeline';
@@ -8,13 +7,32 @@ import { DropZone } from './DropZone';
 import { downloadBlob, formatBytes, kindLabel } from './format';
 import { ParamForm } from './ParamForm';
 import { PRESET_RECIPES } from './recipes';
-import { assess, formatBytesShort, type Assessment } from '../core/memory';
+import { assess, formatBytesShort, type Assessment, type InputInfo } from '../core/memory';
+import { shouldSpill } from '../core/spill';
 import { currentBudget, describeInputs } from './preflight';
 import { getLibrary, MAX_NAMES, type RunStatus } from './storage/library';
 import { takePendingRecipe, useLibrary } from './storage/useLibrary';
 import { onLinkClick, withBase } from './router';
 import { canSaveToFolder, pickFolder, saveToFolder } from './saveToFolder';
 import { executor, registry } from './runtime';
+import { collectStored, holdStored, releaseStored, spillAvailable, spillSession, startSpillStore } from './spillStore';
+
+/**
+ * Whether a run on these inputs should write its results to on-device
+ * storage. Results are about as large as the inputs (an extracted ZIP as
+ * large as its contents), which is a fair, slightly cautious guess.
+ */
+async function decideSpill(infos: InputInfo[]): Promise<boolean> {
+  if (!spillAvailable()) return false;
+  let setting: 'auto' | 'always' | 'never' = 'auto';
+  try {
+    setting = (await (await getLibrary()).getSettings()).resultsOnDisk ?? 'auto';
+  } catch {
+    /* Settings unavailable: use the default. */
+  }
+  const expected = infos.reduce((n, i) => n + (i.kind === 'zip' && i.uncompressed ? i.uncompressed : i.size), 0);
+  return shouldSpill(setting, true, expected, currentBudget().bytes);
+}
 
 interface Item {
   id: number;
@@ -98,19 +116,33 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
 
   // Memory pre-flight: re-assessed whenever the files or the recipe change.
   const [preflight, setPreflight] = useState<Assessment | null>(null);
+  const [willSpill, setWillSpill] = useState(false);
   useEffect(() => {
     if (!recipeOk || items.length === 0) {
       setPreflight(null);
+      setWillSpill(false);
       return;
     }
     let live = true;
-    void describeInputs(items.map((i) => i.file)).then((infos) => {
-      if (live) setPreflight(assess(registry, steps, infos, currentBudget(), executor.concurrency ?? 1));
+    void describeInputs(items.map((i) => i.file)).then(async (infos) => {
+      const spill = await decideSpill(infos);
+      if (!live) return;
+      setPreflight(assess(registry, steps, infos, currentBudget(), executor.concurrency ?? 1));
+      setWillSpill(spill);
     });
     return () => {
       live = false;
     };
   }, [items, steps, recipeOk]);
+
+  // Results written to on-device storage are deleted as soon as nothing on the page shows or uses them.
+  useEffect(() => void startSpillStore(), []);
+  const extraStored = useRef<StudioFile[]>([]);
+  useEffect(() => {
+    if (running) return;
+    if (!result) extraStored.current = [];
+    void collectStored([...items.map((i) => i.file), ...(result?.outputs ?? []), ...extraStored.current]);
+  }, [items, result, running]);
 
   function applyRecipe(recipe: Recipe) {
     setSteps(recipe.steps.filter((s) => registry.get(s.opId)).map((s) => withId({ opId: s.opId, params: { ...defaultParams(registry.require(s.opId).params), ...s.params } })));
@@ -128,12 +160,17 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
     let outcome: { status: RunStatus; outputs: StudioFile[]; failures: number; error?: string };
     try {
       setProgress({ step: 0, stepCount: steps.length, done: 0, total: files.length });
-      const res = await runRecipe(registry, executor, steps, files, {
-        signal: controller.signal,
-        // The pre-flight check lowers parallelism when files in flight together would not fit in memory.
-        concurrency: Math.min(executor.concurrency ?? 1, preflight?.concurrency ?? Infinity),
-        onProgress: setProgress,
-      });
+      const spill = await decideSpill(await describeInputs(files));
+      const res = await holdStored(() =>
+        runRecipe(registry, executor, steps, files, {
+          signal: controller.signal,
+          // The pre-flight check lowers parallelism when files in flight together would not fit in memory.
+          concurrency: Math.min(executor.concurrency ?? 1, preflight?.concurrency ?? Infinity),
+          onProgress: setProgress,
+          spill: spill ? spillSession : undefined,
+          release: releaseStored,
+        }),
+      );
       setResult({ ...res, inputBytes: files.reduce((n, f) => n + f.blob.size, 0), inputKinds: [...new Set(files.map((f) => f.kind))] });
       outcome = {
         status: res.failures.length === 0 ? 'done' : res.outputs.length > 0 ? 'partial' : 'failed',
@@ -270,10 +307,16 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
           </span>
         </div>
         {preflight && !running && <MemoryNotice check={preflight} />}
+        {willSpill && !running && !result && (
+          <p className="notice" role="status" data-testid="spill-notice">
+            Results will be saved in this browser’s storage on your device as they are made, instead of being held in memory, so a long batch doesn’t run out of memory. They are deleted when you clear them, or on your next visit if you close the tab first.
+          </p>
+        )}
         {error && <p className="notice notice-error" role="alert">{error}</p>}
         {result && (
           <Results
             result={result}
+            onStored={(f) => extraStored.current.push(f)}
             onUseAsInput={() => {
               setItems(result.outputs.map((file) => withId({ file })));
               setSteps(tool ? firstStep(tool, preset) : []);
@@ -496,7 +539,16 @@ function Progress({ progress }: { progress: RunProgress | null }) {
   );
 }
 
-function Results({ result, onUseAsInput }: { result: RunResult & { inputBytes: number; inputKinds: FileKind[] }; onUseAsInput: () => void }) {
+function Results({
+  result,
+  onUseAsInput,
+  onStored,
+}: {
+  result: RunResult & { inputBytes: number; inputKinds: FileKind[] };
+  onUseAsInput: () => void;
+  /** A file this component wrote to storage (the ZIP), so it isn't cleaned up while shown. */
+  onStored: (file: StudioFile) => void;
+}) {
   const [zipping, setZipping] = useState(false);
   const [folderStatus, setFolderStatus] = useState<{ kind: 'busy' | 'ok' | 'error'; text: string } | null>(null);
   // Feature-detected after mount, so the button never flashes in browsers without the API.
@@ -532,10 +584,20 @@ function Results({ result, onUseAsInput }: { result: RunResult & { inputBytes: n
   const sameFormat = result.outputs.every((f) => result.inputKinds.includes(f.kind));
   const saved = sameFormat && result.inputBytes > 0 ? 1 - outBytes / result.inputBytes : 0;
 
+  const onDisk = result.outputs.some((f) => f.stored);
+
   async function downloadZip() {
     setZipping(true);
     try {
-      downloadBlob(await zipFiles(result.outputs), 'file-studio.zip');
+      // Built in a worker, streaming; when the results are on disk, the ZIP is written there too.
+      const res = await holdStored(() =>
+        executor.execute('archive.create', result.outputs, { fileName: 'file-studio.zip', level: 'auto' }, new AbortController().signal, undefined, onDisk ? { spill: spillSession } : undefined),
+      );
+      const zip = res.outputs[0]!;
+      if (zip.stored) onStored(zip);
+      downloadBlob(zip.blob, 'file-studio.zip');
+    } catch (err) {
+      setFolderStatus({ kind: 'error', text: `Could not build the ZIP: ${err instanceof Error ? err.message : String(err)}` });
     } finally {
       setZipping(false);
     }
@@ -576,7 +638,12 @@ function Results({ result, onUseAsInput }: { result: RunResult & { inputBytes: n
           )}
         </div>
       </div>
-      {result.outputs.length > 1 && outBytes > currentBudget().bytes * 0.4 && (
+      {onDisk && (
+        <p className="muted small" data-testid="results-on-disk">
+          Saved in this browser’s storage on your device, not in memory. Deleted when you clear them, or on your next visit if you close the tab first.
+        </p>
+      )}
+      {result.outputs.length > 1 && !onDisk && outBytes > currentBudget().bytes * 0.4 && (
         <p className="notice notice-warn" role="status">
           These results add up to {formatBytes(outBytes)}. A ZIP of them is built in memory and may fail on this device
           {folderSupported ? '; “Save to folder…” writes them one by one instead.' : '; downloading them one by one is safer.'}

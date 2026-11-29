@@ -15,7 +15,7 @@ import type { ParamValues, StudioFile } from './core/types';
 import { createRegistry } from './modules';
 import { readWorkbook, writeWorkbook, type Cell } from './modules/data/xlsx';
 import { readImageSize } from './modules/image/imageInfo';
-import { extractMetadata, readSegments } from './modules/image/jpegMetadata';
+import { extractMetadata, hasExifThumbnail, isExif, readExifSummary, readSegments } from './modules/image/jpegMetadata';
 import { stripJpeg } from './modules/image/stripMetadata';
 import { readInfoText } from './modules/pdf/pdfDoc';
 
@@ -337,5 +337,82 @@ describe('corpus: photos', () => {
     const desktop = assess(registry, steps, inputs, deviceBudget({ deviceMemory: 8 }), 4);
     expect(desktop.canvasTooLarge).toEqual([]);
     expect(desktop.concurrency).toBeLessThanOrEqual(4);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Camera photos (EXIF)
+// ---------------------------------------------------------------------------
+
+/** Make, model, date taken, byte order, and extra blocks each camera writes. */
+const CAMERAS: Record<string, { make?: string; model?: string; taken?: string; order?: 'II' | 'MM'; size: [number, number]; extra?: string[] }> = {
+  'canon-ixus.jpg': { make: 'Canon', model: 'Canon DIGITAL IXUS', taken: '2001:06:09 15:17:32', order: 'II', size: [640, 480] },
+  'fujifilm-dx10.jpg': { make: 'FUJIFILM', model: 'DX-10', taken: '2001:04:12 20:33:14', order: 'II', size: [1024, 768] },
+  'fujifilm-finepix40i.jpg': { make: 'FUJIFILM', model: 'FinePix40i', taken: '2000:08:04 18:22:57', order: 'MM', size: [600, 450] },
+  'fujifilm-mx1700.jpg': { make: 'FUJIFILM', model: 'MX-1700ZOOM', taken: '2000:09:02 14:30:10', order: 'II', size: [640, 480] },
+  'kodak-dc210.jpg': { make: 'Eastman Kodak Company', model: 'DC210 Zoom (V05.00)', taken: '2000:10:26 16:46:51', order: 'MM', size: [640, 480], extra: ['comments'] },
+  'kodak-dc240.jpg': { make: 'EASTMAN KODAK COMPANY', model: 'KODAK DC240 ZOOM DIGITAL CAMERA', taken: '1999:05:25 21:00:09', order: 'MM', size: [640, 480], extra: ['other application data'] },
+  'nikon-e950.jpg': { make: 'NIKON', model: 'E950', taken: '2001:04:06 11:51:40', order: 'II', size: [800, 600], extra: ['IPTC/Photoshop data'] },
+  'olympus-c960.jpg': { make: 'OLYMPUS OPTICAL CO.,LTD', model: 'C960Z,D460Z', taken: '2000:11:07 10:41:43', order: 'II', size: [640, 480] },
+  'olympus-d320l.jpg': { size: [640, 480], extra: ['other application data'] }, // no EXIF; a JFXX thumbnail instead
+  'ricoh-rdc5300.jpg': { make: 'RICOH', model: 'RDC-5300', taken: '2000:05:31 21:50:40', order: 'MM', size: [896, 600] },
+  'sanyo-vpcg250.jpg': { make: 'SANYO Electric Co.,Ltd.', model: 'SR6', taken: '1998:01:01 00:00:00', order: 'II', size: [640, 480] },
+  'sanyo-vpcsx550.jpg': { make: 'SANYO Electric Co.,Ltd.', model: 'SX113', taken: '2000:11:18 21:14:19', order: 'II', size: [640, 480], extra: ['comments'] },
+  'sony-cybershot.jpg': { make: 'SONY', model: 'CYBERSHOT', taken: '2000:09:30 10:59:45', order: 'II', size: [640, 480] },
+};
+
+/** Bytes after the header segments: the compressed picture itself. (An EXIF thumbnail has its own start-of-scan, so don't search for one.) */
+function scanData(jpeg: Uint8Array): Uint8Array {
+  return jpeg.subarray(2 + readSegments(jpeg).reduce((n, s) => n + s.bytes.length, 0));
+}
+
+describe('corpus: camera photos', () => {
+  const names = list('camera', '.jpg');
+  it('has the expected files', () => expect(names).toEqual(Object.keys(CAMERAS).sort()));
+
+  it.each(names)('%s: reads camera, date and size, in either byte order', async (name) => {
+    const bytes = bytesOf('camera', name);
+    const want = CAMERAS[name]!;
+    expect(await detectKind(new Blob([bytes as Uint8Array<ArrayBuffer>]), name)).toBe('jpeg');
+    const size = readImageSize(bytes)!;
+    expect([size.width, size.height]).toEqual(want.size);
+    const exif = readSegments(bytes).find(isExif);
+    if (!want.make) return expect(exif).toBeUndefined();
+    expect(String.fromCharCode(exif!.bytes[10]!, exif!.bytes[11]!)).toBe(want.order);
+    expect(readExifSummary(exif!.bytes)).toMatchObject({ make: want.make, model: want.model, taken: want.taken, orientation: 1, hasGps: false });
+    const { outputs } = await run('file.info', [fileOf('camera', name, 'jpeg')], { format: 'json' });
+    expect(JSON.parse(await outputs[0]!.blob.text())[0]).toMatchObject({ width: want.size[0], height: want.size[1], camera: `${want.make} ${want.model}`, taken: want.taken, gps_location: false });
+  });
+
+  it.each(names)('%s: removing metadata takes out camera data, thumbnails and comments and keeps the picture bit for bit', async (name) => {
+    const bytes = bytesOf('camera', name);
+    const want = CAMERAS[name]!;
+    const { outputs, warnings } = await run('image.strip-metadata', [fileOf('camera', name, 'jpeg')]);
+    const out = new Uint8Array(await outputs[0]!.blob.arrayBuffer());
+    expect(warnings).toEqual(expect.arrayContaining([...(want.make ? ['Removed camera details.', 'Removed date taken.'] : []), 'Removed embedded thumbnail.', ...(want.extra ?? []).map((e) => `Removed ${e}.`)]));
+    // Orientation is 1 ("upright") in all of these, so no EXIF needs to be kept at all.
+    expect(readSegments(out).map((s) => s.marker).filter((m) => m >= 0xe1 && m <= 0xef && m !== 0xee)).toEqual([]);
+    expect(readSegments(out).filter((s) => s.marker === 0xfe)).toEqual([]);
+    expect(Buffer.from(scanData(out)).equals(Buffer.from(scanData(bytes)))).toBe(true);
+    expect(out.length).toBeLessThan(bytes.length);
+    // A second pass finds nothing left.
+    expect(stripJpeg(out, { keepOrientation: true, keepColorProfile: true }).removed).toEqual([]);
+  });
+
+  it.each(names.filter((n) => CAMERAS[n]!.make))('%s: metadata carried into an edited copy keeps the camera but not the old thumbnail', (name) => {
+    const bytes = bytesOf('camera', name);
+    const original = readSegments(bytes).find(isExif)!.bytes;
+    expect(hasExifThumbnail(original)).toBe(true);
+    const carried = extractMetadata(bytes).exif!;
+    expect(hasExifThumbnail(carried)).toBe(false);
+    expect(readExifSummary(carried)).toEqual(readExifSummary(original));
+    // Nothing moved: every byte that changed was blanked (the thumbnail and its directory), and there were thousands.
+    let blanked = 0;
+    for (let i = 0; i < original.length; i++) {
+      if (carried[i] === original[i]) continue;
+      expect(carried[i], `byte ${i}`).toBe(0);
+      blanked++;
+    }
+    expect(blanked).toBeGreaterThan(1000);
   });
 });

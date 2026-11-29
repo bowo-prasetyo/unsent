@@ -3,7 +3,7 @@ import type { Recipe } from '../core/pipeline';
 import { downloadBlob, formatBytes, kindLabel } from './format';
 import { homePath, navigate, onLinkClick } from './router';
 import { registry } from './runtime';
-import type { HistoryEntry, SavedRecipe } from './storage/library';
+import type { HistoryEntry, SavedRecipe, Settings } from './storage/library';
 import { exportRecipes, parseRecipesFile } from './storage/recipesFile';
 import { setPendingRecipe, useLibrary } from './storage/useLibrary';
 
@@ -42,6 +42,9 @@ export function LibraryPage() {
   const [keepHistory, setKeepHistory] = useState<boolean | null>(null);
   useEffect(() => setKeepHistory(null), [settings.keepHistory]);
   const historyOn = keepHistory ?? settings.keepHistory;
+  const [diskOverride, setDiskSetting] = useState<Settings['resultsOnDisk'] | null>(null);
+  useEffect(() => setDiskSetting(null), [settings.resultsOnDisk]);
+  const diskSetting = diskOverride ?? settings.resultsOnDisk;
 
   async function rename(r: SavedRecipe) {
     const name = window.prompt('Rename recipe', r.name);
@@ -144,6 +147,32 @@ export function LibraryPage() {
                 ))}
               </ul>
             )}
+          </section>
+
+          <section className="panel" aria-labelledby="storage-heading">
+            <div className="panel-head">
+              <h2 id="storage-heading">Large batches</h2>
+            </div>
+            <div className="field">
+              <label htmlFor="results-on-disk">Save results in this browser’s storage</label>
+              <select
+                id="results-on-disk"
+                value={diskSetting}
+                aria-describedby="results-on-disk-help"
+                onChange={(e) => {
+                  const value = e.target.value as Settings['resultsOnDisk'];
+                  setDiskSetting(value);
+                  void lib?.setSettings({ resultsOnDisk: value });
+                }}
+              >
+                <option value="auto">When a batch is large (recommended)</option>
+                <option value="always">Always</option>
+                <option value="never">Never</option>
+              </select>
+              <span id="results-on-disk-help" className="field-help">
+                Long batches keep their results on your device’s disk instead of in memory, so the tab doesn’t run out of memory. Nothing leaves your device, and results are deleted when you clear them.
+              </span>
+            </div>
           </section>
 
           <section className="panel" aria-labelledby="history-heading">

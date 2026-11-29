@@ -1,5 +1,6 @@
-import { zipSync, type Zippable } from 'fflate';
-import type { FileKind, StudioFile } from './types';
+import { Zip, ZipDeflate, ZipPassThrough } from 'fflate';
+import { memoryWriter } from './spill';
+import type { FileKind, OutputWriter, StudioFile } from './types';
 
 /** Make names unique for an archive: a.png, a (2).png, a (3).png ... (case-insensitive). */
 export function dedupeNames(names: string[]): string[] {
@@ -41,20 +42,51 @@ export interface ZipOptions {
 /** ZIP's DOS timestamps cannot represent dates before 1980. */
 const MIN_ZIP_TIME = new Date(1980, 0, 1, 0, 0, 2).getTime();
 
-export async function zipFiles(files: StudioFile[], options: ZipOptions = {}): Promise<Blob> {
+/**
+ * Build a ZIP, streaming: each file is read in chunks and the archive is
+ * written to `writer` as it grows, so neither the inputs nor the archive need
+ * to fit in memory at once when the writer goes to disk (core/spill.ts).
+ * Synchronous deflate on purpose: fflate's async mode spawns blob: workers,
+ * which our CSP forbids.
+ */
+export async function zipFiles(files: StudioFile[], options: ZipOptions = {}, writer: OutputWriter = memoryWriter()): Promise<Blob> {
   const level = options.level ?? 'auto';
   const names = dedupeNames(files.map((f) => f.name));
-  const entries: Zippable = {};
-  for (const [i, file] of files.entries()) {
-    const data = new Uint8Array(await file.blob.arrayBuffer());
-    const deflate = level === 'max' ? 9 : level === 'store' || ALREADY_COMPRESSED.has(file.kind) ? 0 : 6;
-    entries[names[i]!] = [
-      data,
-      { level: deflate, mtime: file.lastModified !== undefined ? Math.max(file.lastModified, MIN_ZIP_TIME) : undefined },
-    ];
+  let failure: unknown;
+  const zip = new Zip((err, chunk) => {
+    if (err) failure ??= err;
+    else if (failure === undefined) {
+      try {
+        writer.write(chunk);
+      } catch (e) {
+        failure = e;
+      }
+    }
+  });
+  try {
+    for (const [i, file] of files.entries()) {
+      const deflate = level === 'max' ? 9 : level === 'store' || ALREADY_COMPRESSED.has(file.kind) ? 0 : 6;
+      const entry = deflate === 0 ? new ZipPassThrough(names[i]!) : new ZipDeflate(names[i]!, { level: deflate });
+      if (file.lastModified !== undefined) entry.mtime = Math.max(file.lastModified, MIN_ZIP_TIME);
+      zip.add(entry);
+      const reader = file.blob.stream().getReader();
+      let pending: Uint8Array | undefined;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (failure !== undefined) throw failure;
+        // Hold one chunk back so the last one can be pushed with final = true.
+        if (done) break;
+        if (pending) entry.push(pending);
+        pending = value;
+      }
+      entry.push(pending ?? new Uint8Array(0), true);
+    }
+    zip.end();
+    if (failure !== undefined) throw failure;
+    return await writer.close('application/zip');
+  } catch (err) {
+    zip.terminate();
+    await writer.abort().catch(() => undefined);
+    throw err;
   }
-  // Synchronous on purpose: fflate's async mode spawns blob: workers, which
-  // our CSP forbids. This runs inside an operation worker for archive.create.
-  const bytes = zipSync(entries);
-  return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/zip' });
 }

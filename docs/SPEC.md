@@ -1,6 +1,6 @@
 # Universal File Studio — Product & Technical Specification
 
-Status: **Draft v0.7** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
+Status: **Draft v0.8** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
 
 ---
 
@@ -132,7 +132,7 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
   - *Budget:* the estimate is compared with the device's budget: a quarter of `navigator.deviceMemory` (Chromium; reported RAM, capped at 8 GB), limited by the JS heap limit. Where browsers don't say, 2 GB is assumed on computers and 1 GB on iPhone/iPad.
   - *Parallelism:* when the largest files running at once would exceed the budget, the job **runs fewer files in parallel**, down to one at a time, and says so.
   - *Warnings:* above 60% of the budget the job runs with a caution; above 100% it gets a clear warning with advice (fewer files, resize first). Images larger than the browser's canvas (16.7 MP on iPhone/iPad, 268 MP elsewhere) are flagged as certain to fail for drawing operations. Lossless metadata removal and hashing don't draw, so they aren't affected.
-  - *Result ZIPs:* when results add up to more than 40% of the budget, the results area suggests Save to folder over a ZIP built in memory.
+  - *Result ZIPs:* when results held in memory add up to more than 40% of the budget, the results area suggests Save to folder over a ZIP built in memory. (Results on disk, below, don't need this.)
   - *Accuracy:* these are documented heuristics, not measurements; browsers expose neither free memory nor a tab's usage. Each operation declares its estimate next to its definition (`OperationDef.memory`).
 
 ### 5.3 Storage
@@ -143,7 +143,13 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
   - *Fallback:* where IndexedDB can't be opened (some private-browsing modes), an in-memory library is used and the page says nothing will be kept.
   - `/library` is pre-rendered (a loading state, filled after hydration), marked `noindex`, and left out of the sitemap.
 - **Save to folder** (implemented, `src/ui/saveToFolder.ts`): in browsers with the File System Access API (Chromium-based desktop browsers), results can be written straight into a folder the user picks. Each file is streamed to disk, so large results never have to be zipped in memory. Subfolders come from paths (e.g. extracted archives), path segments are sanitised, and existing files are never overwritten: a new name like `photo (2).jpg` is used. Elsewhere the button is hidden and ZIP download remains.
-- Next: OPFS for spilling large intermediate files during long batches.
+- **Results on disk** (`core/spill.ts`, `core/worker/opfsSpill.ts`, `ui/spillStore.ts`): a long batch writes each result to the **Origin Private File System** as soon as it is made, instead of holding it in memory until download. The app then keeps only a `File` that reads from disk.
+  - *When:* a Library setting, "Save results in this browser's storage": **When a batch is large** (default: when the expected results, about the inputs' size or an archive's uncompressed size, exceed a quarter of the memory budget, i.e. 256 MB on iPhone/iPad and 512 MB on computers without a memory hint), **Always**, or **Never**. The studio says before a run that results will be saved on the device, and the results say where they are.
+  - *Where it happens:* inside the operation workers, through synchronous access handles, the one OPFS write API every current browser offers (Safari 15.2+), which only exists in workers. Outputs are streamed to disk in chunks. An output that is one of its inputs, unchanged, is not written again.
+  - *Streaming outputs:* operations can write large outputs piece by piece through `RunContext.output()`. "Create ZIP" and "Download all (ZIP)" use it, and ZIPs are now built streaming (fflate's `Zip`; inputs read in chunks, already-compressed files stored), so neither the inputs nor the archive have to fit in memory when results are on disk.
+  - *Clean-up:* intermediate results are deleted as soon as the next step has used them, so a 3-step recipe on 500 photos keeps at most two sets at a time. Anything the page no longer shows or uses (after Clear, a new run, or removing files) is deleted. Each tab writes to its own folder and holds a **Web Lock** on it while open; on start-up, folders whose lock nobody holds (tabs that closed or crashed) are deleted. "Use as new input" keeps the files, since the new inputs read from them.
+  - *Full or missing storage:* space is checked before each write (keeping 64 MB free). If storage is full or unavailable, results stay in memory and the user is told once; nothing fails because of it.
+  - *Limits:* storage counts against the site's quota, which browsers grant generously (a share of free disk) but may evict under pressure; results are temporary by design, so persistence isn't requested. ZIPs are limited to 4 GB (no ZIP64 in fflate).
 
 ### 5.4 Offline
 - A build-time plugin emits `sw.js`, which precaches every built file. Lazily loaded worker chunks are included. The cache name is a hash of the file list, so each deploy replaces the old cache.
@@ -214,15 +220,15 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
 - The CSP allows `'wasm-unsafe-eval'` (§6), which permits compiling WebAssembly, not `eval()`.
 
 **Lossless metadata removal** (`stripMetadata.ts`): works on the container only (JPEG segments, PNG chunks, WebP RIFF chunks), so the compressed image data is byte-for-byte unchanged.
-- **Removed:** EXIF (GPS, camera, dates, thumbnails), XMP, IPTC/Photoshop, comments, PNG text and time chunks, and unknown ancillary chunks that could carry private data.
-- **Kept:** everything needed to decode and display the image as intended. That includes JFIF, Adobe APP14 (colour transform), quantisation and Huffman tables, PNG gamma/chromaticity/sRGB/physical size/transparency, and APNG animation chunks.
+- **Removed:** EXIF (GPS, camera, dates, thumbnails), **embedded thumbnails in JFIF and JFXX segments** (a thumbnail is a small copy of the photo as taken, so it can show what an edit removed), XMP, IPTC/Photoshop, comments, PNG text and time chunks, and unknown ancillary chunks that could carry private data.
+- **Kept:** everything needed to decode and display the image as intended. That includes JFIF (without its thumbnail), Adobe APP14 (colour transform), quantisation and Huffman tables, PNG gamma/chromaticity/sRGB/physical size/transparency, and APNG animation chunks.
 - **Orientation** is kept by default, rewritten as a minimal EXIF block that contains nothing else; otherwise phone photos turn sideways. The **colour profile** is kept by default. Both can be removed.
 - WebP's VP8X feature flags and the RIFF size are rewritten to match what remains.
 - The result reports, per category, what was removed ("Removed GPS location."). Files with no metadata are returned unchanged.
 
 **Fidelity rules:**
 - EXIF orientation is applied on decode (`imageOrientation: 'from-image'`), so outputs display upright.
-- **JPEG → JPEG keeps EXIF and ICC profile segments.** Canvas encoding drops them, so they are copied over at byte level (`jpegMetadata.ts`). The orientation tag is reset to 1, because the pixels are already rotated. When an ICC profile is kept, decoding uses `colorSpaceConversion: 'none'` so the pixels stay in the profile's colour space.
+- **JPEG → JPEG keeps EXIF and ICC profile segments.** Canvas encoding drops them, so they are copied over at byte level (`jpegMetadata.ts`). The orientation tag is reset to 1, because the pixels are already rotated. **The EXIF thumbnail is removed** (IFD1 unlinked, its bytes and the thumbnail image zeroed in place so other offsets stay valid): it would still show the original, uncropped photo. When an ICC profile is kept, decoding uses `colorSpaceConversion: 'none'` so the pixels stay in the profile's colour space.
 - Other format pairs: metadata is not carried over yet, and the user is warned.
 - Browsers that cannot encode a requested format with canvas silently return PNG. This is detected and the WebAssembly encoder is used instead, with a note.
 
@@ -313,8 +319,9 @@ Hashing used to rely on WebCrypto, which needs the whole file in one buffer and 
 - *PDF (12):* PDF 2.0 examples (UTF-8 strings, offset header, incremental save, page-level output intents) and documents with bookmarks. Every file is detected, rotated in place (bookmarks kept), split (document info byte-identical in every part, bookmark warning when due) and merged.
 - *Excel (18):* expected sheets and sizes, spot values (dates, times, ZIP codes, prices as text), merged-cell handling, openpyxl cell-for-cell agreement, writer round trip, conversion to CSV and JSON, a time bound on the 32,000-row file.
 - *Photos (3 full, 13 header slices):* large progressive JPEGs with ICC profiles. Headers give the right size; stripping finds nothing to remove and returns the file unchanged; pre-flight flags photos over Safari's canvas limit on iPhone. In Chromium, a 4500×3000 photo resizes to 1620×1080 with its ICC profile intact and converts to WebP. Only header slices are stored for 10 photos to keep the repository small.
-- *Found and fixed by the corpus:* UTF-8 PDF info crashing split/merge/reorder, the offset-start PDF detected as text, a value hidden under a merged range appearing in Excel output.
-- *Still wanted:* real phone photos (EXIF, GPS, orientation, HEIC), workbooks saved by Microsoft Excel, damaged files, PDF/A, CMYK JPEGs, 16-bit PNGs and animated GIFs.
+- *Camera photos (13):* JPEGs from 13 digital cameras (Canon, Fujifilm, Kodak, Nikon, Olympus, Ricoh, Sanyo, Sony; 1998–2001), in both EXIF byte orders, with EXIF thumbnails (JPEG and uncompressed), comments, IPTC, maker blocks and a JFXX thumbnail. Camera, date and size are read correctly and shown in file info; removing metadata takes all of it out and leaves the picture bit for bit; metadata carried into a resized copy keeps every tag but the thumbnail. In Chromium, a camera photo is stripped and another resized with its camera details.
+- *Found and fixed by the corpus:* UTF-8 PDF info crashing split/merge/reorder, the offset-start PDF detected as text, a value hidden under a merged range appearing in Excel output, a JFXX thumbnail surviving metadata removal, and the original photo's EXIF thumbnail carried into resized and cropped copies.
+- *Still wanted:* phone photos (GPS, orientation other than upright, HEIC), workbooks saved by Microsoft Excel, damaged files, PDF/A, CMYK JPEGs, 16-bit PNGs and animated GIFs.
 
 ## 9. Business model
 
@@ -335,7 +342,8 @@ Processing happens locally, so serving a user costs almost nothing.
 | **2d. Depth** | WASM image encoders (MozJPEG, OxiPNG, libavif; AVIF output), lossless metadata removal, streaming checksums, in-file progress, save to folder, 3 landing pages | **Done** |
 | **2e. Library & memory** | IndexedDB library (recipes, history, settings) with Library page, export/import, migration; memory pre-flight with automatic parallelism reduction and canvas-limit checks | **Done** |
 | **2f. Corpus** | Real-world PDFs, workbooks and photos in CI; fixes for PDF 2.0 UTF-8 info, offset PDF headers and merged cells | **Done** |
-| 2g. Reach | OPFS spill for long batches; more corpus files (phone photos with EXIF/GPS/HEIC, Excel-saved workbooks, damaged files) | Next |
+| **2g. Reach** | Results on disk (OPFS) for long batches, with streaming ZIPs and automatic clean-up; camera-photo corpus; thumbnail fixes | **Done** |
+| 2h. Corpus, continued | Phone photos with GPS, rotation and HEIC; Excel-saved workbooks; damaged files | Next |
 | 3. Depth | PDF thumbnails and visual reorder (PDF.js), annotate and forms, media metadata, first media operations | |
 | 4. Desktop | Tauri build, Office conversion | |
 

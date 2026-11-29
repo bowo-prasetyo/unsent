@@ -22,10 +22,11 @@ async function readDirectory(file: StudioFile): Promise<{ bytes: Uint8Array; ent
   }
 }
 
-export async function create(inputs: StudioFile[], params: ParamValues): Promise<StudioFile[]> {
+export async function create(inputs: StudioFile[], params: ParamValues, ctx: RunContext): Promise<StudioFile[]> {
   const raw = String(params.fileName).trim();
   const name = raw.toLowerCase().endsWith('.zip') ? raw : `${raw}.zip`;
-  const blob = await zipFiles(inputs, { level: params.level as ZipLevel });
+  // Streams into ctx.output: on disk when the batch spills, else in memory.
+  const blob = await zipFiles(inputs, { level: params.level as ZipLevel }, ctx.output ? await ctx.output() : undefined);
   return [{ name, kind: 'zip', blob, lastModified: Date.now() }];
 }
 

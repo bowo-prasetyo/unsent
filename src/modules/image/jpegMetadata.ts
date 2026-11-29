@@ -56,7 +56,7 @@ export function extractMetadata(jpeg: Uint8Array): JpegMetadata {
   const segments = readSegments(jpeg);
   const exif = segments.find(isExif);
   return {
-    exif: exif ? resetOrientation(exif.bytes.slice()) : undefined,
+    exif: exif ? dropExifThumbnail(resetOrientation(exif.bytes.slice())) : undefined,
     icc: segments.filter(isIcc).map((s) => s.bytes.slice()),
   };
 }
@@ -82,6 +82,70 @@ export function injectMetadata(jpeg: Uint8Array, meta: JpegMetadata): Uint8Array
     pos += part.length;
   }
   return out;
+}
+
+/**
+ * Remove the thumbnail from an Exif APP1 segment, in place: IFD1 (which
+ * describes the thumbnail) is unlinked and its bytes and the thumbnail image
+ * are overwritten with zeros. Metadata is carried into a resized or cropped
+ * copy, and the thumbnail would still show the original, uncropped photo.
+ * Offsets of everything else stay valid because nothing moves.
+ */
+export function dropExifThumbnail(app1: Uint8Array): Uint8Array {
+  const tiff = 10;
+  if (app1.length < tiff + 8) return app1;
+  const view = new DataView(app1.buffer, app1.byteOffset, app1.byteLength);
+  const order = view.getUint16(tiff);
+  const little = order === 0x4949;
+  if (!little && order !== 0x4d4d) return app1;
+  const ifd0 = tiff + view.getUint32(tiff + 4, little);
+  if (ifd0 + 2 > app1.length) return app1;
+  const nextAt = ifd0 + 2 + view.getUint16(ifd0, little) * 12;
+  if (nextAt + 4 > app1.length) return app1;
+  const ifd1Offset = view.getUint32(nextAt, little);
+  if (ifd1Offset === 0) return app1;
+  const ifd1 = tiff + ifd1Offset;
+  view.setUint32(nextAt, 0, little);
+  if (ifd1 + 2 > app1.length) return app1;
+  const count = view.getUint16(ifd1, little);
+  const ifdEnd = Math.min(app1.length, ifd1 + 2 + count * 12 + 4);
+  // A JPEG thumbnail (offset + length), or an uncompressed one in strips (TIFF style, e.g. Kodak).
+  const single = new Map<number, number>();
+  const strips: Record<number, number[]> = {};
+  for (let i = 0; i < count; i++) {
+    const entry = ifd1 + 2 + i * 12;
+    if (entry + 12 > app1.length) break;
+    const tag = view.getUint16(entry, little);
+    const type = view.getUint16(entry + 2, little);
+    const n = view.getUint32(entry + 4, little);
+    if (tag === 0x0201 || tag === 0x0202) single.set(tag, type === 3 ? view.getUint16(entry + 8, little) : view.getUint32(entry + 8, little));
+    if (tag === 0x0111 || tag === 0x0117) {
+      // Values that don't fit in the entry are stored elsewhere.
+      const size = type === 3 ? 2 : 4;
+      const at = n * size <= 4 ? entry + 8 : tiff + view.getUint32(entry + 8, little);
+      strips[tag] = Array.from({ length: n }, (_, k) => (at + (k + 1) * size <= app1.length ? (size === 2 ? view.getUint16(at + k * 2, little) : view.getUint32(at + k * 4, little)) : 0));
+    }
+  }
+  const zero = (offset: number, length: number) => {
+    const from = tiff + offset;
+    if (offset > 0 && from < app1.length) app1.fill(0, from, Math.min(app1.length, from + length));
+  };
+  if (single.has(0x0201) && single.has(0x0202)) zero(single.get(0x0201)!, single.get(0x0202)!);
+  (strips[0x0111] ?? []).forEach((offset, k) => zero(offset, strips[0x0117]?.[k] ?? 0));
+  app1.fill(0, ifd1, ifdEnd);
+  return app1;
+}
+
+/** Whether an Exif APP1 segment links a thumbnail (IFD1). */
+export function hasExifThumbnail(app1: Uint8Array): boolean {
+  const tiff = 10;
+  if (app1.length < tiff + 8) return false;
+  const view = new DataView(app1.buffer, app1.byteOffset, app1.byteLength);
+  const little = view.getUint16(tiff) === 0x4949;
+  const ifd0 = tiff + view.getUint32(tiff + 4, little);
+  if (ifd0 + 2 > app1.length) return false;
+  const nextAt = ifd0 + 2 + view.getUint16(ifd0, little) * 12;
+  return nextAt + 4 <= app1.length && view.getUint32(nextAt, little) !== 0;
 }
 
 /** Set the Exif Orientation tag (0x0112) in IFD0 to 1 ("upright"), in place. */

@@ -28,10 +28,10 @@ export const createArchive: OperationDef = {
       ],
     },
   ],
-  // All files are read, then the archive is built in memory.
-  memory: (inputs) => inputs.reduce((n, i) => n + i.size, 0) * 2.2,
+  // Files are read in chunks; the archive itself is held in memory unless the batch spills to disk.
+  memory: (inputs) => inputs.reduce((n, i) => n + i.size, 0) * 1.1,
   outputKind: () => 'zip',
-  run: async (inputs, params) => (await impl()).create(inputs, params),
+  run: async (inputs, params, ctx) => (await impl()).create(inputs, params, ctx),
 };
 
 export const extractArchive: OperationDef = {

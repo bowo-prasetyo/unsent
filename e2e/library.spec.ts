@@ -136,7 +136,7 @@ test.describe('library: history', () => {
     await page.goto('library');
     await page.getByLabel('Keep a history of runs').uncheck();
     // Wait until the setting is stored before leaving the page.
-    await expect.poll(() => storedSettings(page)).toEqual({ keepHistory: false });
+    await expect.poll(() => storedSettings(page)).toMatchObject({ keepHistory: false });
     await page.goto('tools/rotate-pdf');
     await addFiles(page, [{ name: 'x.pdf', mimeType: 'application/pdf', buffer: await makePdf(1) }]);
     await page.getByRole('button', { name: 'Process' }).click();
