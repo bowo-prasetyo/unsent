@@ -1,6 +1,8 @@
 /* Service worker template. vite.config.ts fills in the cache name and file list at build time. */
 const CACHE = '__CACHE_NAME__';
 const PRECACHE = __PRECACHE__;
+/** The app shell: every route is served by it. */
+const SHELL = __SHELL__;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -25,7 +27,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   if (request.mode === 'navigate') {
     // Single-page app: every route is served by the cached shell.
-    event.respondWith(fetch(request).catch(() => caches.match('/', { cacheName: CACHE, ignoreVary: true })));
+    event.respondWith(fetch(request).catch(() => caches.match(SHELL, { cacheName: CACHE, ignoreVary: true })));
     return;
   }
   // ignoreVary: module scripts are CORS requests and servers often send "Vary: Origin",

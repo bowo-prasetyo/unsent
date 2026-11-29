@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import type { OperationDef } from '../core/types';
 import { MODULES } from '../modules';
-import { onLinkClick, toolPath, useRoute } from './router';
+import { homePath, onLinkClick, toolPath, useRoute, withBase } from './router';
 import { registry } from './runtime';
 import { Workspace } from './Workspace';
 
@@ -24,8 +24,8 @@ export function App() {
   return (
     <>
       <header className="site-header">
-        <a href="/" className="brand" onClick={onLinkClick}>
-          <img src="/favicon.svg" alt="" width="28" height="28" />
+        <a href={homePath()} className="brand" onClick={onLinkClick}>
+          <img src={withBase('/favicon.svg')} alt="" width="28" height="28" />
           <span>File Studio</span>
         </a>
         <span className="badge" title="All processing happens in this browser tab. Files are never sent to a server.">
@@ -63,7 +63,7 @@ function ToolPage({ tool }: { tool: OperationDef }) {
   return (
     <>
       <nav className="breadcrumb" aria-label="Breadcrumb">
-        <a href="/" onClick={onLinkClick}>All tools</a> <span aria-hidden="true">/</span> {MODULES.find((m) => m.id === tool.module)?.title}
+        <a href={homePath()} onClick={onLinkClick}>All tools</a> <span aria-hidden="true">/</span> {MODULES.find((m) => m.id === tool.module)?.title}
       </nav>
       <section className="hero hero-tool">
         <h1>{tool.title}</h1>
@@ -107,7 +107,7 @@ function NotFound() {
     <section className="hero">
       <h1>Page not found</h1>
       <p>
-        <a href="/" onClick={onLinkClick}>Go to all tools</a>
+        <a href={homePath()} onClick={onLinkClick}>Go to all tools</a>
       </p>
     </section>
   );

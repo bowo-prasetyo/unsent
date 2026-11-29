@@ -3,6 +3,17 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { createRegistry } from './src/modules';
+
+/**
+ * Public path the app is served from. "/" by default; set BASE_PATH=/files/
+ * for GitHub Pages project sites (https://<user>.github.io/<repo>/).
+ */
+const BASE = normalizeBase(process.env.BASE_PATH ?? '/');
+
+function normalizeBase(base: string): string {
+  return `/${base.replace(/^\/+|\/+$/g, '')}/`.replace(/^\/\/$/, '/');
+}
 
 /**
  * Content-Security-Policy for production builds. This is the enforceable
@@ -45,22 +56,54 @@ function offlineServiceWorker(): Plugin {
     apply: 'build',
     generateBundle(_options, bundle) {
       const assets = Object.keys(bundle)
-        .filter((f) => !f.endsWith('.map') && f !== 'index.html')
-        .map((f) => `/${f}`)
+        .filter((f) => !f.endsWith('.map') && !f.endsWith('.html'))
+        .map((f) => BASE + f)
         .sort();
-      const publicFiles = ['/favicon.svg'];
-      const precache = ['/', ...publicFiles, ...assets];
+      const publicFiles = [`${BASE}favicon.svg`];
+      const precache = [BASE, ...publicFiles, ...assets];
       const version = createHash('sha256').update(precache.join('\n')).digest('hex').slice(0, 12);
       const source = readFileSync(new URL('./src/sw.template.js', import.meta.url), 'utf8')
         .replace('__CACHE_NAME__', `file-studio-${version}`)
-        .replace('__PRECACHE__', JSON.stringify(precache));
+        .replace('__PRECACHE__', JSON.stringify(precache))
+        .replace('__SHELL__', JSON.stringify(BASE));
       this.emitFile({ type: 'asset', fileName: 'sw.js', source });
     },
   };
 }
 
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * Static hosts such as GitHub Pages have no single-page-app fallback, so a
+ * deep link like /files/tools/pdf.merge would 404. Emit a real HTML file for
+ * every tool, with its own <title> and description in the static HTML for
+ * search engines, plus a 404.html that boots the app for anything else.
+ */
+function staticToolPages(): Plugin {
+  return {
+    name: 'static-tool-pages',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const index = bundle['index.html'];
+      if (!index || index.type !== 'asset') throw new Error('index.html missing from bundle');
+      const shell = String(index.source);
+      for (const op of createRegistry().list()) {
+        const title = escapeHtml(`${op.title} — private, in your browser | Universal File Studio`);
+        const description = escapeHtml(`${op.description} Free, and your files never leave your device.`);
+        const html = shell
+          .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+          .replace(/(<meta name="description" content=")[^"]*(")/, `$1${description}$2`);
+        this.emitFile({ type: 'asset', fileName: `tools/${op.id}/index.html`, source: html });
+      }
+      this.emitFile({ type: 'asset', fileName: '404.html', source: shell });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), contentSecurityPolicy(), offlineServiceWorker()],
+  base: BASE,
+  plugins: [react(), contentSecurityPolicy(), offlineServiceWorker(), staticToolPages()],
   worker: { format: 'es' },
   build: { target: 'es2022', sourcemap: true },
   test: {

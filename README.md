@@ -38,6 +38,20 @@ npm run e2e
 
 `npm run e2e` builds the app and runs Playwright against the production build. The first time, run `npx playwright install chromium`.
 
+## Deploying
+
+The app is a static site. `BASE_PATH` sets the URL path it is served from (default `/`):
+
+```bash
+BASE_PATH=/files/ npm run build
+```
+
+The build writes a static HTML page for each tool (`tools/<id>/index.html`) and a `404.html`, so deep links work on hosts without a single-page-app fallback.
+
+**GitHub Pages:** `.github/workflows/deploy-pages.yml` builds and deploys on every push to `main`. This needs a one-time setting: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Don't use "Deploy from a branch", which serves the raw source files and shows a blank page.
+
+Hosts that can set response headers should also send `Content-Security-Policy: frame-ancestors 'none'`. GitHub Pages can't.
+
 ## Adding an operation
 
 1. Write an `OperationDef` (see `src/core/types.ts`) in a module's `operations.ts`. Put the heavy implementation behind a dynamic `import()` so it loads only in the worker.

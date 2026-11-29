@@ -8,7 +8,7 @@ test.describe('universal drop', () => {
   test('suggests operations for dropped PDFs and merges them, entirely offline', async ({ page }) => {
     const external = forbidExternalRequests(page);
     const errors = collectErrors(page);
-    await page.goto('/');
+    await page.goto('./');
     // Wait for the service worker to precache the app, then cut the network
     // and reload: everything, including workers and pdf-lib, must come from cache.
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 15_000 });
@@ -35,7 +35,7 @@ test.describe('universal drop', () => {
   });
 
   test('reordering files changes merge order', async ({ page }) => {
-    await page.goto('/tools/pdf.merge');
+    await page.goto('tools/pdf.merge');
     await addFiles(page, [
       { name: 'a.pdf', mimeType: 'application/pdf', buffer: await makePdf(1, 100) },
       { name: 'b.pdf', mimeType: 'application/pdf', buffer: await makePdf(1, 200) },
@@ -49,7 +49,7 @@ test.describe('universal drop', () => {
   });
 
   test('skips unsupported files and explains mixed selections', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('./');
     await page.getByTestId('file-input').setInputFiles([
       { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') },
       { name: 'doc.pdf', mimeType: 'application/pdf', buffer: await makePdf(1) },
@@ -63,7 +63,7 @@ test.describe('universal drop', () => {
 test.describe('batch image recipe', () => {
   test('resize to 1920×1080, convert to WebP, download ZIP', async ({ page }) => {
     const errors = collectErrors(page);
-    await page.goto('/');
+    await page.goto('./');
     const files = await Promise.all(
       [0, 1, 2, 3, 4].map(async (i) => ({
         name: `photo-${i}.${i % 2 ? 'jpg' : 'png'}`,
@@ -90,7 +90,7 @@ test.describe('batch image recipe', () => {
   });
 
   test('a recipe that does not type-check cannot run', async ({ page }) => {
-    await page.goto('/tools/pdf.merge');
+    await page.goto('tools/pdf.merge');
     await addFiles(page, [{ name: 'a.png', mimeType: 'image/png', buffer: await makeImage(page, 10, 10, 'image/png') }]);
     await expect(page.getByText('Merge PDFs does not accept png files')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Process' })).toBeDisabled();
@@ -119,7 +119,7 @@ test.describe('fidelity', () => {
   }
 
   test('JPEG resize keeps EXIF, applies orientation and resets the tag', async ({ page }) => {
-    await page.goto('/tools/image.resize');
+    await page.goto('tools/image.resize');
     // 400×200 stored pixels, Exif says "rotate 90° CW" -> displays as 200×400.
     const plain = await makeImage(page, 400, 200, 'image/jpeg');
     const withExif = Buffer.from(injectMetadata(new Uint8Array(plain), { exif: exifSegment(6), icc: [] }));
@@ -140,7 +140,7 @@ test.describe('fidelity', () => {
   });
 
   test('metadata can be stripped', async ({ page }) => {
-    await page.goto('/tools/image.compress');
+    await page.goto('tools/image.compress');
     const plain = await makeImage(page, 300, 300, 'image/jpeg');
     const withExif = Buffer.from(injectMetadata(new Uint8Array(plain), { exif: exifSegment(1), icc: [] }));
     await addFiles(page, [{ name: 'gps.jpg', mimeType: 'image/jpeg', buffer: withExif }]);
@@ -155,19 +155,30 @@ test.describe('fidelity', () => {
 });
 
 test('tool pages have their own title and link to every tool', async ({ page }) => {
-  await page.goto('/tools/pdf.split');
+  const response = await page.goto('tools/pdf.split');
+  // A real file on a static host, not a 404 fallback, with SEO metadata in the static HTML.
+  expect(response?.status()).toBe(200);
+  expect(await response?.text()).toContain('<title>Split PDF');
   await expect(page).toHaveTitle(/^Split PDF/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Split PDF');
   const links = page.getByRole('region', { name: 'More tools' }).getByRole('link');
   await expect(links).toHaveCount(8);
   await links.filter({ hasText: 'Compress images' }).click();
-  await expect(page).toHaveURL(/\/tools\/image\.compress$/);
+  await expect(page).toHaveURL(/\/files\/tools\/image\.compress$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Compress images');
+  await page.getByRole('link', { name: 'File Studio' }).click();
+  await expect(page).toHaveURL(/\/files\/$/);
+});
+
+test('unknown paths still boot the app and show not-found', async ({ page }) => {
+  const response = await page.goto('no-such-page');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
 });
 
 test('no horizontal scrolling at phone width with a recipe loaded', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto('/');
+  await page.goto('./');
   await addFiles(page, [{ name: 'a-very-long-file-name-that-should-be-truncated-nicely.png', mimeType: 'image/png', buffer: await makeImage(page, 20, 20, 'image/png') }]);
   await page.getByRole('combobox', { name: 'Load a recipe' }).selectOption({ index: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
