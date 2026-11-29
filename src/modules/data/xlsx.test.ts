@@ -145,7 +145,9 @@ describe('writing workbooks', () => {
 
   // Independent check: the file must open in openpyxl with the same values and header styling.
   // Probe exactly the way the check runs (-I: isolated mode, which ignores user site-packages),
-  // so the two can never disagree. In CI the check is mandatory: CI installs openpyxl.
+  // so the two can never disagree. REQUIRE_OPENPYXL=1 (set by the CI workflow, which installs
+  // openpyxl) makes the check mandatory; elsewhere, including the deploy workflow, it is skipped
+  // when openpyxl is missing.
   const PY_ARGS = ['-I'];
   const python = (() => {
     try {
@@ -155,8 +157,8 @@ describe('writing workbooks', () => {
       return false;
     }
   })();
-  it('has openpyxl available in CI', () => {
-    if (process.env.CI) expect(python, 'openpyxl must be importable with python3 -I in CI').toBe(true);
+  it('has openpyxl available when the cross-check is required', () => {
+    if (process.env.REQUIRE_OPENPYXL === '1') expect(python, 'openpyxl must be importable with python3 -I').toBe(true);
   });
   it.skipIf(!python)('opens in openpyxl with identical values, bold frozen header and filter', () => {
     const { bytes } = writeWorkbook([

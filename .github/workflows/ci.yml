@@ -28,6 +28,8 @@ jobs:
       - run: python3 -m pip install openpyxl==3.1.5
       - run: python3 -I -c "import openpyxl; print('openpyxl', openpyxl.__version__)"
       - run: npm test
+        env:
+          REQUIRE_OPENPYXL: '1'
       - run: npm run build
 
   e2e:
