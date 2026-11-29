@@ -9,6 +9,7 @@ const MIME: Record<FileKind, string> = {
   bmp: 'image/bmp',
   avif: 'image/avif',
   zip: 'application/zip',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   csv: 'text/csv',
   json: 'application/json',
   xml: 'application/xml',
@@ -26,6 +27,7 @@ const EXTENSION: Record<FileKind, string> = {
   bmp: 'bmp',
   avif: 'avif',
   zip: 'zip',
+  xlsx: 'xlsx',
   csv: 'csv',
   json: 'json',
   xml: 'xml',
@@ -135,10 +137,47 @@ export function detectTextKind(text: string, name = ''): FileKind {
   return 'text';
 }
 
+/**
+ * Names in a ZIP's central directory, read from the end of the file only
+ * (the directory is small even when the archive is huge). Returns null when
+ * the directory can't be found.
+ */
+export async function zipEntryNames(blob: Blob): Promise<string[] | null> {
+  const tailSize = Math.min(blob.size, 65_557); // max comment (65,535) + EOCD record (22)
+  const tail = new Uint8Array(await blob.slice(blob.size - tailSize).arrayBuffer());
+  const view = new DataView(tail.buffer);
+  let eocd = -1;
+  for (let i = tail.length - 22; i >= 0; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) return null;
+  const size = view.getUint32(eocd + 12, true);
+  const offset = view.getUint32(eocd + 16, true);
+  if (offset + size > blob.size || size > 16 * 1024 * 1024) return null;
+  const cd = new Uint8Array(await blob.slice(offset, offset + size).arrayBuffer());
+  const cdView = new DataView(cd.buffer);
+  const names: string[] = [];
+  const decoder = new TextDecoder();
+  for (let p = 0; p + 46 <= cd.length && cdView.getUint32(p, true) === 0x02014b50; ) {
+    const nameLength = cdView.getUint16(p + 28, true);
+    names.push(decoder.decode(cd.subarray(p + 46, p + 46 + nameLength)));
+    p += 46 + nameLength + cdView.getUint16(p + 30, true) + cdView.getUint16(p + 32, true);
+  }
+  return names;
+}
+
 /** Content-first detection. `name` only helps tell text formats apart. */
 export async function detectKind(blob: Blob, name = ''): Promise<FileKind> {
   const head = new Uint8Array(await blob.slice(0, 4096).arrayBuffer());
   const binary = detectKindFromBytes(head);
+  if (binary === 'zip') {
+    // Office files are ZIPs; an Excel workbook has a workbook part.
+    const names = await zipEntryNames(blob);
+    return names?.includes('xl/workbook.xml') ? 'xlsx' : 'zip';
+  }
   if (binary !== 'unknown') return binary;
   if (!looksLikeText(head)) return 'unknown';
   return detectTextKind(decodeText(head), name);

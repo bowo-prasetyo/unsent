@@ -1,6 +1,6 @@
 # Universal File Studio — Product & Technical Specification
 
-Status: **Draft v0.3** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
+Status: **Draft v0.4** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
 
 ---
 
@@ -48,7 +48,7 @@ Universal File Studio is a browser application that handles common file tasks, s
 - Suggestions are ordered most specific first. Type-specific tools ("Merge PDFs") come before **universal** tools (Create ZIP, Batch rename, Checksums, File info), which accept any file, including unrecognised ones. A mixed selection gets the universal tools plus a hint that type-specific tools need files of one type.
 
 ### 4.2 Tool pages and search landing pages
-- **Landing pages** (`src/landing/landings.ts`) target what people search for: `/tools/csv-to-json`, `/tools/merge-pdf`, `/tools/png-to-jpg`, `/tools/sha256-checksum`… There are 41 of them. Each is one operation with **preset settings**. Preset fields are hidden, so the page does exactly what its title says, and further steps can still be added.
+- **Landing pages** (`src/landing/landings.ts`) target what people search for: `/tools/csv-to-json`, `/tools/merge-pdf`, `/tools/excel-to-csv`, `/tools/sha256-checksum`… There are 46 of them. Each is one operation with **preset settings**. Preset fields are hidden, so the page does exactly what its title says, and further steps can still be added.
 - Every operation has exactly one **primary** landing. Its slug is the canonical URL for the operation. `/tools/<module.verb>` (e.g. `/tools/pdf.merge`) keeps working and shows the same page, with `rel="canonical"` pointing to the slug.
 - Page content: H1, a lead (the meta description, 100–170 characters), "What you get" (facts specific to the page, which must match what the code does), "How it works", an FAQ (always opening with the upload question), related pages, and a directory of every tool and conversion for internal linking.
 - **Pre-rendered at build time** (`src/entry-prerender.tsx`, rendered through Vite's module runner). Every route is written as static HTML with its real content, then hydrated. The page reads correctly with JavaScript disabled. If the HTML is for a different route (the offline fallback serves the home page for every URL), the app renders afresh instead of hydrating.
@@ -211,7 +211,9 @@ Roadmap: ZIP64, encrypted ZIP (AES), streaming extraction to a folder via the Fi
 
 | Operation | id | Notes |
 |---|---|---|
-| Convert data files | `data.convert` | CSV ↔ JSON ↔ XML ↔ YAML in any direction. Converting to the same format reformats (indentation, minify, delimiter). |
+| Convert data files | `data.convert` | Excel (XLSX) ↔ CSV ↔ JSON ↔ XML ↔ YAML in any direction. Converting to the same format reformats (indentation, minify, delimiter). Excel input: pick a sheet by name or number. |
+| Excel sheets to CSV | `data.split-sheets` | Every sheet of a workbook to its own CSV or JSON file; hidden sheets optional. |
+| Combine into one Excel workbook | `data.combine-workbook` | Several CSV/JSON/XML/YAML/Excel files → one workbook, a sheet per file. |
 
 **Model:** every format parses into plain JSON values and serialises from them (`model.ts`, pure and unit-tested). Libraries: papaparse (CSV), fast-xml-parser (XML), yaml. All load lazily in the worker.
 
@@ -225,7 +227,18 @@ Roadmap: ZIP64, encrypted ZIP (AES), streaming extraction to a folder via the Fi
 - YAML: multi-document files become a list, with a warning.
 - Parse errors name the file and say what's wrong (with a line number for XML).
 
-Roadmap: dedicated landing pages per pair (`/tools/csv-to-json` …) for search; XLSX import/export (SheetJS, license check); JSON Schema validation; query/filter (JSONPath).
+**Excel (XLSX)** — `src/modules/data/xlsx.ts`, our own reader and writer on top of fflate and fast-xml-parser:
+- *Why not a library:* SheetJS on npm is frozen at 0.18.5, which has published vulnerabilities (newer builds are only distributed outside npm), and ExcelJS is ~20 MB and hasn't been released since 2023. Reading values and writing clean tables is a well-bounded subset of the format.
+- *Detection:* an XLSX file is a ZIP, so it is recognised by `xl/workbook.xml` in the ZIP's central directory, which is read from the end of the file. Producers don't reliably write `[Content_Types].xml` first: openpyxl and LibreOffice both write it last.
+- *Reading:* shared, inline and rich-text strings; numbers rounded to Excel's 15 significant digits (0.1+0.2 → 0.3, as Excel shows it); booleans; error cells kept as text (#N/A), with a warning; cached formula results (formulas with no saved result → empty cells and a warning); sheet names and visibility; sparse cells placed by reference; trailing empty rows and columns trimmed.
+- *Dates:* detected from the cell's number format (built-in ids and custom codes, ignoring quoted text and colour/locale sections) and written as ISO 8601 dates, times or date-times. The 1904 date system and Excel's 1900 leap-year bug are handled.
+- *Safety:* sizes are checked against the ZIP directory before inflating (1 GB limit); encrypted parts are refused; any part with a `<!DOCTYPE` is refused, which rules out entity-expansion attacks; only `.xml`/`.rels` parts are inflated. Macros (`.xlsm`) are never executed: only cell values are read.
+- *Writing:* strings are always written as inline text, so "00123" keeps its zeros and "=HYPERLINK(…)" can never run as a formula. This makes XLSX output safer than CSV for Excel users. Numbers and booleans are real Excel values. The header row is bold, frozen and has filter buttons, and columns are sized to fit. Sheet names are fixed to Excel's rules (31 characters, no `[]:*?/\`, unique, not "History"). Control characters are removed and cells are cut at 32,767 characters, each with a warning. Row and column limits are enforced.
+- *Excel → CSV* passes the grid through untouched (blank header cells stay blank). Other targets go through the JSON model, using the header row as keys.
+- *Verified against independent implementations:* the test corpus (`src/modules/data/fixtures/`, generated by `scripts/make-xlsx-fixtures.py`) has workbooks from **openpyxl** and **LibreOffice**. CI opens our output with **openpyxl** and checks values, text/number cell types, bold header, frozen pane and filter range. During development, our output was also opened in **LibreOffice**.
+- *Not yet:* legacy `.xls` (BIFF), password-protected workbooks, writing dates as Excel dates (they are written as ISO text), formulas and formatting beyond the header, and workbooks produced by Microsoft Excel itself in the corpus.
+
+Roadmap: JSON Schema validation; query/filter (JSONPath); `.xls` import.
 
 ### 7.5 Files (Phase 2 — implemented)
 
@@ -274,8 +287,9 @@ Processing happens locally, so serving a user costs almost nothing.
 |---|---|---|
 | **1. Core + MVP** | Registry, worker pool, pipeline runner, recipes, PDF (merge, split, rotate, reorder, delete), images (resize, convert, compress), ZIP output, CSP, offline, e2e | **Done** |
 | **2a. Modules** | Archives (create, extract, inspect), Data (CSV/JSON/XML/YAML convert), Files (rename, checksums, info); text-format detection; universal operations; dynamic output kinds; result previews; static per-tool HTML | **Done** |
-| **2b. Search** | 41 pre-rendered landing pages with presets, canonical URLs, structured data, sitemap and robots.txt | **Done** |
-| 2c. Reach | IndexedDB/OPFS, File System Access output, WASM image codecs, XLSX, lossless metadata removal, memory pre-flight, streaming hashing, test corpora | Next |
+| **2b. Search** | 40 pre-rendered landing pages with presets, canonical URLs, structured data, sitemap and robots.txt | **Done** |
+| **2c. Excel** | XLSX read/write (own implementation), sheet export, combine into a workbook, 6 landing pages, openpyxl/LibreOffice-checked corpus | **Done** |
+| 2d. Reach | IndexedDB/OPFS, File System Access output, WASM image codecs, lossless metadata removal, memory pre-flight, streaming hashing, broader test corpora | Next |
 | 3. Depth | PDF thumbnails and visual reorder (PDF.js), annotate and forms, media metadata, first media operations | |
 | 4. Desktop | Tauri build, Office conversion | |
 

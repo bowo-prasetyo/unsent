@@ -56,7 +56,8 @@ const EXTENSIONS: Partial<Record<FileKind, string[]>> = {
   gif: ['gif'],
   bmp: ['bmp', 'dib'],
   avif: ['avif'],
-  zip: ['zip', 'docx', 'xlsx', 'pptx', 'odt', 'ods', 'odp', 'epub', 'jar', 'apk', 'xpi', 'kmz', 'cbz', 'ipa', 'whl', 'nupkg', 'vsix'],
+  xlsx: ['xlsx', 'xlsm'],
+  zip: ['zip', 'docx', 'pptx', 'odt', 'ods', 'odp', 'epub', 'jar', 'apk', 'xpi', 'kmz', 'cbz', 'ipa', 'whl', 'nupkg', 'vsix'],
   csv: ['csv', 'tsv', 'tab', 'psv', 'txt'],
   json: ['json', 'geojson', 'jsonc', 'har', 'webmanifest', 'map', 'txt'],
   xml: ['xml', 'svg', 'xhtml', 'rss', 'atom', 'gpx', 'kml', 'xsd', 'xsl', 'xslt', 'plist', 'txt'],
@@ -117,6 +118,19 @@ async function details(file: StudioFile): Promise<ReportRow> {
         return { entries: entries.length, uncompressed_size: entries.reduce((n, e) => n + e.size, 0), encrypted: entries.some((e) => e.encrypted) };
       } catch (err) {
         return { entries: null, error: err instanceof Error ? err.message : String(err) };
+      }
+    }
+    case 'xlsx': {
+      const { readWorkbook } = await import('../data/xlsx');
+      try {
+        const { sheets } = readWorkbook(new Uint8Array(await file.blob.arrayBuffer()));
+        return {
+          sheets: sheets.length,
+          sheet_names: sheets.map((s) => (s.hidden ? `${s.name} (hidden)` : s.name)).join('; '),
+          rows: sheets.reduce((n, s) => n + s.rows.length, 0),
+        };
+      } catch (err) {
+        return { sheets: null, error: err instanceof Error ? err.message : String(err) };
       }
     }
     case 'csv':

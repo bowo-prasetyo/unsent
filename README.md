@@ -1,6 +1,6 @@
 # Universal File Studio
 
-One private studio for everyday file tasks: PDFs, images, ZIP archives, CSV/JSON/XML/YAML data, and generic file tools. Process one file or hundreds, and chain steps into reusable recipes. **Everything runs in your browser. Files are never uploaded.**
+One private studio for everyday file tasks: PDFs, images, ZIP archives, Excel/CSV/JSON/XML/YAML data, and generic file tools. Process one file or hundreds, and chain steps into reusable recipes. **Everything runs in your browser. Files are never uploaded.**
 
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
 - License: MPL-2.0
@@ -14,7 +14,7 @@ Live at https://bowo-prasetyo.github.io/files/
 | PDF | Merge, split, rotate, reorder/extract, delete pages |
 | Images | Resize (fit / cover / stretch), convert (PNG, JPEG, WebP; reads GIF, BMP, AVIF), compress |
 | Archives | Create ZIP, extract ZIP (with zip-slip and zip-bomb protection), list ZIP contents |
-| Data | Convert between CSV, JSON, XML and YAML, or reformat (keeps `00123` and IDs exact) |
+| Data | Convert between Excel (XLSX), CSV, JSON, XML and YAML, or reformat (keeps `00123` and IDs exact); export every Excel sheet; combine files into one workbook |
 | Files | Batch rename with patterns, checksums (SHA-256/1/512, MD5, CRC-32; `sha256sum`-compatible), file info (true type, dimensions, PDF details, EXIF and GPS) |
 
 - **Universal drop:** files are identified by content, and only the operations that apply are offered.
@@ -42,6 +42,8 @@ npm run e2e
 ```
 
 `npm run e2e` builds the app and runs Playwright against the production build. The first time, run `npx playwright install chromium`.
+
+One unit test opens our XLSX output with Python's openpyxl as an independent check; it is skipped if openpyxl is not installed (`pip install openpyxl`). `scripts/make-xlsx-fixtures.py` regenerates the XLSX test corpus.
 
 ## Landing pages
 
@@ -75,7 +77,7 @@ src/core/            registry, params, detection, pipeline runner, executors, wo
 src/modules/pdf/     page ranges, pdf-lib helpers, operations (+ lazy impl)
 src/modules/image/   geometry, JPEG metadata/EXIF, header sizes, canvas backend, operations
 src/modules/archive/ ZIP central-directory reader, create/extract/inspect
-src/modules/data/    JSON value model, CSV/JSON/XML/YAML parse + serialise
+src/modules/data/    JSON value model, CSV/JSON/XML/YAML parse + serialise, XLSX reader/writer (+ test corpus)
 src/modules/files/   rename patterns, digests (MD5/CRC-32/SHA), file info
 src/landing/         search landing pages (operation + presets + copy)
 src/ui/              React UI, page metadata

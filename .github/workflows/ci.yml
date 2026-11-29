@@ -19,6 +19,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      # openpyxl independently checks the XLSX files we write (see src/modules/data/xlsx.test.ts).
+      - run: pip install openpyxl==3.1.5
       - run: npm test
       - run: npm run build
 

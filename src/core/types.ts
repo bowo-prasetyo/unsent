@@ -22,6 +22,8 @@ export type FileKind =
   | 'bmp'
   | 'avif'
   | 'zip'
+  /** Excel workbook (Office Open XML). A ZIP inside, recognised by its xl/workbook.xml part. */
+  | 'xlsx'
   | 'csv'
   | 'json'
   | 'xml'
@@ -31,11 +33,11 @@ export type FileKind =
   | 'unknown';
 
 export const ALL_KINDS = [
-  'pdf', 'png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'zip', 'csv', 'json', 'xml', 'yaml', 'text', 'unknown',
+  'pdf', 'png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'zip', 'xlsx', 'csv', 'json', 'xml', 'yaml', 'text', 'unknown',
 ] as const satisfies readonly FileKind[];
 
 /** Structured data formats the data module converts between. */
-export const DATA_KINDS = ['csv', 'json', 'xml', 'yaml'] as const satisfies readonly FileKind[];
+export const DATA_KINDS = ['csv', 'json', 'xml', 'yaml', 'xlsx'] as const satisfies readonly FileKind[];
 export type DataKind = (typeof DATA_KINDS)[number];
 
 /**

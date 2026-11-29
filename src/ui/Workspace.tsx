@@ -39,7 +39,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
   const [skipped, setSkipped] = useState<string[]>([]);
   const [steps, setSteps] = useState<Step[]>(() => (tool ? firstStep(tool, preset) : []));
   const [progress, setProgress] = useState<RunProgress | null>(null);
-  const [result, setResult] = useState<(RunResult & { inputBytes: number }) | null>(null);
+  const [result, setResult] = useState<(RunResult & { inputBytes: number; inputKinds: FileKind[] }) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abort = useRef<AbortController | null>(null);
   const running = progress !== null;
@@ -102,7 +102,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
         concurrency: executor.concurrency,
         onProgress: setProgress,
       });
-      setResult({ ...res, inputBytes: files.reduce((n, f) => n + f.blob.size, 0) });
+      setResult({ ...res, inputBytes: files.reduce((n, f) => n + f.blob.size, 0), inputKinds: [...new Set(files.map((f) => f.kind))] });
     } catch (err) {
       setError(err instanceof Error && err.name === 'AbortError' ? 'Cancelled.' : err instanceof Error ? err.message : String(err));
     } finally {
@@ -383,10 +383,13 @@ function Progress({ progress }: { progress: RunProgress | null }) {
   );
 }
 
-function Results({ result, onUseAsInput }: { result: RunResult & { inputBytes: number }; onUseAsInput: () => void }) {
+function Results({ result, onUseAsInput }: { result: RunResult & { inputBytes: number; inputKinds: FileKind[] }; onUseAsInput: () => void }) {
   const [zipping, setZipping] = useState(false);
   const outBytes = result.outputs.reduce((n, f) => n + f.blob.size, 0);
-  const saved = result.inputBytes > 0 ? 1 - outBytes / result.inputBytes : 0;
+  // A size change only means something when the format stays the same (compress, resize);
+  // converting CSV to Excel or splitting a PDF changes size for reasons that aren't savings.
+  const sameFormat = result.outputs.every((f) => result.inputKinds.includes(f.kind));
+  const saved = sameFormat && result.inputBytes > 0 ? 1 - outBytes / result.inputBytes : 0;
 
   async function downloadZip() {
     setZipping(true);
@@ -442,6 +445,7 @@ function Results({ result, onUseAsInput }: { result: RunResult & { inputBytes: n
         </div>
       )}
       {result.outputs.length === 1 && <TextPreview file={result.outputs[0]!} />}
+      {result.outputs.length === 1 && result.outputs[0]!.kind === 'xlsx' && <SheetPreview file={result.outputs[0]!} />}
       {result.outputs.length > 1 && (
         <ul className="file-list" aria-label="Output files">
           {result.outputs.map((f, i) => (
@@ -484,6 +488,60 @@ function TextPreview({ file }: { file: StudioFile }) {
       </figcaption>
       <pre tabIndex={0} aria-label={`Preview of ${file.name}`}>{text}</pre>
     </figure>
+  );
+}
+
+const SHEET_PREVIEW_MAX_BYTES = 5 * 1024 * 1024;
+
+/** First rows of each sheet of an Excel result, so it can be checked before downloading. */
+function SheetPreview({ file }: { file: StudioFile }) {
+  const [sheets, setSheets] = useState<{ name: string; rows: (string | number | boolean | null)[][]; total: number }[] | null>(null);
+  useEffect(() => {
+    if (file.blob.size > SHEET_PREVIEW_MAX_BYTES) return;
+    let live = true;
+    void (async () => {
+      try {
+        const { readWorkbook } = await import('../modules/data/xlsx');
+        const read = readWorkbook(new Uint8Array(await file.blob.arrayBuffer()));
+        if (live) setSheets(read.sheets.map((s) => ({ name: s.name, rows: s.rows.slice(0, 20).map((r) => r.slice(0, 12)), total: s.rows.length })));
+      } catch {
+        /* A preview is optional. */
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [file]);
+  if (!sheets) return null;
+  return (
+    <>
+      {sheets.map((sheet) => (
+        <figure className="preview" key={sheet.name}>
+          <figcaption className="muted small">
+            Preview of sheet “{sheet.name}”{sheet.total > 20 && ` (first 20 of ${sheet.total.toLocaleString('en')} rows)`}
+          </figcaption>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label={`Preview of sheet ${sheet.name}`}>
+            <table className="sheet-table">
+              <tbody>
+                {sheet.rows.map((row, r) => (
+                  <tr key={r}>
+                    {row.map((cell, c) =>
+                      r === 0 ? (
+                        <th key={c} scope="col">{cell === null ? '' : String(cell)}</th>
+                      ) : (
+                        <td key={c} className={typeof cell === 'number' ? 'num' : undefined}>
+                          {cell === null ? '' : String(cell)}
+                        </td>
+                      ),
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </figure>
+      ))}
+    </>
   );
 }
 

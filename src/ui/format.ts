@@ -11,7 +11,7 @@ export function formatBytes(n: number): string {
 }
 
 export const kindLabel = (kind: string): string =>
-  kind === 'unknown' ? 'File' : kind === 'dynamic' ? 'Any type' : kind === 'text' ? 'Text' : kind.toUpperCase();
+  kind === 'unknown' ? 'File' : kind === 'dynamic' ? 'Any type' : kind === 'text' ? 'Text' : kind === 'xlsx' ? 'Excel' : kind.toUpperCase();
 
 export function downloadBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);

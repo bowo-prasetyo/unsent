@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createRegistry } from '..';
 import { executeInline } from '../../core/executor';
@@ -126,5 +127,35 @@ describe('data.convert', () => {
     ['bad.csv', 'csv', 'a,b\n"1,2\n', /"bad.csv": Invalid CSV/],
   ] as const)('reports %s clearly', async (name, kind, text, error) => {
     await expect(convert(file(name, kind, text), { to: kind === 'json' ? 'yaml' : 'json' })).rejects.toThrow(error);
+  });
+});
+
+describe('data.convert with Excel', () => {
+  const workbook = () => {
+    const bytes = new Uint8Array(readFileSync(new URL('./fixtures/people-libreoffice.xlsx', import.meta.url)));
+    return file('people.xlsx', 'xlsx', bytes);
+  };
+
+  it('Excel -> CSV passes the grid through (blank headers stay blank)', async () => {
+    const { out, text, warnings } = await convert(workbook(), { to: 'csv' });
+    expect(out).toMatchObject({ name: 'people.csv', kind: 'csv' });
+    expect(text.split('\r\n')[0]).toBe('id,name,zip,price,active,joined,start,seen,total,,');
+    expect(warnings).toContain('Converted the sheet "People"; this workbook has 3 sheets. Choose one with "Sheet", or use “Excel sheets to CSV” for all of them.');
+  });
+
+  it('Excel -> JSON uses the header row as keys', async () => {
+    const { text } = await convert(workbook(), { to: 'json', sheet: 'Notes 2024' });
+    expect(JSON.parse(text)).toEqual([{ note: 'first line\nsecond line' }]);
+  });
+
+  it('JSON -> Excel -> JSON round-trips, flattening nested values', async () => {
+    const xlsx = await convert(file('a.json', 'json', JSON.stringify([{ id: 1, zip: '00123', geo: { city: 'Oslo' } }])), { to: 'xlsx' });
+    expect(xlsx.out).toMatchObject({ name: 'a.xlsx', kind: 'xlsx' });
+    const back = await convert(xlsx.out, { to: 'json', nest: false });
+    expect(JSON.parse(back.text)).toEqual([{ id: 1, zip: '00123', 'geo.city': 'Oslo' }]);
+  });
+
+  it('reports a broken workbook by name', async () => {
+    await expect(convert(file('broken.xlsx', 'xlsx', new Uint8Array([0x50, 0x4b, 3, 4, 0])), { to: 'csv' })).rejects.toThrow(/"broken.xlsx": Not a valid Excel file/);
   });
 });

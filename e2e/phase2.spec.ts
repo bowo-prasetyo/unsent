@@ -9,7 +9,7 @@ test.describe('data module', () => {
     await addFiles(page, [{ name: 'people.csv', mimeType: 'text/csv', buffer: Buffer.from('id,zip,name\n1,00123,Ana\n2,90210,Bo\n') }]);
     await page.getByRole('button', { name: /Convert data files/ }).click();
     // JSON-only and output-only settings adapt to the input.
-    await expect(page.getByLabel('CSV has a header row')).toBeVisible();
+    await expect(page.getByLabel('First row is a header')).toBeVisible();
     await expect(page.getByLabel('Root element name')).toHaveCount(0);
     await page.getByRole('button', { name: 'Process' }).click();
 
