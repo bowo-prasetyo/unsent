@@ -64,14 +64,17 @@ const ACCEPT = {
   image: 'image/*',
   pdf: '.pdf,application/pdf',
   zip: '.zip,application/zip',
+  xlsx: '.xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 } as const;
 
 // ---------------------------------------------------------------------------
 // Data conversions
 // ---------------------------------------------------------------------------
 
-type DataFormat = 'csv' | 'json' | 'xml' | 'yaml';
-const DATA_LABEL: Record<DataFormat, string> = { csv: 'CSV', json: 'JSON', xml: 'XML', yaml: 'YAML' };
+type DataFormat = 'csv' | 'json' | 'xml' | 'yaml' | 'xlsx';
+const DATA_LABEL: Record<DataFormat, string> = { csv: 'CSV', json: 'JSON', xml: 'XML', yaml: 'YAML', xlsx: 'Excel' };
+/** Slug words: people search for "excel", not "xlsx". */
+const DATA_SLUG: Record<DataFormat, string> = { csv: 'csv', json: 'json', xml: 'xml', yaml: 'yaml', xlsx: 'excel' };
 
 /** What happens in each direction, stated precisely. */
 const DATA_NOTES: Partial<Record<`${DataFormat}-${DataFormat}`, string[]>> = {
@@ -99,25 +102,46 @@ const DATA_NOTES: Partial<Record<`${DataFormat}-${DataFormat}`, string[]>> = {
   'xml-csv': ['The repeated element is found automatically (e.g. catalog → book) and each becomes a row.', 'Attributes become "@name" columns.'],
   'csv-yaml': ['Each row becomes a YAML mapping keyed by the header row.', 'Values are typed per column, so ZIP codes keep their leading zeros.'],
   'yaml-csv': ['Lists of mappings become rows; nested values are flattened into dotted columns.'],
+  'xlsx-csv': [
+    'Values come out as Excel shows them: 0.1+0.2 is 0.3, dates are ISO dates like 2024-03-01.',
+    'Text cells keep leading zeros. Formulas give their last calculated result.',
+    'Pick a sheet by name or number; for every sheet at once, use “Excel sheets to CSV”.',
+  ],
+  'csv-xlsx': [
+    'Numbers become real Excel numbers; values like 00123 are stored as text, so Excel keeps the zeros.',
+    'The header row is bold, frozen and has filter buttons; columns are sized to fit.',
+    'Text is always stored as text, so a cell like =HYPERLINK(…) can never run as a formula.',
+  ],
+  'xlsx-json': [
+    'Each row becomes a JSON object keyed by the header row, with real numbers and true/false.',
+    'Dates become ISO dates like 2024-03-01, honouring workbooks saved with the 1904 date system.',
+  ],
+  'json-xlsx': [
+    'Arrays of objects become rows; nested values are flattened into dotted columns such as address.city.',
+    'The header row is bold, frozen and filterable; strings stay text, numbers stay numbers.',
+  ],
 };
 
 function dataConversion(from: DataFormat, to: DataFormat, related: string[]): Landing {
   const F = DATA_LABEL[from];
   const T = DATA_LABEL[to];
   return {
-    slug: `${from}-to-${to}`,
+    slug: `${DATA_SLUG[from]}-to-${DATA_SLUG[to]}`,
     opId: 'data.convert',
     params: { to },
     title: `${F} to ${T} converter`,
     description: `Convert ${F} files to ${T} in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.`,
-    inputLabel: `${F} files`,
+    inputLabel: from === 'xlsx' ? 'Excel workbooks' : `${F} files`,
     accept: ACCEPT[from],
     highlights: DATA_NOTES[`${from}-${to}`] ?? [],
     faq: [
       PRIVACY_FAQ,
       {
-        q: `What happens if my ${F} file is invalid?`,
-        a: `The converter stops and tells you what is wrong${from === 'xml' ? ', including the line number' : ''}, instead of producing a half-converted file.`,
+        q: from === 'xlsx' ? 'Does it work with old .xls files?' : `What happens if my ${F} file is invalid?`,
+        a:
+          from === 'xlsx'
+            ? 'It reads .xlsx and .xlsm workbooks (Excel 2007 and later, LibreOffice, Google Sheets downloads). Older .xls files must be re-saved as .xlsx first. Macros are never run.'
+            : `The converter stops and tells you what is wrong${from === 'xml' ? ', including the line number' : ''}, instead of producing a half-converted file.`,
       },
       BATCH_FAQ,
     ],
@@ -177,7 +201,7 @@ function imageConversion(from: ImageFrom, to: ImageTo, related: string[]): Landi
 // The catalogue
 // ---------------------------------------------------------------------------
 
-const DATA_RELATED = ['csv-to-json', 'json-to-csv', 'xml-to-json', 'json-to-yaml', 'json-formatter'];
+const DATA_RELATED = ['excel-to-csv', 'csv-to-excel', 'csv-to-json', 'json-to-csv', 'xml-to-json', 'json-formatter'];
 const IMG_RELATED = ['png-to-jpg', 'jpg-to-webp', 'webp-to-png', 'compress-images', 'resize-images'];
 
 export const LANDINGS: Landing[] = [
@@ -349,13 +373,49 @@ export const LANDINGS: Landing[] = [
     slug: 'data-converter',
     opId: 'data.convert',
     primary: true,
-    title: 'CSV, JSON, XML and YAML converter',
-    description: 'Convert data files between CSV, JSON, XML and YAML in any direction, in your browser. Keeps leading zeros and IDs exact. Free and private.',
-    inputLabel: 'CSV, JSON, XML or YAML files',
-    accept: [ACCEPT.csv, ACCEPT.json, ACCEPT.xml, ACCEPT.yaml].join(','),
-    highlights: ['Any direction between four formats, or reformat a file.', 'Values like 00123, 1.50 and long IDs are never altered.'],
+    title: 'Excel, CSV, JSON, XML and YAML converter',
+    description: 'Convert data between Excel, CSV, JSON, XML and YAML in any direction, in your browser. Keeps leading zeros and IDs exact. Free and private.',
+    inputLabel: 'Excel, CSV, JSON, XML or YAML files',
+    accept: [ACCEPT.xlsx, ACCEPT.csv, ACCEPT.json, ACCEPT.xml, ACCEPT.yaml].join(','),
+    highlights: ['Any direction between five formats, or reformat a file.', 'Values like 00123, 1.50 and long IDs are never altered.'],
     faq: [PRIVACY_FAQ, BATCH_FAQ],
     related: DATA_RELATED,
+  },
+  dataConversion('xlsx', 'csv', ['excel-sheets-to-csv', 'csv-to-excel', 'excel-to-json']),
+  dataConversion('csv', 'xlsx', ['merge-csv-into-excel', 'excel-to-csv', 'json-to-excel']),
+  dataConversion('xlsx', 'json', ['json-to-excel', 'excel-to-csv', 'json-formatter']),
+  dataConversion('json', 'xlsx', ['excel-to-json', 'csv-to-excel', 'json-to-csv']),
+  {
+    slug: 'excel-sheets-to-csv',
+    opId: 'data.split-sheets',
+    primary: true,
+    title: 'Export all Excel sheets to CSV',
+    description: 'Save every sheet of an Excel workbook as a separate CSV (or JSON) file in one go, in your browser. Free and private: your workbook is never uploaded.',
+    inputLabel: 'Excel workbooks',
+    accept: ACCEPT.xlsx,
+    highlights: [
+      'One file per sheet, named after the workbook and the sheet.',
+      'Hidden sheets are skipped unless you include them.',
+      'Dates become ISO dates; numbers keep Excel’s 15-digit precision.',
+    ],
+    faq: [PRIVACY_FAQ, { q: 'Does it work with old .xls files?', a: 'It reads .xlsx and .xlsm workbooks. Older .xls files must be re-saved as .xlsx first. Macros are never run.' }, BATCH_FAQ],
+    related: ['excel-to-csv', 'merge-csv-into-excel', 'excel-to-json'],
+  },
+  {
+    slug: 'merge-csv-into-excel',
+    opId: 'data.combine-workbook',
+    primary: true,
+    title: 'Combine CSV files into one Excel workbook',
+    description: 'Merge several CSV, JSON or Excel files into one Excel workbook with a sheet per file, in your browser. Bold, frozen headers. Free, private, no upload.',
+    inputLabel: 'CSV, JSON or Excel files',
+    accept: [ACCEPT.csv, ACCEPT.json, ACCEPT.xlsx, ACCEPT.xml, ACCEPT.yaml].join(','),
+    highlights: [
+      'One sheet per file, named after the file.',
+      'Numbers become real Excel numbers; values like 00123 stay text.',
+      'Every header row is bold, frozen and has filter buttons.',
+    ],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['csv-to-excel', 'excel-sheets-to-csv', 'json-to-excel'],
   },
   dataConversion('csv', 'json', ['json-to-csv', 'csv-to-xml', 'csv-to-yaml', 'json-formatter']),
   dataConversion('json', 'csv', ['csv-to-json', 'json-to-xml', 'json-to-yaml', 'json-formatter']),

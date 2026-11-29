@@ -19,6 +19,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      # openpyxl independently checks the XLSX files we write (see src/modules/data/xlsx.test.ts).
+      # setup-python installs into the interpreter's own site-packages, which `python3 -I` can see
+      # (a plain `pip install` on the runner lands in user site-packages, which -I ignores).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install openpyxl==3.1.5
+      - run: python3 -I -c "import openpyxl; print('openpyxl', openpyxl.__version__)"
       - run: npm test
       - run: npm run build
 

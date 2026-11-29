@@ -548,6 +548,13 @@ input[aria-invalid='true'] {
   gap: 8px;
   flex-wrap: wrap;
 }
+.results > * {
+  min-width: 0;
+}
+.preview {
+  min-width: 0;
+  max-width: 100%;
+}
 .results .file-list {
   margin-top: 8px;
 }
@@ -707,4 +714,39 @@ input[aria-invalid='true'] {
 }
 .directory-subheading {
   margin-top: 20px;
+}
+
+/* Spreadsheet preview of Excel results */
+.table-scroll {
+  margin-top: 4px;
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.sheet-table {
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  min-width: 100%;
+}
+.sheet-table th,
+.sheet-table td {
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  padding: 4px 8px;
+  text-align: left;
+  white-space: nowrap;
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sheet-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
+  font-weight: 650;
+}
+.sheet-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

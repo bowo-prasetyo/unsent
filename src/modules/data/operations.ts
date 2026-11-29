@@ -13,8 +13,8 @@ export const convertData: OperationDef = {
   id: 'data.convert',
   module: MODULE,
   title: 'Convert data files',
-  description: 'Convert between CSV, JSON, XML and YAML, or reformat a file. Keeps ZIP codes, IDs and prices exactly as written.',
-  keywords: ['csv to json', 'json to csv', 'xml to json', 'json to xml', 'yaml to json', 'json to yaml', 'csv to xml', 'format', 'pretty print', 'beautify', 'excel'],
+  description: 'Convert between Excel (XLSX), CSV, JSON, XML and YAML, or reformat a file. Keeps ZIP codes, IDs and prices exactly as written.',
+  keywords: ['csv to json', 'json to csv', 'xml to json', 'json to xml', 'yaml to json', 'json to yaml', 'csv to xml', 'excel to csv', 'csv to excel', 'xlsx', 'format', 'pretty print', 'beautify', 'excel'],
   accepts: DATA_KINDS,
   cardinality: 'each',
   params: [
@@ -28,14 +28,25 @@ export const convertData: OperationDef = {
         { value: 'csv', label: 'CSV' },
         { value: 'xml', label: 'XML' },
         { value: 'yaml', label: 'YAML' },
+        { value: 'xlsx', label: 'Excel (XLSX)' },
       ],
+    },
+    {
+      key: 'sheet',
+      type: 'text',
+      label: 'Sheet',
+      default: '',
+      placeholder: 'First sheet',
+      help: 'Sheet name or number. Leave empty for the first visible sheet.',
+      visibleWhen: inputIs('xlsx'),
     },
     {
       key: 'header',
       type: 'boolean',
-      label: 'CSV has a header row',
+      label: 'First row is a header',
+      help: 'Header names become JSON keys, or the bold, frozen first row in Excel.',
       default: true,
-      visibleWhen: (v, kinds) => inputIs('csv')(v, kinds) || v.to === 'csv',
+      visibleWhen: (v, kinds) => inputIs('csv')(v, kinds) || inputIs('xlsx')(v, kinds) || v.to === 'csv' || v.to === 'xlsx',
     },
     {
       key: 'detectTypes',
@@ -93,4 +104,67 @@ export const convertData: OperationDef = {
   run: async (inputs, params, ctx) => (await impl()).convert(inputs, params, ctx),
 };
 
-export const dataOperations: OperationDef[] = [convertData];
+const delimiterParam = {
+  key: 'delimiter',
+  type: 'select',
+  label: 'CSV delimiter',
+  default: ',',
+  options: [
+    { value: ',', label: 'Comma (,)' },
+    { value: ';', label: 'Semicolon (;)' },
+    { value: 'tab', label: 'Tab' },
+  ],
+} as const;
+
+export const splitSheets: OperationDef = {
+  id: 'data.split-sheets',
+  module: MODULE,
+  title: 'Excel sheets to CSV',
+  description: 'Save every sheet of an Excel workbook as its own CSV or JSON file. Dates come out as ISO dates and values keep Excel’s precision.',
+  keywords: ['excel to csv', 'xlsx to csv', 'all sheets', 'export sheets', 'split workbook', 'tabs'],
+  accepts: ['xlsx'],
+  cardinality: 'each-to-many',
+  params: [
+    {
+      key: 'format',
+      type: 'select',
+      label: 'Save each sheet as',
+      default: 'csv',
+      options: [
+        { value: 'csv', label: 'CSV' },
+        { value: 'json', label: 'JSON' },
+      ],
+    },
+    { ...delimiterParam, visibleWhen: (v) => v.format === 'csv' },
+    { key: 'header', type: 'boolean', label: 'First row is a header', default: true, visibleWhen: (v) => v.format === 'json' },
+    { key: 'hidden', type: 'boolean', label: 'Include hidden sheets', default: false },
+  ],
+  outputKind: (_input, params) => (params.format === 'json' ? 'json' : 'csv'),
+  run: async (inputs, params, ctx) => (await impl()).splitSheets(inputs, params, ctx),
+};
+
+export const combineWorkbook: OperationDef = {
+  id: 'data.combine-workbook',
+  module: MODULE,
+  title: 'Combine into one Excel workbook',
+  description: 'Put several CSV, JSON, XML, YAML or Excel files into one Excel workbook, one sheet per file, with bold, frozen headers.',
+  keywords: ['combine csv', 'merge csv into excel', 'csv to xlsx', 'multiple csv', 'one workbook', 'sheets', 'tabs'],
+  accepts: DATA_KINDS,
+  cardinality: 'all-to-one',
+  params: [
+    { key: 'fileName', type: 'text', label: 'Workbook name', default: 'workbook.xlsx', validate: (v) => (v.trim() ? null : 'Enter a file name') },
+    { key: 'header', type: 'boolean', label: 'First row is a header', default: true },
+    {
+      key: 'detectTypes',
+      type: 'boolean',
+      label: 'Detect numbers and true/false',
+      help: 'Numbers become real Excel numbers; "00123" stays text.',
+      default: true,
+      visibleWhen: (v, kinds) => inputIs('csv')(v, kinds) || inputIs('xml')(v, kinds),
+    },
+  ],
+  outputKind: () => 'xlsx',
+  run: async (inputs, params, ctx) => (await impl()).combineWorkbook(inputs, params, ctx),
+};
+
+export const dataOperations: OperationDef[] = [convertData, splitSheets, combineWorkbook];

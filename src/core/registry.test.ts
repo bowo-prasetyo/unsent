@@ -18,7 +18,8 @@ describe('OperationRegistry', () => {
     expect(ids(['pdf'])).toEqual(['pdf.split', 'pdf.rotate', 'pdf.reorder', 'pdf.delete-pages', ...universal]);
     expect(ids(['pdf', 'pdf'])[0]).toBe('pdf.merge');
     expect(ids(['png', 'jpeg'])).toEqual(['image.resize', 'image.convert', 'image.compress', ...universal]);
-    expect(ids(['csv', 'json'])).toEqual(['data.convert', ...universal]);
+    expect(ids(['csv', 'json'])).toEqual(['data.convert', 'data.combine-workbook', ...universal]);
+    expect(ids(['xlsx'])).toEqual(['data.split-sheets', 'data.convert', 'data.combine-workbook', ...universal]);
     expect(ids(['zip'])).toEqual(['archive.extract', 'archive.inspect', ...universal]);
     // Mixed or unrecognised files still get the generic file tools.
     expect(ids(['png', 'pdf'])).toEqual(universal);
@@ -28,7 +29,7 @@ describe('OperationRegistry', () => {
 
   it('searches titles and keywords', () => {
     const registry = createRegistry();
-    expect(registry.search('combine').map((o) => o.id)).toEqual(['pdf.merge']);
+    expect(registry.search('combine').map((o) => o.id)).toEqual(['pdf.merge', 'data.combine-workbook']);
     expect(registry.search('webp').map((o) => o.id)).toContain('image.convert');
   });
 

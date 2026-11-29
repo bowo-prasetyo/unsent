@@ -34,7 +34,7 @@ test.describe('search landing pages', () => {
     await addFiles(page, [{ name: 'p.csv', mimeType: 'text/csv', buffer: Buffer.from('id,zip\n1,00123\n') }]);
     // The target format is fixed by the page, so its field is hidden.
     await expect(page.getByLabel('Convert to')).toHaveCount(0);
-    await expect(page.getByLabel('CSV has a header row')).toBeVisible();
+    await expect(page.getByLabel('First row is a header')).toBeVisible();
     await page.getByRole('button', { name: 'Process' }).click();
     await expect(page.getByLabel('Preview of p.json')).toContainText('"zip": "00123"');
     expect(errors).toEqual([]);
