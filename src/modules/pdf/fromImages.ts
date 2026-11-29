@@ -1,10 +1,11 @@
 import { concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState, type PDFDocument, type PDFImage } from 'pdf-lib';
 import { throwIfAborted } from '../../core/executor';
 import type { ParamValues, RunContext, StudioFile } from '../../core/types';
+import { decodeImage } from '../image/decode';
 import { readImageSize } from '../image/imageInfo';
 import { isExif, readOrientation, readSegments } from '../image/jpegMetadata';
 import { placeImage, type LayoutOptions, type PageMargin, type PageOrientation, type PageSize } from './imageLayout';
-import { createPdf, savePdf } from './pdfDoc';
+import { copyInfo, createPdf, loadPdf, savePdf, warnIfLosingFeatures } from './pdfDoc';
 
 /**
  * Images to PDF: one page per image, in the order given.
@@ -12,40 +13,97 @@ import { createPdf, savePdf } from './pdfDoc';
  * JPEG and PNG files are embedded as they are, without decoding or
  * re-compressing, so photos keep their exact quality and the PDF is about
  * as large as the photos. Phone photos stored sideways are drawn upright
- * from their Exif orientation. Other formats (WebP, AVIF, GIF, BMP) are
+ * from their Exif orientation. Other formats (HEIC, WebP, AVIF, GIF, BMP) are
  * decoded in the browser and embedded as PNG when they have transparency,
  * otherwise as high-quality JPEG.
  */
 export async function fromImages(inputs: StudioFile[], params: ParamValues, ctx: RunContext): Promise<StudioFile[]> {
-  const layout: LayoutOptions = {
-    size: String(params.pageSize) as PageSize,
-    orientation: String(params.orientation) as PageOrientation,
-    margin: String(params.margin) as PageMargin,
-  };
+  const layout = layoutFrom(params);
+  const doc = await newDocument();
+  let reencoded = 0;
+  for (const [i, input] of inputs.entries()) {
+    throwIfAborted(ctx.signal);
+    if (await addImagePage(doc, input, layout)) reencoded++;
+    ctx.progress((i + 1) / inputs.length);
+  }
+  warnReencoded(reencoded, ctx);
+  return [await savePdf(doc, pdfName(params.fileName, 'images.pdf'))];
+}
+
+/**
+ * Combine into one PDF: PDFs and images in the order given. PDF pages are
+ * copied as they are; each image becomes a page, laid out as in Images to
+ * PDF. By default image pages take the size of the first PDF's first page,
+ * so the result looks like one document. The first PDF's title, author and
+ * dates are kept, as in Merge PDFs.
+ */
+export async function combine(inputs: StudioFile[], params: ParamValues, ctx: RunContext): Promise<StudioFile[]> {
+  const layout = layoutFrom(params);
+  const doc = await createPdf();
+  let first: PDFDocument | undefined;
+  const firstIndex = inputs.findIndex((f) => f.kind === 'pdf');
+  if (firstIndex >= 0) {
+    first = await loadPdf(inputs[firstIndex]!);
+    copyInfo(first, doc);
+    if (layout.size === 'pdf') {
+      const page = first.getPage(0);
+      layout.custom = [page.getWidth(), page.getHeight()];
+    }
+  } else {
+    const now = new Date();
+    doc.setCreationDate(now);
+    doc.setModificationDate(now);
+  }
+  let reencoded = 0;
+  for (const [i, input] of inputs.entries()) {
+    throwIfAborted(ctx.signal);
+    if (input.kind === 'pdf') {
+      const src = i === firstIndex && first ? first : await loadPdf(input);
+      warnIfLosingFeatures(src, input.name, ctx.warn);
+      (await doc.copyPages(src, src.getPageIndices())).forEach((p) => doc.addPage(p));
+    } else if (await addImagePage(doc, input, layout)) {
+      reencoded++;
+    }
+    ctx.progress((i + 1) / inputs.length);
+  }
+  warnReencoded(reencoded, ctx);
+  return [await savePdf(doc, pdfName(params.fileName, 'combined.pdf'))];
+}
+
+const layoutFrom = (params: ParamValues): LayoutOptions => ({
+  size: String(params.pageSize) as PageSize,
+  orientation: String(params.orientation) as PageOrientation,
+  margin: String(params.margin) as PageMargin,
+});
+
+async function newDocument(): Promise<PDFDocument> {
   const doc = await createPdf();
   const now = new Date();
   doc.setCreationDate(now);
   doc.setModificationDate(now);
-  let reencoded = 0;
+  return doc;
+}
 
-  for (const [i, input] of inputs.entries()) {
-    throwIfAborted(ctx.signal);
-    const embedded = await embed(doc, input);
-    if (embedded.reencoded) reencoded++;
-    const { page: size, matrix } = placeImage(embedded.width, embedded.height, embedded.orientation, layout);
-    const page = doc.addPage([size.width, size.height]);
-    const name = page.node.newXObject('Image', embedded.image.ref);
-    page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...matrix), drawObject(name), popGraphicsState());
-    ctx.progress((i + 1) / inputs.length);
-  }
+function pdfName(value: unknown, fallback: string): string {
+  const name = String(value ?? '').trim() || fallback;
+  return name.toLowerCase().endsWith('.pdf') ? name : `${name}.pdf`;
+}
 
-  if (reencoded > 0) {
-    ctx.warn(
-      `${reencoded} image${reencoded === 1 ? ' was' : 's were'} converted to embed ${reencoded === 1 ? 'it' : 'them'} (PDF cannot hold WebP, AVIF, GIF or BMP directly). JPEG and PNG files are embedded unchanged.`,
-    );
-  }
-  const fileName = String(params.fileName).trim() || 'images.pdf';
-  return [await savePdf(doc, fileName.toLowerCase().endsWith('.pdf') ? fileName : `${fileName}.pdf`)];
+function warnReencoded(count: number, ctx: RunContext) {
+  if (count === 0) return;
+  ctx.warn(
+    `${count} image${count === 1 ? ' was' : 's were'} converted to embed ${count === 1 ? 'it' : 'them'} (PDF cannot hold HEIC, WebP, AVIF, GIF or BMP directly). JPEG and PNG files are embedded unchanged.`,
+  );
+}
+
+/** Add one image as a page. Returns whether the image had to be converted. */
+async function addImagePage(doc: PDFDocument, input: StudioFile, layout: LayoutOptions): Promise<boolean> {
+  const embedded = await embed(doc, input);
+  const { page: size, matrix } = placeImage(embedded.width, embedded.height, embedded.orientation, layout);
+  const page = doc.addPage([size.width, size.height]);
+  const name = page.node.newXObject('Image', embedded.image.ref);
+  page.pushOperators(pushGraphicsState(), concatTransformationMatrix(...matrix), drawObject(name), popGraphicsState());
+  return embedded.reencoded;
 }
 
 interface Embedded {
@@ -90,12 +148,7 @@ async function embedDecoded(doc: PDFDocument, input: StudioFile): Promise<Omit<E
   if (typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined') {
     throw new Error(`"${input.name}" needs a browser to convert (OffscreenCanvas is unavailable)`);
   }
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(input.blob, { imageOrientation: 'from-image' });
-  } catch {
-    throw new Error(`"${input.name}" could not be decoded as an image`);
-  }
+  const bitmap = await decodeImage(input, { imageOrientation: 'from-image' });
   try {
     const { width, height } = bitmap;
     const canvas = new OffscreenCanvas(width, height);

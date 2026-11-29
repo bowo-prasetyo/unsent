@@ -85,15 +85,24 @@ test.describe('usability', () => {
     await expect(page.getByTestId('results-heading')).toBeFocused();
     await expect(page.getByTestId('results-heading')).toBeInViewport();
 
-    // In-app links fall back to a full navigation, so the browser's "Leave site?" check runs.
+    // In-app links ask with an in-page dialog; Stay keeps everything.
+    const leave = page.getByRole('dialog', { name: 'Leave without your results?' });
+    await page.getByRole('banner').getByRole('link', { name: 'Library' }).click();
+    await expect(leave).toBeVisible();
+    await expect(leave.getByRole('button', { name: 'Stay on this page' })).toBeFocused();
+    await leave.getByRole('button', { name: 'Stay on this page' }).click();
+    await expect(leave).toBeHidden();
+    await expect(page).toHaveURL(/\/files\/$/);
+    await expect(page.getByTestId('results-heading')).toBeVisible();
+
+    // Closing or reloading the tab gets the browser's own check.
     let asked = '';
     page.once('dialog', (d) => {
       asked = d.type();
       void d.dismiss(); // Stay.
     });
-    await page.getByRole('banner').getByRole('link', { name: 'Library' }).click({ noWaitAfter: true });
+    await page.reload({ waitUntil: 'commit', timeout: 2000 }).catch(() => {});
     await expect.poll(() => asked).toBe('beforeunload');
-    await expect(page).toHaveURL(/\/files\/$/);
     await expect(page.getByTestId('results-heading')).toBeVisible();
 
     // Once downloaded, leaving is quiet.
@@ -108,5 +117,36 @@ test.describe('usability', () => {
     await page.getByRole('banner').getByRole('link', { name: 'Library' }).click();
     await expect(page).toHaveURL(/\/files\/library$/);
     expect(dialogs).toBe(0);
+  });
+
+  test('the Back button asks before leaving results that were not downloaded', async ({ page }) => {
+    await page.goto('library');
+    await page.getByRole('link', { name: 'All tools' }).first().click();
+    await expect(page).toHaveURL(/\/files\/$/);
+    await addFiles(page, [await png(page)]);
+    await page.getByRole('button', { name: /Resize images/ }).click();
+    await page.getByRole('button', { name: 'Process' }).click();
+    await expect(page.getByTestId('results-heading')).toBeFocused();
+
+    const leave = page.getByRole('dialog', { name: 'Leave without your results?' });
+    await page.goBack();
+    await expect(leave).toBeVisible();
+    // The page stays put meanwhile, address bar included.
+    await expect(page).toHaveURL(/\/files\/$/);
+    await page.keyboard.press('Escape');
+    await expect(leave).toBeHidden();
+    await expect(page.getByTestId('results-heading')).toBeVisible();
+
+    // Asked again on the next Back; Leave goes where Back was heading.
+    await page.goBack();
+    await expect(leave).toBeVisible();
+    await leave.getByRole('button', { name: 'Leave' }).click();
+    await expect(page).toHaveURL(/\/files\/library$/);
+    await expect(page.getByRole('heading', { name: 'Your library' })).toBeVisible();
+
+    // Forward again: no results any more, so no question.
+    await page.goForward();
+    await expect(page).toHaveURL(/\/files\/$/);
+    await expect(leave).toBeHidden();
   });
 });

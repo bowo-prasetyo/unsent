@@ -112,3 +112,48 @@ describe('pdf.from-images', () => {
     expect(registry.operationsFor(['pdf']).map((o) => o.id)).not.toContain('pdf.from-images');
   });
 });
+
+describe('pdf.combine', () => {
+  const combine = (inputs: StudioFile[], params = {}) => executeInline(registry, 'pdf.combine', inputs, params, signal);
+  const pdfOf = async (name: string, sizes: [number, number][], title?: string) => {
+    const doc = await PDFDocument.create();
+    for (const s of sizes) doc.addPage(s);
+    if (title) doc.setTitle(title);
+    return file(name, 'pdf', await doc.save());
+  };
+
+  it('keeps PDF pages as they are and adds images as pages, in the order given', async () => {
+    const a = await pdfOf('a.pdf', [[300, 500], [301, 500]], 'Report');
+    const b = await pdfOf('b.pdf', [[400, 500]]);
+    const { outputs, warnings } = await combine([file('cover.png', 'png', png(10, 20)), a, file('scan.jpg', 'jpeg', camera), b]);
+    expect(outputs[0]!.name).toBe('combined.pdf');
+    const doc = await load(outputs[0]!);
+    const sizes = doc.getPages().map((p) => [Math.round(p.getWidth()), Math.round(p.getHeight())]);
+    // Image pages take the first PDF's page size (300×500), turned to suit each image.
+    expect(sizes).toEqual([
+      [300, 500],
+      [300, 500],
+      [301, 500],
+      [500, 300],
+      [400, 500],
+    ]);
+    expect(doc.getTitle()).toBe('Report');
+    expect(warnings).toEqual([]);
+  });
+
+  it('uses the chosen page size for images instead', async () => {
+    const a = await pdfOf('a.pdf', [[300, 500]]);
+    const { outputs } = await combine([a, file('b.png', 'png', png(10, 20))], { pageSize: 'letter' });
+    expect(await sizes(outputs[0]!)).toEqual([
+      [300, 500],
+      [612, 792],
+    ]);
+  });
+
+  it('is suggested only for a mix of PDFs and images', () => {
+    const ids = (kinds: Parameters<typeof registry.operationsFor>[0]) => registry.operationsFor(kinds).map((o) => o.id);
+    expect(ids(['pdf', 'jpeg'])[0]).toBe('pdf.combine');
+    expect(ids(['pdf', 'pdf'])).not.toContain('pdf.combine');
+    expect(ids(['jpeg', 'png'])).not.toContain('pdf.combine');
+  });
+});

@@ -1,6 +1,7 @@
 import { extensionFor, mimeFor, replaceExtension } from '../../core/detect';
 import { throwIfAborted } from '../../core/executor';
 import type { EncodableImageKind, RunContext, StudioFile } from '../../core/types';
+import { decodeImage } from './decode';
 import { downscaleSteps, planResize, type FitMode } from './geometry';
 import { extractMetadata, hasMetadata, injectMetadata, readSegments, isExif, isIcc } from './jpegMetadata';
 
@@ -67,15 +68,10 @@ export async function processImage(input: StudioFile, job: ImageJob, ctx: RunCon
   // colour space; otherwise convert to sRGB, which is what untagged output means.
   const keepColorSpace = carryMeta && sourceMeta.icc.length > 0;
 
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(input.blob, {
-      imageOrientation: 'from-image',
-      colorSpaceConversion: keepColorSpace ? 'none' : 'default',
-    });
-  } catch {
-    throw new Error(`"${input.name}" could not be decoded as an image`);
-  }
+  const bitmap = await decodeImage(input, {
+    imageOrientation: 'from-image',
+    colorSpaceConversion: keepColorSpace ? 'none' : 'default',
+  });
   throwIfAborted(ctx.signal);
 
   try {

@@ -75,6 +75,8 @@ const cachedOnFirstUse = (file: string): boolean => {
     // WebAssembly codecs are large (up to 3.5 MB for AVIF).
     file.endsWith('.wasm') ||
     /_mt[.-]/.test(file) ||
+    // The HEIC decoder (libheif, 2 MB, with its WebAssembly inside): only for iPhone photos.
+    /^assets\/heic-[\w-]+\.js$/.test(file) ||
     // PDF.js's fonts, character maps and decoders: only some PDFs need them. (PDF.js itself is
     // precached, so page previews work offline like everything else.)
     file.startsWith('assets/pdfjs/')

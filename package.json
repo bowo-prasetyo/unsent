@@ -21,6 +21,7 @@
     "fast-xml-parser": "^5.12.1",
     "fflate": "^0.8.3",
     "hash-wasm": "^4.13.0",
+    "libheif-js": "^1.23.5",
     "papaparse": "^5.7.1",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
