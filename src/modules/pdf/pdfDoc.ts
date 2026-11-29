@@ -1,4 +1,4 @@
-import { EncryptedPDFError, PDFDocument, PDFName } from 'pdf-lib';
+import { EncryptedPDFError, PDFBool, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRef, PDFString } from 'pdf-lib';
 import type { StudioFile } from '../../core/types';
 
 /**
@@ -30,25 +30,56 @@ export async function savePdf(doc: PDFDocument, name: string): Promise<StudioFil
   return { name, kind: 'pdf', blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }) };
 }
 
-/** Copy the document information dictionary (title, author, dates...) from one document to another. */
+const infoDict = (doc: PDFDocument, create: boolean): PDFDict | undefined => {
+  const ref = doc.context.trailerInfo.Info;
+  const existing = ref ? doc.context.lookup(ref) : undefined;
+  if (existing instanceof PDFDict) return existing;
+  if (!create) return undefined;
+  const dict = doc.context.obj({});
+  doc.context.trailerInfo.Info = doc.context.register(dict);
+  return dict;
+};
+
+/**
+ * Copy the document information dictionary (title, author, dates, and any
+ * custom entries) from one document to another, as raw PDF objects.
+ *
+ * Values are never decoded and re-encoded: PDF 2.0 allows UTF-8 text
+ * strings (with a byte-order mark), which pdf-lib's getters misread as
+ * PDFDocEncoding, turning "Peter Wyatt" into "ï»¿Peter Wyatt" and failing on
+ * dates. Copying the string objects keeps every encoding byte-for-byte.
+ */
 export function copyInfo(from: PDFDocument, to: PDFDocument): void {
-  const title = from.getTitle();
-  const author = from.getAuthor();
-  const subject = from.getSubject();
-  const keywords = from.getKeywords();
-  const creator = from.getCreator();
-  const producer = from.getProducer();
-  const created = from.getCreationDate();
-  const modified = from.getModificationDate();
-  if (title !== undefined) to.setTitle(title);
-  if (author !== undefined) to.setAuthor(author);
-  if (subject !== undefined) to.setSubject(subject);
-  // setKeywords joins with spaces; pass the original string whole so it round-trips exactly.
-  if (keywords !== undefined) to.setKeywords([keywords]);
-  if (creator !== undefined) to.setCreator(creator);
-  if (producer !== undefined) to.setProducer(producer);
-  if (created !== undefined) to.setCreationDate(created);
-  if (modified !== undefined) to.setModificationDate(modified);
+  const source = infoDict(from, false);
+  if (!source) return;
+  const target = infoDict(to, true)!;
+  for (const [key, raw] of source.entries()) {
+    const value = raw instanceof PDFRef ? from.context.lookup(raw) : raw;
+    // Strings, names, numbers and booleans are context-free and can be shared; anything else is skipped.
+    if (value instanceof PDFString || value instanceof PDFHexString || value instanceof PDFName || value instanceof PDFNumber || value instanceof PDFBool) {
+      target.set(key, value);
+    }
+  }
+}
+
+/**
+ * Decode a PDF text string (§7.9.2.2): UTF-16BE with a BOM, UTF-8 with a BOM
+ * (PDF 2.0), otherwise PDFDocEncoding, which matches Latin-1 for the printable
+ * characters that appear in practice.
+ */
+export function decodePdfText(value: PDFString | PDFHexString): string {
+  const b = value.asBytes();
+  if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder('utf-16be').decode(b.subarray(2));
+  if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(b.subarray(2));
+  if (b[0] === 0xef && b[1] === 0xbb && b[2] === 0xbf) return new TextDecoder('utf-8').decode(b.subarray(3));
+  return new TextDecoder('latin1').decode(b);
+}
+
+/** A document-info entry as text (Title, Author, Producer…), or undefined. */
+export function readInfoText(doc: PDFDocument, key: string): string | undefined {
+  const raw = infoDict(doc, false)?.get(PDFName.of(key));
+  const value = raw instanceof PDFRef ? doc.context.lookup(raw) : raw;
+  return value instanceof PDFString || value instanceof PDFHexString ? decodePdfText(value) : undefined;
 }
 
 /**
