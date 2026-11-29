@@ -105,13 +105,15 @@ async function details(file: StudioFile): Promise<ReportRow> {
     }
     case 'pdf': {
       const { PDFDocument } = await import('pdf-lib');
+      const { readInfoText } = await import('../pdf/pdfDoc');
       try {
         const doc = await PDFDocument.load(new Uint8Array(await file.blob.arrayBuffer()), { updateMetadata: false, ignoreEncryption: true });
         return {
           pages: doc.getPageCount(),
-          title: doc.getTitle() ?? null,
-          author: doc.getAuthor() ?? null,
-          producer: doc.getProducer() ?? null,
+          // Decoded here rather than with pdf-lib's getters, which misread PDF 2.0 UTF-8 strings.
+          title: readInfoText(doc, 'Title') ?? null,
+          author: readInfoText(doc, 'Author') ?? null,
+          producer: readInfoText(doc, 'Producer') ?? null,
           encrypted: doc.isEncrypted,
         };
       } catch {

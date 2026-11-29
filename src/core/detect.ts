@@ -175,6 +175,21 @@ export async function zipEntryNames(blob: Blob): Promise<string[] | null> {
   return (await zipDirectory(blob))?.names ?? null;
 }
 
+/**
+ * A PDF may be preceded by text (PDF 2.0 §7.5.2 lets readers ignore up to
+ * 1 KB before the header, e.g. print-job comments). Accept that only when
+ * the header starts a line; `hasPdfTrailer` then confirms the file really
+ * ends like a PDF, so a note that merely mentions "%PDF-1.7" stays text.
+ */
+function looksLikeTextPrefixedPdf(head: Uint8Array): boolean {
+  return /(^|[\r\n])%PDF-\d\.\d/.test(ascii(head, 0, Math.min(head.length, 1024)));
+}
+
+async function hasPdfTrailer(blob: Blob): Promise<boolean> {
+  const tail = ascii(new Uint8Array(await blob.slice(Math.max(0, blob.size - 1024)).arrayBuffer()), 0, 1024);
+  return tail.includes('%%EOF') && tail.includes('startxref');
+}
+
 /** Content-first detection. `name` only helps tell text formats apart. */
 export async function detectKind(blob: Blob, name = ''): Promise<FileKind> {
   const head = new Uint8Array(await blob.slice(0, 4096).arrayBuffer());
@@ -185,6 +200,7 @@ export async function detectKind(blob: Blob, name = ''): Promise<FileKind> {
     return names?.includes('xl/workbook.xml') ? 'xlsx' : 'zip';
   }
   if (binary !== 'unknown') return binary;
+  if (looksLikeTextPrefixedPdf(head) && (await hasPdfTrailer(blob))) return 'pdf';
   if (!looksLikeText(head)) return 'unknown';
   return detectTextKind(decodeText(head), name);
 }

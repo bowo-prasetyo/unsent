@@ -1,6 +1,6 @@
 # Universal File Studio — Product & Technical Specification
 
-Status: **Draft v0.6** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
+Status: **Draft v0.7** · Covers the product direction and the architecture. Implemented in this repository: Phase 1 (core engine, PDF and image modules) and the Phase 2 modules (archives, data, files).
 
 ---
 
@@ -180,6 +180,8 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
 - Load with `updateMetadata: false`. pdf-lib otherwise rewrites Producer and ModDate.
 - Prefer editing in place. When pages are copied into a new document (merge, split, reorder), document-level structures are lost: bookmarks, AcroForm fields and structure tags. **The user is warned** whenever the source has them.
 - Password-protected and damaged files fail with a message that names the file. pdf-lib parses lazily, so `loadPdf` reads the page tree straight away to surface damage early.
+- **Document info is copied as raw PDF objects**, never decoded and re-encoded. PDF 2.0 allows UTF-8 text strings (with a byte-order mark), which pdf-lib's getters misread as PDFDocEncoding ("ï»¿Peter Wyatt") and which make its date getters throw. Where info is shown as text (file info), `decodePdfText` handles UTF-16BE, UTF-16LE and UTF-8 BOMs.
+- **A header after a text preamble is still a PDF.** Readers ignore up to 1 KB before `%PDF-x.y` (e.g. print-job comments). Detection accepts text before the header only when the header starts a line *and* the file ends with `startxref`/`%%EOF`, so a note that mentions "%PDF-1.7" stays text.
 
 **Library choice and roadmap:** pdf-lib (MIT) handles structural edits well, but it has seen little maintenance since 2021 and its form and annotation support is basic. Phase 3 (annotate, fill forms, render thumbnails) will evaluate:
 - **PDF.js** (Apache-2.0) for rendering page thumbnails and previews (needed for visual reordering).
@@ -265,13 +267,14 @@ Roadmap: ZIP64, encrypted ZIP (AES), streaming extraction to a folder via the Fi
 **Excel (XLSX)** — `src/modules/data/xlsx.ts`, our own reader and writer on top of fflate and fast-xml-parser:
 - *Why not a library:* SheetJS on npm is frozen at 0.18.5, which has published vulnerabilities (newer builds are only distributed outside npm), and ExcelJS is ~20 MB and hasn't been released since 2023. Reading values and writing clean tables is a well-bounded subset of the format.
 - *Detection:* an XLSX file is a ZIP, so it is recognised by `xl/workbook.xml` in the ZIP's central directory, which is read from the end of the file. Producers don't reliably write `[Content_Types].xml` first: openpyxl and LibreOffice both write it last.
-- *Reading:* shared, inline and rich-text strings; numbers rounded to Excel's 15 significant digits (0.1+0.2 → 0.3, as Excel shows it); booleans; error cells kept as text (#N/A), with a warning; cached formula results (formulas with no saved result → empty cells and a warning); sheet names and visibility; sparse cells placed by reference; trailing empty rows and columns trimmed.
+- *Reading:* shared, inline and rich-text strings; numbers rounded to Excel's 15 significant digits (0.1+0.2 → 0.3, as Excel shows it); booleans; error cells kept as text (#N/A), with a warning; cached formula results (formulas with no saved result → empty cells and a warning); sheet names and visibility; **merged ranges as Excel shows them** (only the top-left cell has a value; a value hidden under a merge is left out, with a warning); hidden rows and columns are included, as their data is part of the sheet; sparse cells placed by reference; trailing empty rows and columns trimmed.
 - *Dates:* detected from the cell's number format (built-in ids and custom codes, ignoring quoted text and colour/locale sections) and written as ISO 8601 dates, times or date-times. The 1904 date system and Excel's 1900 leap-year bug are handled.
 - *Safety:* sizes are checked against the ZIP directory before inflating (1 GB limit); encrypted parts are refused; any part with a `<!DOCTYPE` is refused, which rules out entity-expansion attacks; only `.xml`/`.rels` parts are inflated. Macros (`.xlsm`) are never executed: only cell values are read.
 - *Writing:* strings are always written as inline text, so "00123" keeps its zeros and "=HYPERLINK(…)" can never run as a formula. This makes XLSX output safer than CSV for Excel users. Numbers and booleans are real Excel values. The header row is bold, frozen and has filter buttons, and columns are sized to fit. Sheet names are fixed to Excel's rules (31 characters, no `[]:*?/\`, unique, not "History"). Control characters are removed and cells are cut at 32,767 characters, each with a warning. Row and column limits are enforced.
 - *Excel → CSV* passes the grid through untouched (blank header cells stay blank). Other targets go through the JSON model, using the header row as keys.
 - *Verified against independent implementations:* the test corpus (`src/modules/data/fixtures/`, generated by `scripts/make-xlsx-fixtures.py`) has workbooks from **openpyxl** and **LibreOffice**. CI opens our output with **openpyxl** and checks values, text/number cell types, bold header, frozen pane and filter range. During development, our output was also opened in **LibreOffice**.
-- *Not yet:* legacy `.xls` (BIFF), password-protected workbooks, writing dates as Excel dates (they are written as ISO text), formulas and formatting beyond the header, and workbooks produced by Microsoft Excel itself in the corpus.
+- *Real-world corpus:* 18 workbooks in `test/corpus/xlsx/` (dates and times, numbers stored as text, merged cells, hidden and frozen rows and columns, protected sheets, a 32,000-row sheet) are compared with openpyxl cell for cell in CI, and each survives a round trip through our writer.
+- *Not yet:* legacy `.xls` (BIFF), password-protected (encrypted) workbooks, writing dates as Excel dates (they are written as ISO text), and formulas and formatting beyond the header.
 
 Roadmap: JSON Schema validation; query/filter (JSONPath); `.xls` import.
 
@@ -306,7 +309,12 @@ Hashing used to rely on WebCrypto, which needs the whole file in one buffer and 
 | Module fidelity | Vitest + real documents and archives | PDF page order, rotation, metadata round-trip, structure preservation; ZIP round-trip of paths/dates/types, zip slip, zip bomb, encrypted entries; CSV/JSON/XML/YAML round-trips, leading zeros, BOMs, UTF-16, malformed input |
 | End-to-end | Playwright on the **production build** (with CSP, service worker and pre-rendered pages) served under `/files/` by a GitHub-Pages-like static server (extensionless `.html`, no SPA fallback) | Real workers and canvas codecs; 5×4000×3000 batch → WebP ZIP; EXIF kept, orientation applied, tag reset; metadata stripping; offline reload; no external requests; deep links; CSV → JSON with preview; ZIP create → extract with traversal and junk; disguised file detection; checksums; rename → ZIP recipe; landing pages: static HTML content, structured data, rendering without JavaScript, clean hydration, presets, client navigation updating the head, sitemap/robots, 404 suggestions; metadata stripping never returns the original; no horizontal scroll at phone width |
 
-**Per-module test corpora (Phase 2):** a versioned set of real-world files, such as PDFs from different producers, damaged files, PDF/A, CMYK JPEGs, 16-bit PNGs and animated GIFs. Each module runs it in CI with expected outputs or invariants.
+**Real-world corpus (`test/corpus/`, see its README for sources):** files people actually have, run in CI by `src/corpus.test.ts` and `e2e/corpus.spec.ts`.
+- *PDF (12):* PDF 2.0 examples (UTF-8 strings, offset header, incremental save, page-level output intents) and documents with bookmarks. Every file is detected, rotated in place (bookmarks kept), split (document info byte-identical in every part, bookmark warning when due) and merged.
+- *Excel (18):* expected sheets and sizes, spot values (dates, times, ZIP codes, prices as text), merged-cell handling, openpyxl cell-for-cell agreement, writer round trip, conversion to CSV and JSON, a time bound on the 32,000-row file.
+- *Photos (3 full, 13 header slices):* large progressive JPEGs with ICC profiles. Headers give the right size; stripping finds nothing to remove and returns the file unchanged; pre-flight flags photos over Safari's canvas limit on iPhone. In Chromium, a 4500×3000 photo resizes to 1620×1080 with its ICC profile intact and converts to WebP. Only header slices are stored for 10 photos to keep the repository small.
+- *Found and fixed by the corpus:* UTF-8 PDF info crashing split/merge/reorder, the offset-start PDF detected as text, a value hidden under a merged range appearing in Excel output.
+- *Still wanted:* real phone photos (EXIF, GPS, orientation, HEIC), workbooks saved by Microsoft Excel, damaged files, PDF/A, CMYK JPEGs, 16-bit PNGs and animated GIFs.
 
 ## 9. Business model
 
@@ -326,7 +334,8 @@ Processing happens locally, so serving a user costs almost nothing.
 | **2c. Excel** | XLSX read/write (own implementation), sheet export, combine into a workbook, 6 landing pages, openpyxl/LibreOffice-checked corpus | **Done** |
 | **2d. Depth** | WASM image encoders (MozJPEG, OxiPNG, libavif; AVIF output), lossless metadata removal, streaming checksums, in-file progress, save to folder, 3 landing pages | **Done** |
 | **2e. Library & memory** | IndexedDB library (recipes, history, settings) with Library page, export/import, migration; memory pre-flight with automatic parallelism reduction and canvas-limit checks | **Done** |
-| 2f. Reach | OPFS spill for long batches, broader test corpora (real camera files, Excel-saved workbooks, PDFs from many producers) | Next |
+| **2f. Corpus** | Real-world PDFs, workbooks and photos in CI; fixes for PDF 2.0 UTF-8 info, offset PDF headers and merged cells | **Done** |
+| 2g. Reach | OPFS spill for long batches; more corpus files (phone photos with EXIF/GPS/HEIC, Excel-saved workbooks, damaged files) | Next |
 | 3. Depth | PDF thumbnails and visual reorder (PDF.js), annotate and forms, media metadata, first media operations | |
 | 4. Desktop | Tauri build, Office conversion | |
 

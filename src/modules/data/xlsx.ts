@@ -122,7 +122,7 @@ export function serialToIso(serial: number, style: DateStyle, date1904: boolean)
 // Reading
 // ---------------------------------------------------------------------------
 
-const ARRAYS = new Set(['sheet', 'row', 'c', 'si', 'r', 'Relationship', 'xf', 'numFmt', 'Override', 'Default']);
+const ARRAYS = new Set(['sheet', 'row', 'c', 'si', 'r', 'Relationship', 'xf', 'numFmt', 'Override', 'Default', 'mergeCell']);
 
 const parser = new XMLParser({
   ignoreAttributes: false,
@@ -227,6 +227,7 @@ export function readWorkbook(bytes: Uint8Array): ReadResult {
 
   let missingResults = 0;
   let errors = 0;
+  let hiddenByMerge = 0;
   const sheets: Sheet[] = [];
   for (const s of asArray((workbook.sheets as Node | undefined)?.sheet as Node[] | undefined)) {
     const name = String(s['@name']);
@@ -271,6 +272,21 @@ export function readWorkbook(bytes: Uint8Array): ReadResult {
       }
       rows[r] = Array.from({ length: cells.length }, (_, i) => cells[i] ?? null);
     }
+    // Merged ranges: Excel shows only the top-left cell. Values some tools leave under the rest
+    // of the range are invisible in Excel, so they are left out too (and counted).
+    for (const m of asArray((ws.mergeCells as Node | undefined)?.mergeCell as Node[] | undefined)) {
+      const [from, to] = String(m['@ref'] ?? '').split(':').map(parseRef);
+      if (!from || !to) continue;
+      for (let r = from.row; r <= Math.min(to.row, rows.length - 1); r++) {
+        const row = rows[r];
+        if (!row) continue;
+        for (let c = from.col; c <= Math.min(to.col, row.length - 1); c++) {
+          if (r === from.row && c === from.col) continue;
+          if (row[c] !== null && row[c] !== undefined && row[c] !== '') hiddenByMerge++;
+          row[c] = null;
+        }
+      }
+    }
     sheets.push({ name, hidden, rows: trim(Array.from({ length: rows.length }, (_, i) => rows[i] ?? [])) });
   }
   if (sheets.length === 0) throw new XlsxError('This workbook has no worksheets.');
@@ -278,6 +294,7 @@ export function readWorkbook(bytes: Uint8Array): ReadResult {
   const warnings: string[] = [];
   if (missingResults) warnings.push(`${missingResults} formula cell(s) had no saved result (the file was not recalculated before saving) and are empty.`);
   if (errors) warnings.push(`${errors} cell(s) contain Excel errors such as #N/A or #DIV/0!; they are kept as text.`);
+  if (hiddenByMerge) warnings.push(`${hiddenByMerge} value(s) hidden under merged cells were left out, as Excel shows only the first cell of a merged range.`);
   return { sheets, warnings };
 }
 

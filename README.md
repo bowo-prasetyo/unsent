@@ -44,7 +44,7 @@ npm run e2e
 
 `npm run e2e` builds the app and runs Playwright against the production build. The first time, run `npx playwright install chromium`.
 
-One unit test opens our XLSX output with Python's openpyxl as an independent check; it is skipped if openpyxl is not installed (`pip install openpyxl`). `scripts/make-xlsx-fixtures.py` regenerates the XLSX test corpus.
+Some unit tests use Python's openpyxl as an independent check of XLSX files (our output, and the real-world workbooks); they are skipped if openpyxl is not installed (`pip install openpyxl`). `scripts/make-xlsx-fixtures.py` regenerates the synthetic XLSX fixtures. Real-world sample files live in `test/corpus/` (see its README) and are tested by `src/corpus.test.ts` and `e2e/corpus.spec.ts`.
 
 ## Landing pages
 
@@ -84,4 +84,5 @@ src/landing/         search landing pages (operation + presets + copy)
 src/ui/              React UI, page metadata, library (IndexedDB), memory pre-flight
 src/entry-prerender.tsx  build-time renderer for static HTML
 e2e/                 Playwright tests against the production build (served like GitHub Pages)
+test/corpus/         Real-world PDFs, workbooks and photos used by the tests
 ```
