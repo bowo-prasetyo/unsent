@@ -1,3 +1,4 @@
+import { converterToSrgb, profileFromColr } from './colour';
 import { hevcCodecString, planHeic, type HeicPlan, type Transform } from './heif';
 
 /**
@@ -21,11 +22,15 @@ export interface CanvasLike {
   getContext(type: '2d'): {
     drawImage(image: unknown, ...args: number[]): void;
     setTransform(a: number, b: number, c: number, d: number, e: number, f: number): void;
+    getImageData(x: number, y: number, w: number, h: number): { data: Uint8ClampedArray };
+    putImageData(data: { data: Uint8ClampedArray }, x: number, y: number): void;
   } | null;
 }
 
 interface FrameLike {
   timestamp: number;
+  /** The colour space the HEVC stream itself declares (VUI), when it does. */
+  colorSpace?: { primaries?: string | null } | null;
   close(): void;
 }
 
@@ -88,10 +93,12 @@ export async function decodeHeicWithWebCodecs(bytes: Uint8Array, env: Env | null
   const ctx = context(canvas);
   let drawn = 0;
   let failure: Error | null = null;
+  let streamPrimaries: string | null | undefined;
   const decoder = new env.VideoDecoder({
     // Frames are matched to tiles by timestamp (the tile's index), so output order doesn't matter.
     output: (frame) => {
       const tile = plan.tiles[frame.timestamp];
+      streamPrimaries ??= frame.colorSpace?.primaries ?? null;
       try {
         if (tile) {
           ctx.drawImage(frame, tile.x, tile.y);
@@ -117,7 +124,22 @@ export async function decodeHeicWithWebCodecs(bytes: Uint8Array, env: Env | null
   if (failure) throw new Error(`the browser’s HEVC decoder failed: ${(failure as Error).message}`);
   if (drawn !== plan.tiles.length) throw new Error(`the browser’s HEVC decoder returned ${drawn} of ${plan.tiles.length} tiles`);
 
-  return plan.transforms.reduce((src, t) => transform(src, t, env), canvas);
+  const upright = plan.transforms.reduce((src, t) => transform(src, t, env), canvas);
+  // The container's colour profile is the photo's ('colr' overrides the stream). When the stream itself
+  // declared wide-gamut primaries, the browser converted them while drawing, so there is nothing to do.
+  if (!streamPrimaries || streamPrimaries === 'bt709') toSrgb(upright, plan.colour);
+  return upright;
+}
+
+/** Convert a decoded image's pixels from the photo's colour profile to sRGB, in place. */
+export function toSrgb(canvas: CanvasLike, colour: HeicPlan['colour']): void {
+  const profile = profileFromColr(colour);
+  const convert = profile && converterToSrgb(profile);
+  if (!convert) return;
+  const ctx = context(canvas);
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  convert(image.data);
+  ctx.putImageData(image, 0, 0);
 }
 
 function context(canvas: CanvasLike) {

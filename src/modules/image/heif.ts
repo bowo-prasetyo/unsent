@@ -109,6 +109,8 @@ export type Property =
   /** 0: flip top to bottom; 1: flip left to right (as libheif reads it). */
   | { type: 'imir'; axis: number }
   | { type: 'clap'; width: number; height: number; horizOff: number; vertOff: number }
+  /** Colour: 'nclx' codes (ITU-T H.273), or an ICC profile ('prof' restricted, 'rICC' full). */
+  | { type: 'colr'; nclx?: { primaries: number; transfer: number; matrix: number; fullRange: boolean }; icc?: Uint8Array }
   | { type: 'other'; name: string };
 
 export interface Extent {
@@ -148,6 +150,12 @@ function parseProperty(bytes: Uint8Array, box: Box): Property {
       return { type: 'irot', quarterTurns: r.u8() & 3 };
     case 'imir':
       return { type: 'imir', axis: r.u8() & 1 };
+    case 'colr': {
+      const kind = r.fourcc();
+      if (kind === 'nclx') return { type: 'colr', nclx: { primaries: r.u16(), transfer: r.u16(), matrix: r.u16(), fullRange: (r.u8() & 0x80) !== 0 } };
+      if (kind === 'prof' || kind === 'rICC') return { type: 'colr', icc: bytes.slice(r.o, box.end) };
+      return { type: 'other', name: `colr ${kind}` };
+    }
     case 'clap': {
       const wn = r.u32();
       const wd = r.u32();
@@ -296,6 +304,19 @@ export function itemData(bytes: Uint8Array, file: HeifFile, it: Item): Uint8Arra
   return out;
 }
 
+/** The EXIF block of the primary image ('Exif' item linked by 'cdsc'), as TIFF bytes, or null. */
+export function heifExif(bytes: Uint8Array): Uint8Array | null {
+  const file = parseHeif(bytes);
+  const ids = file.refs.filter((r) => r.type === 'cdsc' && r.to.includes(file.primary)).map((r) => r.from);
+  const it = ids.map((id) => file.items.get(id)).find((i) => i?.type === 'Exif');
+  if (!it) return null;
+  const data = itemData(bytes, file, it);
+  if (data.length < 12) return null;
+  // A 4-byte offset to the TIFF header, which may follow an "Exif\0\0" prefix.
+  const at = 4 + new DataView(data.buffer, data.byteOffset, data.byteLength).getUint32(0);
+  return at + 8 <= data.length ? data.subarray(at) : null;
+}
+
 const prop = <T extends Property['type']>(it: Item, type: T) => it.properties.find((p) => p.type === type) as Extract<Property, { type: T }> | undefined;
 
 export type Transform = Extract<Property, { type: 'irot' | 'imir' | 'clap' }>;
@@ -313,6 +334,17 @@ export interface HeicPlan {
   tiles: { data: Uint8Array; x: number; y: number }[];
   /** Crop, rotation and mirroring, applied in this order. */
   transforms: Transform[];
+  /** The colour space the pixels are in: the image's own 'colr' properties, else its tiles'. An ICC profile takes precedence over 'nclx'. */
+  colour: { nclx?: { primaries: number; transfer: number; matrix: number; fullRange: boolean }; icc?: Uint8Array };
+}
+
+/** The colour properties of an item, ICC and nclx merged (an item may have one of each). */
+function colourOf(...items: Item[]) {
+  for (const it of items) {
+    const colr = it.properties.filter((p): p is Extract<Property, { type: 'colr' }> => p.type === 'colr');
+    if (colr.length) return { icc: colr.find((c) => c.icc)?.icc, nclx: colr.find((c) => c.nclx)?.nclx };
+  }
+  return {};
 }
 
 /**
@@ -335,7 +367,7 @@ export function planHeic(bytes: Uint8Array): HeicPlan {
 
   if (primary.type === 'hvc1') {
     const p = coded(primary);
-    return { hvcC: p.hvcC, tileWidth: p.width, tileHeight: p.height, width: p.width, height: p.height, tiles: [{ data: p.data, x: 0, y: 0 }], transforms };
+    return { hvcC: p.hvcC, tileWidth: p.width, tileHeight: p.height, width: p.width, height: p.height, tiles: [{ data: p.data, x: 0, y: 0 }], transforms, colour: colourOf(primary) };
   }
   if (primary.type !== 'grid') throw new HeifError(`its main image is a "${primary.type}" item, which is not supported`);
 
@@ -350,11 +382,12 @@ export function planHeic(bytes: Uint8Array): HeicPlan {
   const height = flags & 1 ? r.u32() : r.u16();
   const ids = file.refs.find((x) => x.type === 'dimg' && x.from === primary.id)?.to ?? [];
   if (ids.length !== rows * columns) throw new HeifError(`its grid needs ${rows * columns} tiles but has ${ids.length}`);
-  const tiles = ids.map((id) => {
+  const tileItems = ids.map((id) => {
     const it = file.items.get(id);
     if (!it) throw new HeifError(`tile ${id} is missing`);
-    return coded(it);
+    return it;
   });
+  const tiles = tileItems.map(coded);
   const first = tiles[0]!;
   if (tiles.some((t) => t.width !== first.width || t.height !== first.height)) throw new HeifError('its grid tiles differ in size');
   return {
@@ -365,6 +398,7 @@ export function planHeic(bytes: Uint8Array): HeicPlan {
     height,
     tiles: tiles.map((t, i) => ({ data: t.data, x: (i % columns) * first.width, y: Math.floor(i / columns) * first.height })),
     transforms,
+    colour: colourOf(primary, tileItems[0]!),
   };
 }
 

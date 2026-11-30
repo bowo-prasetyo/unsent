@@ -33,6 +33,14 @@ async function decodeHeicPhoto(input: StudioFile): Promise<ImageBitmap> {
   if (BUNDLED_HEIC_DECODER === 'libheif') {
     const { decodeHeic } = await import('./heic');
     const { width, height, data } = await decodeHeic(bytes, input.name);
+    // libheif returns the pixels in the photo's own colour space; convert them as the WebCodecs path does.
+    const [{ planHeic }, { converterToSrgb, profileFromColr }] = await Promise.all([import('./heif'), import('./colour')]);
+    try {
+      const profile = profileFromColr(planHeic(bytes).colour);
+      if (profile) converterToSrgb(profile)?.(data);
+    } catch {
+      /* A layout this reader doesn't know (libheif reads more): keep the colours as decoded. */
+    }
     return createImageBitmap(new ImageData(data, width, height));
   }
   throw new Error(`"${input.name}": ${HEIC_UNSUPPORTED}`);

@@ -103,6 +103,37 @@ async function details(file: StudioFile): Promise<ReportRow> {
       }
       return row;
     }
+    case 'heic': {
+      // iPhone photos: size, camera, date and GPS from the photo's EXIF item; orientation from the
+      // HEIF rotation ('irot'/'imir'), which is what viewers apply (the EXIF tag in HEIC is informational).
+      const bytes = new Uint8Array(await file.blob.arrayBuffer());
+      const size = readImageSize(bytes);
+      const row: ReportRow = { width: size?.width ?? null, height: size?.height ?? null, camera: null, taken: null, orientation: null, gps_location: false };
+      try {
+        const { heifExif, parseHeif } = await import('../image/heif');
+        const tiff = heifExif(bytes);
+        if (tiff) {
+          // Read it as a JPEG EXIF segment: marker, length, "Exif\0\0", then the TIFF data.
+          const app1 = new Uint8Array(10 + tiff.length);
+          app1.set([0xff, 0xe1, 0, 0, 0x45, 0x78, 0x69, 0x66, 0, 0]);
+          app1.set(tiff, 10);
+          const s = readExifSummary(app1);
+          Object.assign(row, { camera: [s.make, s.model].filter(Boolean).join(' ') || null, taken: s.taken ?? null, gps_location: s.hasGps });
+        }
+        const heif = parseHeif(bytes);
+        const props = heif.items.get(heif.primary)?.properties ?? [];
+        row.orientation = exifOrientation(props);
+        const colr = props.find((p) => p.type === 'colr');
+        if (colr) {
+          const { profileFromColr } = await import('../image/colour');
+          const profile = profileFromColr(colr.type === 'colr' ? colr : {});
+          row.colour_profile = profile?.description ?? (colr.type === 'colr' && colr.icc ? 'ICC profile' : null);
+        }
+      } catch (err) {
+        row.error = `Could not read HEIC structure: ${err instanceof Error ? err.message : String(err)}`;
+      }
+      return row;
+    }
     case 'pdf': {
       const { PDFDocument } = await import('pdf-lib');
       const { readInfoText } = await import('../pdf/pdfDoc');
@@ -194,4 +225,27 @@ export async function info(inputs: StudioFile[], params: ParamValues, ctx: RunCo
   if (mismatches) ctx.warn(`${mismatches} file(s) have an extension that does not match their content (see extension_matches_content).`);
   if (gps) ctx.warn(`${gps} photo(s) contain GPS location. Use Compress or Convert with "Metadata: Remove" before sharing them.`);
   return [makeReport(rows, String(params.format), inputs.length === 1 ? `${inputs[0]!.name.replace(/\.[^./]*$/, '')}-info` : 'file-info')];
+}
+
+/**
+ * The EXIF orientation (1-8) that matches a HEIF image's rotation and
+ * mirroring, so File info reports HEIC photos the way it reports JPEGs.
+ * 'irot' turns anti-clockwise; 'imir' axis 0 flips top to bottom (as libheif reads it).
+ */
+function exifOrientation(props: { type: string; quarterTurns?: number; axis?: number }[]): number {
+  // The image is shown as: flip left to right (when mirrored), then turn `turns` quarter turns anti-clockwise.
+  // Each property applies after the ones before it. A flip after a turn equals the flip first, then the
+  // opposite turn; a top-to-bottom flip is a left-to-right flip and a half turn.
+  let turns = 0;
+  let mirrored = false;
+  for (const p of props) {
+    if (p.type === 'irot') turns = (turns + (p.quarterTurns ?? 0)) & 3;
+    else if (p.type === 'imir') {
+      turns = ((p.axis === 0 ? 2 : 0) - turns) & 3;
+      mirrored = !mirrored;
+    }
+  }
+  // EXIF: 1 none, 8 90° anti-clockwise, 3 180°, 6 90° clockwise; mirrored: 2 (flip), 5 (transpose),
+  // 4 (top to bottom), 7 (transverse).
+  return mirrored ? [2, 5, 4, 7][turns]! : [1, 8, 3, 6][turns]!;
 }

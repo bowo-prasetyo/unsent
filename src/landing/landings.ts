@@ -641,10 +641,11 @@ export const LANDINGS: Landing[] = [
     title: 'Check if a photo reveals your location',
     description: 'See whether your photos contain GPS location and camera details before you share them. Checked in your browser: the photos never leave your device.',
     inputLabel: 'photos',
-    accept: ACCEPT.jpeg,
+    accept: `${ACCEPT.jpeg},${ACCEPT.heic}`,
     highlights: [
-      'Shows camera model, date taken and whether GPS location is embedded.',
+      'Shows camera model, date taken and whether GPS location is embedded, for JPG photos and iPhone HEIC photos.',
       'Then remove it without touching the picture with “Remove EXIF and GPS location from photos”.',
+      'For HEIC photos, converting them to JPG leaves the location and camera details out.',
     ],
     faq: [
       PRIVACY_FAQ,

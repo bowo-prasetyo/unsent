@@ -49,3 +49,25 @@ test.describe('HEIC photos', () => {
     ]);
   });
 });
+
+test.describe('wide-colour HEIC photos', () => {
+  test('Display P3 photos are converted to sRGB, matching LittleCMS', async ({ page }) => {
+    const samples = JSON.parse(readFileSync(new URL('../src/modules/image/fixtures/display-p3.samples.json', import.meta.url), 'utf8')).samples as { p3: number[]; srgb: number[] }[];
+    const expected = samples.find((s) => s.p3.join() === '180,120,60')!.srgb; // the top-left patch
+    await page.goto('tools/heic-to-png');
+    await addFiles(page, [heic('display-p3.heic')]);
+    await page.getByRole('button', { name: 'Process' }).click();
+    const downloading = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download display-p3.png' }).click();
+    const png = (await downloadBytes(await downloading)).toString('base64');
+    const pixel = await page.evaluate(async (b64) => {
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(bitmap, 0, 0);
+      return [...ctx.getImageData(16, 12, 1, 1).data.slice(0, 3)];
+    }, png);
+    pixel.forEach((v, i) => expect(Math.abs(v - expected[i]!), `channel ${i}: ${pixel} vs ${expected}`).toBeLessThanOrEqual(5));
+  });
+});

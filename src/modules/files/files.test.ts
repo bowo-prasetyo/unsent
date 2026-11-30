@@ -6,6 +6,7 @@ import { defaultParams } from '../../core/params';
 import type { ParamValues, StudioFile } from '../../core/types';
 import { injectMetadata } from '../image/jpegMetadata';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { digest, digestBlob } from './digest';
 import { renameOne, validatePattern, type RenameOptions } from './renamePattern';
 
@@ -155,5 +156,40 @@ describe('file operations', () => {
     const { outputs, warnings } = await run('file.info', [{ name: 'p.jpg', kind: 'jpeg', blob: new Blob([jpeg as Uint8Array<ArrayBuffer>]) }], { format: 'json' });
     expect(JSON.parse(await outputs[0]!.blob.text())[0]).toMatchObject({ width: 200, height: 100, camera: 'Cam', gps_location: true });
     expect(warnings[0]).toMatch(/GPS location/);
+  });
+});
+
+describe('file info for HEIC photos', () => {
+  const heic = (name: string): StudioFile => {
+    const bytes = new Uint8Array(readFileSync(new URL(`../image/fixtures/${name}`, import.meta.url)));
+    return { name, kind: 'heic', blob: new Blob([bytes as Uint8Array<ArrayBuffer>]) };
+  };
+  const info = async (name: string) => {
+    const { outputs } = await run('file.info', [heic(name)], { format: 'json' });
+    return JSON.parse(await outputs[0]!.blob.text())[0] as Record<string, unknown>;
+  };
+
+  it('reads the camera and whether the photo reveals its location, from the EXIF item', async () => {
+    // scripts/make-heic-fixtures.py writes Make "UnsentTestCam" and a GPS position.
+    expect(await info('photo.heic')).toMatchObject({ width: 64, height: 48, camera: 'UnsentTestCam', gps_location: true, orientation: 1 });
+  });
+
+  it('reports orientation from the HEIF rotation and mirroring, as EXIF numbers', async () => {
+    expect((await info('rotated.heic')).orientation).toBe(6); // taken upright: stored sideways, turned 90° clockwise
+    expect((await info('grid.heic')).orientation).toBe(6); // irot 3: 270° anti-clockwise
+    // irot 1 then imir 0 (top-to-bottom): a transpose, which keeps the top-left corner where it is.
+    expect((await info('grid-transformed.heic')).orientation).toBe(5);
+  });
+
+  it('names the colour profile', async () => {
+    expect((await info('display-p3.heic')).colour_profile).toBe('Display P3 (Unsent test)');
+    expect((await info('p3-nclx.heic')).colour_profile).toBe('Display P3');
+    expect((await info('photo.heic')).colour_profile).toBe('BT.709 / sRGB');
+  });
+
+  it('says when a photo has no EXIF, and when it cannot be read', async () => {
+    expect(await info('grid.heic')).toMatchObject({ camera: null, gps_location: false });
+    const broken = await run('file.info', [{ name: 'x.heic', kind: 'heic', blob: new Blob([new Uint8Array(64)]) }], { format: 'json' });
+    expect(JSON.parse(await broken.outputs[0]!.blob.text())[0].error).toMatch(/Could not read HEIC structure/);
   });
 });
