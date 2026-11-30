@@ -3,11 +3,13 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { annexB, hevcCodecString, parseHeif, planHeic } from './heif';
 import { decodeHeic } from './heic';
+import { converterToSrgb, profileFromColr } from './colour';
 import { decodeHeicWithWebCodecs, type CanvasLike, type Env } from './webcodecsHeic';
 
 /** Synthetic iPhone-style photos made by scripts/make-heic-fixtures.py. */
 const fixture = (name: string) => new Uint8Array(readFileSync(new URL(`./fixtures/${name}`, import.meta.url)));
 const FIXTURES = ['photo.heic', 'rotated.heic', 'grid.heic', 'grid-transformed.heic'];
+// (display-p3.heic and p3-nclx.heic are wide-colour: tested below, against LittleCMS.)
 
 describe('HEIF container', () => {
   it('reads a single-picture photo: one tile, cropped by its clean aperture', () => {
@@ -109,6 +111,11 @@ class SoftCanvas implements CanvasLike, Pixels {
   }
   getContext() {
     return {
+      getImageData: (x: number, y: number, w: number, h: number) => {
+        expect([x, y, w, h]).toEqual([0, 0, this.width, this.height]);
+        return { data: this.data.slice() };
+      },
+      putImageData: (image: { data: Uint8ClampedArray }) => void this.data.set(image.data),
       setTransform: (...m: number[]) => void (this.m = m),
       drawImage: (img: unknown, ...a: number[]) => {
         const src = img as Pixels;
@@ -145,7 +152,7 @@ function ffmpegDecode(hvcC: Uint8Array, data: Uint8Array, width: number, height:
 }
 
 /** WebCodecs as the browser has it, with ffmpeg doing the decoding. Frames come out in reverse order, as a decoder may. */
-function ffmpegEnv(calls: { configs: object[]; chunks: number }): Env {
+function ffmpegEnv(calls: { configs: object[]; chunks: number }, streamPrimaries: string | null = null): Env {
   class Decoder {
     state = 'unconfigured';
     private config: { description: Uint8Array; codedWidth: number; codedHeight: number } | null = null;
@@ -167,7 +174,12 @@ function ffmpegEnv(calls: { configs: object[]; chunks: number }): Env {
     async flush() {
       for (const chunk of [...this.queue].reverse()) {
         const c = this.config!;
-        const frame = { ...ffmpegDecode(c.description, chunk.data, c.codedWidth, c.codedHeight), timestamp: chunk.timestamp, close() {} };
+        const frame = {
+          ...ffmpegDecode(c.description, chunk.data, c.codedWidth, c.codedHeight),
+          timestamp: chunk.timestamp,
+          colorSpace: { primaries: streamPrimaries },
+          close() {},
+        };
         this.init.output(frame as never);
       }
       this.queue = [];
@@ -231,3 +243,44 @@ describe('when the browser has no HEVC decoder', () => {
     expect(await decodeHeicWithWebCodecs(fixture('photo.heic'), null)).toBeNull();
   });
 });
+
+describe.skipIf(!hasFfmpeg)('wide-colour HEIC photos (Display P3), through WebCodecs', () => {
+  const SAMPLES = (JSON.parse(readFileSync(new URL('./fixtures/display-p3.samples.json', import.meta.url), 'utf8')) as { samples: { p3: number[]; srgb: number[] }[] }).samples;
+  /** The photo's patches (scripts/make-heic-fixtures.py) and their centres. */
+  const PATCHES = [
+    [180, 120, 60],
+    [60, 160, 90],
+    [90, 90, 200],
+    [200, 60, 120],
+  ].map((p3, i) => ({ p3, srgb: SAMPLES.find((s) => s.p3.join() === p3.join())!.srgb, x: (i % 2) * 32 + 16, y: Math.floor(i / 2) * 24 + 12 }));
+  const at = (p: Pixels, x: number, y: number) => [...p.data.slice((y * p.width + x) * 4, (y * p.width + x) * 4 + 3)];
+  const off = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Math.abs(v - b[i]!)));
+
+  it.each(['display-p3.heic', 'p3-nclx.heic'])('%s comes out in sRGB, as LittleCMS converts it', async (name) => {
+    const bytes = fixture(name);
+    const ours = (await decodeHeicWithWebCodecs(bytes, ffmpegEnv({ configs: [], chunks: 0 }))) as unknown as SoftCanvas;
+    const raw = await decodeHeic(bytes, name);
+    for (const p of PATCHES) {
+      // HEVC is lossy, and the decoders round YUV to RGB slightly differently: within a few levels.
+      expect(off(at(ours, p.x, p.y), p.srgb), `${name} patch ${p.p3}`).toBeLessThanOrEqual(5);
+    }
+    // Unconverted, the colours are visibly off: this is what the conversion fixes.
+    expect(Math.max(...PATCHES.map((p) => off(at(raw, p.x, p.y), p.srgb)))).toBeGreaterThan(12);
+  });
+
+  it('libheif’s pixels get the same conversion (HEIC_DECODER=libheif builds)', async () => {
+    const bytes = fixture('display-p3.heic');
+    const raw = await decodeHeic(bytes, 'display-p3.heic');
+    converterToSrgb(profileFromColr(planHeic(bytes).colour)!)!(raw.data);
+    for (const p of PATCHES) expect(off(at(raw, p.x, p.y), p.srgb)).toBeLessThanOrEqual(5);
+  });
+
+  it('does not convert twice when the HEVC stream itself declares Display P3 (the browser converts it then)', async () => {
+    const bytes = fixture('display-p3.heic');
+    const ours = (await decodeHeicWithWebCodecs(bytes, ffmpegEnv({ configs: [], chunks: 0 }, 'smpte432'))) as unknown as SoftCanvas;
+    const raw = await decodeHeic(bytes, 'display-p3.heic');
+    // The stand-in decoder doesn't convert, so the pixels stay as decoded.
+    expect(difference(ours, raw)).toBeLessThan(3);
+  });
+});
+

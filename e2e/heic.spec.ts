@@ -56,3 +56,15 @@ test.describe('HEIC photos, default build', () => {
     expect(await imageSize(page, await downloadBytes(await downloading))).toEqual({ width: 96, height: 128, type: 'jpeg' });
   });
 });
+
+test.describe('HEIC photos, file info', () => {
+  test('“Check if a photo reveals your location” reads camera and GPS from HEIC, without decoding it', async ({ page }) => {
+    await page.goto('tools/check-photo-location');
+    await addFiles(page, [heic('photo.heic')]);
+    await page.getByRole('button', { name: 'Process' }).click();
+    const preview = page.getByRole('region', { name: /Preview of/ }).or(page.locator('pre'));
+    // CSV: …,camera,taken,orientation,gps_location,colour_profile
+    await expect(preview.first()).toContainText('camera,taken,orientation,gps_location,colour_profile');
+    await expect(preview.first()).toContainText(/UnsentTestCam,[^,]*,1,true,BT\.709 \/ sRGB/);
+  });
+});
