@@ -204,7 +204,8 @@
     "version": "1.23.5",
     "license": "LGPL-3.0",
     "source": "https://github.com/catdad-experiments/libheif-js/tree/v1.23.5",
-    "usedFor": "Reading HEIC photos (see “HEIC decoder” below)"
+    "usedFor": "Reading HEIC photos (see “HEIC decoder” below)",
+    "onlyWith": "HEIC_DECODER=libheif"
   },
   {
     "name": "libheif",
@@ -212,7 +213,8 @@
     "license": "LGPL-3.0",
     "source": "https://github.com/strukturag/libheif/tree/v1.23.5",
     "usedFor": "Reading HEIC photos",
-    "partOf": "libheif-js"
+    "partOf": "libheif-js",
+    "onlyWith": "HEIC_DECODER=libheif"
   },
   {
     "name": "libde265",
@@ -220,7 +222,8 @@
     "license": "LGPL-3.0",
     "source": "https://github.com/strukturag/libde265/tree/v1.0.15",
     "usedFor": "Reading HEIC photos (HEVC decoding)",
-    "partOf": "libheif-js"
+    "partOf": "libheif-js",
+    "onlyWith": "HEIC_DECODER=libheif"
   },
   {
     "name": "fflate",

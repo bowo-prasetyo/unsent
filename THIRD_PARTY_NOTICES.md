@@ -32,9 +32,9 @@ The site built from this repository includes the third-party software below, wit
 | jSquash OxiPNG | 2.3.0 | Apache-2.0 |  | https://github.com/jamsinclair/jSquash |
 | OxiPNG | 3.0.0 | MIT | jSquash OxiPNG | https://github.com/shssoichiro/oxipng/tree/v3.0.0 |
 | wasm-feature-detect | 1.10.1 | Apache-2.0 | jSquash | https://github.com/GoogleChromeLabs/wasm-feature-detect |
-| libheif-js | 1.23.5 | LGPL-3.0 |  | https://github.com/catdad-experiments/libheif-js/tree/v1.23.5 |
-| libheif | 1.23.5 | LGPL-3.0 | libheif-js | https://github.com/strukturag/libheif/tree/v1.23.5 |
-| libde265 | 1.0.15 | LGPL-3.0 | libheif-js | https://github.com/strukturag/libde265/tree/v1.0.15 |
+| libheif-js (only in HEIC_DECODER=libheif builds) | 1.23.5 | LGPL-3.0 |  | https://github.com/catdad-experiments/libheif-js/tree/v1.23.5 |
+| libheif (only in HEIC_DECODER=libheif builds) | 1.23.5 | LGPL-3.0 | libheif-js | https://github.com/strukturag/libheif/tree/v1.23.5 |
+| libde265 (only in HEIC_DECODER=libheif builds) | 1.0.15 | LGPL-3.0 | libheif-js | https://github.com/strukturag/libde265/tree/v1.0.15 |
 | fflate | 0.8.3 | MIT |  | https://github.com/101arrowz/fflate |
 | hash-wasm | 4.13.0 | MIT |  | https://github.com/Daninet/hash-wasm |
 | Papa Parse | 5.7.1 | MIT |  | https://github.com/mholt/PapaParse |
@@ -48,9 +48,9 @@ The site built from this repository includes the third-party software below, wit
 | xml-naming | 0.3.1 | MIT | fast-xml-parser | https://github.com/NaturalIntelligence/xml-naming |
 | @nodable/entities | 3.1.0 | MIT | fast-xml-parser | https://github.com/nodable/val-parsers |
 
-## HEIC decoder (LGPL-3.0)
+## HEIC decoder (LGPL-3.0, optional)
 
-libheif and libde265 are licensed under the GNU Lesser General Public License 3.0. Unsent uses them through libheif-js, whose pre-built file `libheif-wasm/libheif-bundle.mjs` is served **unmodified** at `assets/vendor/libheif-js-<version>/libheif-bundle.js`, separate from Unsent’s own code, and loaded only when a HEIC photo is opened in a browser that cannot decode HEIC itself. To use a modified version, replace that file with your own build of libheif-js that has the same interface (a default export returning `{ HeifDecoder }`). The corresponding source code is at the links above for the exact versions used.
+The default build includes no HEIC decoder: HEIC photos are decoded by the browser itself (Safari, or the platform’s HEVC decoder through WebCodecs in Chrome and Edge). Builds made with `HEIC_DECODER=libheif` also include libheif and libde265, licensed under the GNU Lesser General Public License 3.0, through libheif-js: its pre-built file `libheif-wasm/libheif-bundle.mjs` is served **unmodified** at `assets/vendor/libheif-js-<version>/libheif-bundle.js`, separate from Unsent’s own code, and loaded only when a HEIC photo is opened in a browser that cannot decode it otherwise. To use a modified version, replace that file with your own build of libheif-js that has the same interface (a default export returning `{ HeifDecoder }`). The corresponding source code is at the links above for the exact versions used. HEVC decoding may be covered by patents; see the README.
 
 ---
 
@@ -2084,7 +2084,7 @@ Licence: Apache-2.0. Source: https://github.com/GoogleChromeLabs/wasm-feature-de
 
 ## libheif-js 1.23.5
 
-Licence: LGPL-3.0. Source: https://github.com/catdad-experiments/libheif-js/tree/v1.23.5
+Licence: LGPL-3.0. Source: https://github.com/catdad-experiments/libheif-js/tree/v1.23.5 Only in HEIC_DECODER=libheif builds.
 
 ~~~~text
                    GNU LESSER GENERAL PUBLIC LICENSE
@@ -2258,7 +2258,7 @@ Library.
 
 ## libheif 1.23.5
 
-Licence: LGPL-3.0. Source: https://github.com/strukturag/libheif/tree/v1.23.5. Part of libheif-js.
+Licence: LGPL-3.0. Source: https://github.com/strukturag/libheif/tree/v1.23.5. Part of libheif-js. Only in HEIC_DECODER=libheif builds.
 
 Version as reported by the compiled library itself (heif_get_version).
 
@@ -3140,7 +3140,7 @@ SOFTWARE.
 
 ## libde265 1.0.15
 
-Licence: LGPL-3.0. Source: https://github.com/strukturag/libde265/tree/v1.0.15. Part of libheif-js.
+Licence: LGPL-3.0. Source: https://github.com/strukturag/libde265/tree/v1.0.15. Part of libheif-js. Only in HEIC_DECODER=libheif builds.
 
 Copyright struktur AG, Dirk Farin and contributors. Version as found in the compiled library. libheif-js ships no separate licence file for it; libde265 is licensed under the same LGPL-3.0 (with GPL-3.0), whose text is given for libheif above. HEVC decoding may be covered by patents in some countries; see the README.
 

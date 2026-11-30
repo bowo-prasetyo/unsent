@@ -56,7 +56,8 @@ export function forbidExternalRequests(page: Page): string[] {
   const external: string[] = [];
   page.on('request', (req) => {
     const url = new URL(req.url());
-    if (!['blob:', 'data:'].includes(url.protocol) && url.host !== 'localhost:4173') external.push(req.url());
+    // The two test builds (playwright.config.ts) are served from these.
+    if (!['blob:', 'data:'].includes(url.protocol) && !['localhost:4173', 'localhost:4174'].includes(url.host)) external.push(req.url());
   });
   return external;
 }

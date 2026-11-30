@@ -11,10 +11,18 @@ interface Component {
   source: string;
   usedFor: string;
   partOf?: string;
+  /** A build setting the component depends on. */
+  onlyWith?: string;
 }
 
-const COMPONENTS = thirdParty as Component[];
-const find = (name: string) => COMPONENTS.find((c) => c.name === name);
+/** Set at build time (vite.config.ts): whether this build includes libheif. */
+declare const __HEIC_DECODER__: string;
+const WITH_LIBHEIF = typeof __HEIC_DECODER__ === 'string' && __HEIC_DECODER__ === 'libheif';
+
+const ALL = thirdParty as Component[];
+/** What this build includes. */
+const COMPONENTS = ALL.filter((c) => !c.onlyWith || (c.onlyWith === 'HEIC_DECODER=libheif' && WITH_LIBHEIF));
+const find = (name: string) => ALL.find((c) => c.name === name);
 
 /**
  * Unsent's licence, every third-party component the site includes (from
@@ -84,33 +92,38 @@ export function LicencesPage() {
         </section>
 
         <section className="panel" aria-labelledby="heic-heading">
-          <h2 id="heic-heading">HEIC decoder</h2>
+          <h2 id="heic-heading">HEIC photos</h2>
           <p>
-            iPhone photos (HEIC) are decoded with{' '}
-            <a href={libheif?.source} rel="noopener">
-              libheif {libheif?.version}
-            </a>{' '}
-            and{' '}
-            <a href={libde265?.source} rel="noopener">
-              libde265 {libde265?.version}
-            </a>
-            , compiled to WebAssembly by{' '}
-            <a href={libheifJs?.source} rel="noopener">
-              libheif-js {libheifJs?.version}
-            </a>
-            . They are licensed under the GNU Lesser General Public License 3.0; the links lead to their source code at these versions.
+            iPhone photos (HEIC) are decoded by your browser: by Safari itself, or by the HEVC video decoder of your device, which Chrome and Edge use
+            on most Mac, Windows and Android devices.{' '}
+            {WITH_LIBHEIF ? 'Where neither is available, this copy of Unsent uses a HEIC decoder of its own:' : 'This copy of Unsent includes no HEIC decoder of its own.'}
           </p>
-          <p>
-            The decoder is not mixed into Unsent’s code: libheif-js’s file is served unmodified, with its licences, from{' '}
-            <a href={decoderFolder}>
-              <code>{decoderFolder}</code>
-            </a>
-            , and only loaded when you open a HEIC photo in a browser that can’t read HEIC itself. To use a modified version, replace{' '}
-            <code>libheif-bundle.js</code> there with your own build of libheif-js.
-          </p>
-          <p className="muted small">
-            HEIC photos use HEVC compression, which may be covered by patents in some countries. The decoder runs only on your device.
-          </p>
+          {WITH_LIBHEIF && (
+            <>
+              <p>
+                <a href={libheif?.source} rel="noopener">
+                  libheif {libheif?.version}
+                </a>{' '}
+                and{' '}
+                <a href={libde265?.source} rel="noopener">
+                  libde265 {libde265?.version}
+                </a>
+                , compiled to WebAssembly by{' '}
+                <a href={libheifJs?.source} rel="noopener">
+                  libheif-js {libheifJs?.version}
+                </a>
+                . They are licensed under the GNU Lesser General Public License 3.0; the links lead to their source code at these versions.
+              </p>
+              <p>
+                The decoder is not mixed into Unsent’s code: libheif-js’s file is served unmodified, with its licences, from{' '}
+                <a href={decoderFolder}>
+                  <code>{decoderFolder}</code>
+                </a>
+                . To use a modified version, replace <code>libheif-bundle.js</code> there with your own build of libheif-js.
+              </p>
+              <p className="muted small">HEIC photos use HEVC compression, which may be covered by patents in some countries. The decoder runs only on your device.</p>
+            </>
+          )}
         </section>
       </div>
     </>

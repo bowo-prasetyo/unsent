@@ -1,8 +1,14 @@
 import type { StudioFile } from '../../core/types';
+import { BUNDLED_HEIC_DECODER, HEIC_UNSUPPORTED } from './heicSupport';
 
 /**
- * Decode an image into a bitmap, upright. Uses the browser's own decoder,
- * and for HEIC photos, which only Safari can decode, falls back to libheif.
+ * Decode an image into a bitmap, upright, with the browser's own decoders.
+ *
+ * HEIC photos, which only Safari's image decoder reads, are tried in turn
+ * with: the browser's image decoder; its HEVC video decoder through
+ * WebCodecs (webcodecsHeic.ts); and libheif, only in builds made with
+ * HEIC_DECODER=libheif (see README, "HEIC and patents"). Otherwise they fail
+ * with a message saying where they can be opened.
  */
 export async function decodeImage(input: StudioFile, options?: ImageBitmapOptions): Promise<ImageBitmap> {
   try {
@@ -10,7 +16,24 @@ export async function decodeImage(input: StudioFile, options?: ImageBitmapOption
   } catch (err) {
     if (input.kind !== 'heic') throw new Error(`"${input.name}" could not be decoded as an image`, { cause: err });
   }
-  const { decodeHeic } = await import('./heic');
-  const { width, height, data } = await decodeHeic(new Uint8Array(await input.blob.arrayBuffer()), input.name);
-  return createImageBitmap(new ImageData(data, width, height));
+  return decodeHeicPhoto(input);
+}
+
+async function decodeHeicPhoto(input: StudioFile): Promise<ImageBitmap> {
+  const bytes = new Uint8Array(await input.blob.arrayBuffer());
+  const { decodeHeicWithWebCodecs } = await import('./webcodecsHeic');
+  let canvas: Awaited<ReturnType<typeof decodeHeicWithWebCodecs>>;
+  try {
+    canvas = await decodeHeicWithWebCodecs(bytes);
+  } catch (err) {
+    throw new Error(`"${input.name}" could not be read as a HEIC photo: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
+  }
+  if (canvas) return createImageBitmap(canvas as unknown as OffscreenCanvas);
+
+  if (BUNDLED_HEIC_DECODER === 'libheif') {
+    const { decodeHeic } = await import('./heic');
+    const { width, height, data } = await decodeHeic(bytes, input.name);
+    return createImageBitmap(new ImageData(data, width, height));
+  }
+  throw new Error(`"${input.name}": ${HEIC_UNSUPPORTED}`);
 }
