@@ -6,6 +6,7 @@ import { homePath, landingPath, onLinkClick, toolPath, useRoute, withBase, type 
 import { registry } from './runtime';
 import { LeaveDialog } from './LeaveDialog';
 import { LibraryPage } from './LibraryPage';
+import { LicencesPage, SOURCE_URL } from './LicencesPage';
 import { Logo } from './Logo';
 import { Workspace } from './Workspace';
 
@@ -46,12 +47,23 @@ export function App({ path }: { path?: string }) {
       <main className="container">
         {route.page === 'home' && <Home />}
         {route.page === 'library' && <LibraryPage />}
+        {route.page === 'licences' && <LicencesPage />}
         {landing && <LandingPage landing={landing} />}
-        {!landing && route.page !== 'home' && route.page !== 'library' && <NotFound route={route} />}
+        {!landing && route.page !== 'home' && route.page !== 'library' && route.page !== 'licences' && <NotFound route={route} />}
       </main>
       <footer className="site-footer container">
         <p className="muted small">
           {SITE_NAME} processes files locally with Web Workers. No uploads, no accounts, no tracking. Works offline once loaded.
+        </p>
+        <p className="muted small footer-links">
+          Free software under the Mozilla Public License 2.0 ·{' '}
+          <a href={SOURCE_URL} rel="noopener">
+            Source code
+          </a>{' '}
+          ·{' '}
+          <a href={withBase('/licences')} onClick={onLinkClick} aria-current={route.page === 'licences' ? 'page' : undefined}>
+            Licences
+          </a>
         </p>
       </footer>
       <LeaveDialog />
