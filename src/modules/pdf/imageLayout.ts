@@ -6,7 +6,8 @@
  * Units are PDF points (1/72 inch).
  */
 
-export type PageSize = 'image' | 'a4' | 'letter';
+/** 'pdf': the size of the first PDF's first page, when combining PDFs and images (given as `custom`). */
+export type PageSize = 'image' | 'a4' | 'letter' | 'pdf';
 export type PageOrientation = 'auto' | 'portrait' | 'landscape';
 export type PageMargin = 'none' | 'small' | 'large';
 
@@ -14,6 +15,8 @@ export interface LayoutOptions {
   size: PageSize;
   orientation: PageOrientation;
   margin: PageMargin;
+  /** Page width and height in points for size 'pdf'; A4 is used without it. */
+  custom?: readonly [number, number];
 }
 
 /** Portrait sizes in points. */
@@ -82,7 +85,10 @@ export function placeImage(width: number, height: number, orientation: number, o
     pageH = uh;
     box = { x: 0, y: 0, w: uw, h: uh };
   } else {
-    const [pw, ph] = PAGE_SIZES[opts.size];
+    const [w0, h0] = opts.size === 'pdf' ? (opts.custom ?? PAGE_SIZES.a4) : PAGE_SIZES[opts.size];
+    // As a portrait size; orientation below decides which way round.
+    const pw = Math.min(w0, h0);
+    const ph = Math.max(w0, h0);
     const landscape = opts.orientation === 'landscape' || (opts.orientation === 'auto' && uw > uh);
     pageW = landscape ? ph : pw;
     pageH = landscape ? pw : ph;

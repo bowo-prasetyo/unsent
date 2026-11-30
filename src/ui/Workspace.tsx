@@ -212,12 +212,16 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
       e.returnValue = ''; // Older browsers need this to show the prompt.
     };
     window.addEventListener('beforeunload', warn);
-    const removeGuard = setLeaveGuard(() => true);
+    // Links and the Back button ask with an in-page dialog (router.ts, LeaveDialog.tsx).
+    const removeGuard = setLeaveGuard(() => (latest.current.running ? 'running' : 'unsaved'));
     return () => {
       window.removeEventListener('beforeunload', warn);
       removeGuard();
     };
   }, [unsaved]);
+
+  // Leaving the page mid-run (after confirming) stops the run instead of letting it finish unseen.
+  useEffect(() => () => abort.current?.abort(), []);
 
   // A failed or cancelled run: move focus to the message, where the Cancel button was.
   useEffect(() => {
@@ -621,13 +625,15 @@ function MemoryNotice({ check }: { check: Assessment }) {
 
 function FileRow({ file, first, last, disabled, onMove, onRemove }: { file: StudioFile; first: boolean; last: boolean; disabled: boolean; onMove: (d: number) => void; onRemove: () => void }) {
   const thumb = useObjectUrl((IMAGE_KINDS as readonly FileKind[]).includes(file.kind) ? file.blob : null);
+  // Most browsers can't show HEIC photos (only Safari can); fall back to the type badge.
+  const [thumbFailed, setThumbFailed] = useState(false);
   const isPdf = file.kind === 'pdf';
   const { count } = usePageCount(isPdf ? file.blob : null);
   return (
     <li className="file-row">
       <span className="thumb" aria-hidden="true">
-        {thumb ? (
-          <img src={thumb} alt="" />
+        {thumb && !thumbFailed ? (
+          <img src={thumb} alt="" onError={() => setThumbFailed(true)} />
         ) : isPdf && count ? (
           <PageThumb blob={file.blob} index={0} width={36} />
         ) : (

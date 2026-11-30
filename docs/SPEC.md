@@ -44,11 +44,13 @@ Unsent (formerly Universal File Studio) is a browser application that handles co
 - Binary files are identified by **content** (magic bytes), never by extension. `src/core/detect.ts`
 - Text formats (CSV, JSON, XML, YAML) have no magic bytes. A file is first checked to be text (valid UTF-8 or UTF-16 with a BOM, no control bytes). Then the extension is used as a hint **that must agree with the content**: a `.json` that doesn't start with `{` or `[` is plain text. Without a usable extension, content decides (`<?xml`, `---`, consistent delimiters).
 - A `%PDF-` marker counts only at the start of a file or after binary junk, so a note that mentions "%PDF-1.7" stays text.
+- AVIF and HEIC share the HEIF container (`ftyp`). The major brand decides (`avif`/`avis`; `heic`, `heix`, `hevc`…); a generic major brand (`mif1`, `msf1`) is resolved from the compatible brands. Other `ftyp` files (MP4 video) stay unknown.
+- An operation can narrow when it is **suggested** (`suggestWhen`) without narrowing what it accepts: Combine into one PDF is suggested for a mix of PDFs and images only, since Merge PDFs and Images to PDF are the better fits for PDFs or images alone. It stays usable on its own page and in recipes.
 - The studio offers only the operations that accept **every** dropped file, `registry.operationsFor(kinds)`.
 - Suggestions are ordered most specific first. Type-specific tools ("Merge PDFs") come before **universal** tools (Create ZIP, Batch rename, Checksums, File info), which accept any file, including unrecognised ones. A mixed selection gets the universal tools plus a hint that type-specific tools need files of one type.
 
 ### 4.2 Tool pages and search landing pages
-- **Landing pages** (`src/landing/landings.ts`) target what people search for: `/tools/csv-to-json`, `/tools/merge-pdf`, `/tools/excel-to-csv`, `/tools/sha256-checksum`… There are 52 of them. Each is one operation with **preset settings**. Preset fields are hidden, so the page does exactly what its title says, and further steps can still be added.
+- **Landing pages** (`src/landing/landings.ts`) target what people search for: `/tools/csv-to-json`, `/tools/merge-pdf`, `/tools/excel-to-csv`, `/tools/sha256-checksum`… There are 56 of them. Each is one operation with **preset settings**. Preset fields are hidden, so the page does exactly what its title says, and further steps can still be added.
 - Every operation has exactly one **primary** landing. Its slug is the canonical URL for the operation. `/tools/<module.verb>` (e.g. `/tools/pdf.merge`) keeps working and shows the same page, with `rel="canonical"` pointing to the slug.
 - Page content: H1, a lead (the meta description, 100–170 characters), "What you get" (facts specific to the page, which must match what the code does), "How it works", an FAQ (always opening with the upload question), related pages, and a directory of every tool and conversion for internal linking.
 - **Pre-rendered at build time** (`src/entry-prerender.tsx`, rendered through Vite's module runner). Every route is written as static HTML with its real content, then hydrated. The page reads correctly with JavaScript disabled. If the HTML is for a different route (the offline fallback serves the home page for every URL), the app renders afresh instead of hydrating.
@@ -179,6 +181,7 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
 | Rotate | `pdf.rotate` | Cumulative; selected pages. **Edits the file in place**, so forms, bookmarks and tags survive. |
 | Reorder / extract | `pdf.reorder` | "3, 1, 2", "last-1" (reverse). |
 | Delete pages | `pdf.delete-pages` | In place; refuses to delete every page. |
+| Combine into one PDF | `pdf.combine` | PDFs and images in input order. PDF pages are copied unchanged (as in merge, with the first PDF's info and the same feature warnings); each image becomes a page laid out as in Images to PDF. Image pages default to the **first PDF's page size**, turned to suit each image; A4, US Letter or image size can be chosen. Suggested only for a mix of PDFs and images. |
 | Images to PDF | `pdf.from-images` | One page per image, in input order. A4, US Letter or image size (96 px per inch); orientation per image or forced; margins. **JPEG and PNG are embedded unchanged** (no decoding, no re-compression); Exif orientation is applied with the page's drawing matrix, so sideways phone photos come out upright without touching their pixels. WebP, AVIF, GIF and BMP are decoded in the worker and embedded as PNG (with transparency) or JPEG (quality 92), with a warning. |
 
 **Page-range syntax** (shared): `""` = all, `3`, `1-3, 7`, `5-` (to end), `-3` (from start), `4-2` (reversed), `last`.
@@ -211,6 +214,8 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
 | Remove photo metadata | `image.strip-metadata` | **Lossless**: removes metadata from JPEG, PNG and WebP without decoding or re-encoding (see below). |
 
 **Decoding:** `createImageBitmap` in the worker (fast, native, applies EXIF orientation).
+
+**HEIC (iPhone photos)** is read by resize, convert, compress, Images to PDF and Combine (not by lossless metadata removal). Only Safari decodes HEIC natively, so `decode.ts` tries the browser first and falls back to **libheif with libde265** (libheif-js 1.23, WebAssembly, **LGPL-3.0**), loaded in the worker only for HEIC files and cached on first use rather than precached (2 MB). The build puts it in its own file (`assets/heic-*.js`), apart from the app's code; whether that fully meets the LGPL's relinking terms for a web app is part of open question 2 (§11). libheif applies the HEIF rotation and mirroring (`irot`/`imir`), so photos come out upright. Limitations: colours are taken as stored, so wide-gamut (Display P3) photos are treated as sRGB and look very slightly less saturated; EXIF (camera, GPS) is not carried into the output, and file info does not yet read HEIC EXIF. "Same format" output for HEIC is JPEG, since HEIC can't be written. Header sizes come from the primary item's `ispe` and `clap` properties (through `pitm` and `ipma`), not the first `ispe` box, which in iPhone photos belongs to a tile. HEVC decoding may be covered by patents in some countries; the decoder runs only on the user's device.
 
 **Encoders:** a per-operation **Encoder** setting: *Fast* (the browser's canvas encoder) or *Smallest files* (WebAssembly: MozJPEG, OxiPNG; jSquash builds, Apache-2.0). AVIF has no canvas encoder anywhere, so it always uses libavif. Measured in Chromium on a 3000×2000 photo-like image (synthetic, generated with PIL: blurred shapes, gradients, grain), quality 70:
 
@@ -350,13 +355,14 @@ Processing happens locally, so serving a user costs almost nothing.
 | **2e. Library & memory** | IndexedDB library (recipes, history, settings) with Library page, export/import, migration; memory pre-flight with automatic parallelism reduction and canvas-limit checks | **Done** |
 | **2f. Corpus** | Real-world PDFs, workbooks and photos in CI; fixes for PDF 2.0 UTF-8 info, offset PDF headers and merged cells | **Done** |
 | **2g. Reach** | Results on disk (OPFS) for long batches, with streaming ZIPs and automatic clean-up; camera-photo corpus; thumbnail fixes | **Done** |
-| 2h. Corpus, continued | Phone photos with GPS, rotation and HEIC; Excel-saved workbooks; damaged files | Next |
+| **2j. Gaps** | Combine PDFs and images into one PDF; HEIC input (libheif, synthetic HEIC fixtures); leaving unsaved results asks first for links and Back/Forward (in-page dialog), and the tab's own check for closing or reloading | **Done** |
+| 2h. Corpus, continued | Real phone photos with GPS and rotation (JPEG and HEIC); Excel-saved workbooks; damaged files | Next |
 | **2i. PDF pages** | Images to PDF (3 landing pages); PDF page thumbnails (PDF.js) in the file list, a click-to-pick page picker for delete, rotate, reorder and split, and a preview of PDF results | **Done** |
 | 3. Depth | Annotate and forms, media metadata, first media operations | |
 | 4. Desktop | Tauri build, Office conversion | |
 
 ## 11. Open questions
 1. **Hosting and headers:** which host? It must send the CSP (including `frame-ancestors`) as HTTP headers, plus long-lived cache headers for hashed assets.
-2. **Licensing:** MuPDF (AGPL) vs. PDFium for Phase 3. HEIC decoding.
+2. **Licensing:** MuPDF (AGPL) vs. PDFium for Phase 3. HEIC decoding uses libheif/libde265 (LGPL-3.0), loaded as a separate file; HEVC patent exposure is the open part.
 3. **Analytics:** is any measurement acceptable under the privacy promise (e.g. self-hosted, aggregate counters per tool page)?
 4. **Domain** for the tool pages. The brand is decided: **Unsent** ([BRAND.md](BRAND.md)). Internal identifiers keep the `file-studio` prefix (§5.3).

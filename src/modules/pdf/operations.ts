@@ -1,4 +1,5 @@
-import { IMAGE_KINDS, type OperationDef } from '../../core/types';
+import type { InputInfo } from '../../core/memory';
+import { IMAGE_KINDS, type OperationDef, type ParamDef } from '../../core/types';
 import { validatePageExpr } from './pageRanges';
 
 /**
@@ -134,6 +135,54 @@ export const deletePdfPages: OperationDef = {
   run: async (inputs, params, ctx) => (await impl()).deletePages(inputs, params, ctx),
 };
 
+const pageSizeOptions = [
+  { value: 'a4', label: 'A4' },
+  { value: 'letter', label: 'US Letter' },
+  { value: 'image', label: 'Same as each image' },
+] as const;
+
+/** Page settings for image pages, shared by Images to PDF and Combine into one PDF. */
+const imagePageParams = (sizes: readonly { value: string; label: string }[], defaultSize: string, fileName: string): ParamDef[] => [
+  {
+    key: 'pageSize',
+    type: 'select',
+    label: 'Page size',
+    default: defaultSize,
+    options: sizes,
+    help: 'Images are scaled to fit the page and centred.',
+  },
+  {
+    key: 'orientation',
+    type: 'select',
+    label: 'Orientation',
+    default: 'auto',
+    options: [
+      { value: 'auto', label: 'Match each image' },
+      { value: 'portrait', label: 'Portrait' },
+      { value: 'landscape', label: 'Landscape' },
+    ],
+    visibleWhen: (v) => v.pageSize !== 'image',
+  },
+  {
+    key: 'margin',
+    type: 'select',
+    label: 'Margin',
+    default: 'small',
+    options: [
+      { value: 'none', label: 'None' },
+      { value: 'small', label: 'Small (10 mm)' },
+      { value: 'large', label: 'Large (20 mm)' },
+    ],
+    visibleWhen: (v) => v.pageSize !== 'image',
+  },
+  { key: 'fileName', type: 'text', label: 'Output file name', default: fileName, validate: (v) => (v.trim() ? null : 'Enter a file name') },
+];
+
+/** JPEG and PNG are copied in; other formats are decoded one at a time (4 bytes a pixel, plus the canvas). */
+const imagePagesMemory = (inputs: InputInfo[]) =>
+  inputs.reduce((n, i) => n + i.size * (i.kind === 'pdf' ? 3 : 2), 0) +
+  Math.max(0, ...inputs.filter((i) => i.kind !== 'jpeg' && i.kind !== 'png' && i.kind !== 'pdf').map((i) => (i.pixels ?? i.size * 10) * 8));
+
 export const imagesToPdf: OperationDef = {
   id: 'pdf.from-images',
   module: MODULE,
@@ -142,51 +191,26 @@ export const imagesToPdf: OperationDef = {
   keywords: ['jpg to pdf', 'png to pdf', 'photo', 'scan', 'convert', 'combine', 'picture'],
   accepts: IMAGE_KINDS,
   cardinality: 'all-to-one',
-  params: [
-    {
-      key: 'pageSize',
-      type: 'select',
-      label: 'Page size',
-      default: 'a4',
-      options: [
-        { value: 'a4', label: 'A4' },
-        { value: 'letter', label: 'US Letter' },
-        { value: 'image', label: 'Same as each image' },
-      ],
-      help: 'Images are scaled to fit the page and centred.',
-    },
-    {
-      key: 'orientation',
-      type: 'select',
-      label: 'Orientation',
-      default: 'auto',
-      options: [
-        { value: 'auto', label: 'Match each image' },
-        { value: 'portrait', label: 'Portrait' },
-        { value: 'landscape', label: 'Landscape' },
-      ],
-      visibleWhen: (v) => v.pageSize !== 'image',
-    },
-    {
-      key: 'margin',
-      type: 'select',
-      label: 'Margin',
-      default: 'small',
-      options: [
-        { value: 'none', label: 'None' },
-        { value: 'small', label: 'Small (10 mm)' },
-        { value: 'large', label: 'Large (20 mm)' },
-      ],
-      visibleWhen: (v) => v.pageSize !== 'image',
-    },
-    { key: 'fileName', type: 'text', label: 'Output file name', default: 'images.pdf', validate: (v) => (v.trim() ? null : 'Enter a file name') },
-  ],
-  // JPEG and PNG are copied in; other formats are decoded one at a time (4 bytes a pixel, plus the canvas).
-  memory: (inputs) =>
-    inputs.reduce((n, i) => n + i.size * 2, 0) +
-    Math.max(0, ...inputs.filter((i) => i.kind !== 'jpeg' && i.kind !== 'png').map((i) => (i.pixels ?? i.size * 10) * 8)),
+  params: imagePageParams(pageSizeOptions, 'a4', 'images.pdf'),
+  memory: imagePagesMemory,
   outputKind: pdfOnly,
   run: async (inputs, params, ctx) => (await import('./fromImages')).fromImages(inputs, params, ctx),
 };
 
-export const pdfOperations: OperationDef[] = [mergePdf, splitPdf, rotatePdf, reorderPdf, deletePdfPages, imagesToPdf];
+export const combinePdf: OperationDef = {
+  id: 'pdf.combine',
+  module: MODULE,
+  title: 'Combine into one PDF',
+  description: 'Put PDFs and images together in one PDF, in the order shown. PDF pages are kept as they are; each image becomes a page.',
+  keywords: ['merge', 'combine', 'join', 'images and pdf', 'scan', 'photo', 'attach', 'add image to pdf'],
+  accepts: ['pdf', ...IMAGE_KINDS],
+  cardinality: 'all-to-one',
+  // For PDFs alone Merge PDFs is the tool, and for images alone Images to PDF.
+  suggestWhen: (kinds) => kinds.includes('pdf') && kinds.some((k) => k !== 'pdf'),
+  params: imagePageParams([{ value: 'pdf', label: 'Same as the first PDF' }, ...pageSizeOptions], 'pdf', 'combined.pdf'),
+  memory: imagePagesMemory,
+  outputKind: pdfOnly,
+  run: async (inputs, params, ctx) => (await import('./fromImages')).combine(inputs, params, ctx),
+};
+
+export const pdfOperations: OperationDef[] = [mergePdf, splitPdf, rotatePdf, reorderPdf, deletePdfPages, imagesToPdf, combinePdf];

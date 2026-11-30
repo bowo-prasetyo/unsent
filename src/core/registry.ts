@@ -46,7 +46,7 @@ export class OperationRegistry {
     if (kinds.length === 0) return [];
     // Most specific first: "Merge PDFs" before "Create ZIP" for a pile of PDFs.
     return this.list()
-      .filter((op) => kinds.every((k) => op.accepts.includes(k)) && kinds.length >= (op.minInputs ?? 1))
+      .filter((op) => kinds.every((k) => op.accepts.includes(k)) && kinds.length >= (op.minInputs ?? 1) && (op.suggestWhen?.(kinds) ?? true))
       .sort((a, b) => a.accepts.length - b.accepts.length);
   }
 

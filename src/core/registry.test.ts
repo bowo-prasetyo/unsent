@@ -21,15 +21,18 @@ describe('OperationRegistry', () => {
     expect(ids(['csv', 'json'])).toEqual(['data.convert', 'data.combine-workbook', ...universal]);
     expect(ids(['xlsx'])).toEqual(['data.split-sheets', 'data.convert', 'data.combine-workbook', ...universal]);
     expect(ids(['zip'])).toEqual(['archive.extract', 'archive.inspect', ...universal]);
-    // Mixed or unrecognised files still get the generic file tools.
-    expect(ids(['png', 'pdf'])).toEqual(universal);
+    // PDFs and images together can be combined into one PDF.
+    expect(ids(['png', 'pdf'])).toEqual(['pdf.combine', ...universal]);
+    expect(ids(['heic'])).toContain('pdf.from-images');
+    // Other mixes, and unrecognised files, get the generic file tools.
+    expect(ids(['csv', 'pdf'])).toEqual(universal);
     expect(ids(['unknown'])).toEqual(universal);
     expect(ids([])).toEqual([]);
   });
 
   it('searches titles and keywords', () => {
     const registry = createRegistry();
-    expect(registry.search('combine').map((o) => o.id)).toEqual(['pdf.merge', 'pdf.from-images', 'data.combine-workbook']);
+    expect(registry.search('combine').map((o) => o.id)).toEqual(['pdf.merge', 'pdf.from-images', 'pdf.combine', 'data.combine-workbook']);
     expect(registry.search('webp').map((o) => o.id)).toContain('image.convert');
   });
 

@@ -11,7 +11,7 @@
 
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
 - Brand guide: [docs/BRAND.md](docs/BRAND.md)
-- License: MPL-2.0
+- License: MPL-2.0. HEIC decoding uses libheif and libde265 (LGPL-3.0), built into a separate file that is loaded only for HEIC photos.
 
 Live at https://bowo-prasetyo.github.io/files/
 
@@ -19,13 +19,14 @@ Live at https://bowo-prasetyo.github.io/files/
 
 | Module | Operations |
 |---|---|
-| PDF | Merge, split, rotate, reorder/extract, delete pages (pick pages by clicking their thumbnails), images to PDF |
-| Images | Resize (fit / cover / stretch), convert (PNG, JPEG, WebP, AVIF; reads GIF, BMP), compress with MozJPEG/OxiPNG, remove photo metadata losslessly |
+| PDF | Merge, split, rotate, reorder/extract, delete pages (pick pages by clicking their thumbnails), images to PDF, combine PDFs and images into one PDF |
+| Images | Resize (fit / cover / stretch), convert (PNG, JPEG, WebP, AVIF; reads GIF, BMP and iPhone HEIC), compress with MozJPEG/OxiPNG, remove photo metadata losslessly |
 | Archives | Create ZIP, extract ZIP (with zip-slip and zip-bomb protection), list ZIP contents |
 | Data | Convert between Excel (XLSX), CSV, JSON, XML and YAML, or reformat (keeps `00123` and IDs exact); export every Excel sheet; combine files into one workbook |
 | Files | Batch rename with patterns, streaming checksums for files of any size (SHA-256/1/512, MD5, CRC-32; `sha256sum`-compatible), file info (true type, dimensions, PDF details, EXIF and GPS) |
 
-- **Universal drop:** files are identified by content, and only the operations that apply are offered.
+- **Universal drop:** files are identified by content, and only the operations that apply are offered. A mix of PDFs and images can be combined into one PDF.
+- **Results are not lost by accident:** while results haven't been downloaded, leaving the page (a link, or the Back or Forward button) asks first, and so does closing or reloading the tab.
 - **Batch:** runs on a pool of Web Workers. A failure in one file never fails the batch. Results download as a ZIP, or are saved straight into a folder (Chromium-based browsers).
 - **Recipes and library:** linear pipelines, type-checked before they run. Save them, see recent runs and repeat them on the Library page, all stored in this browser (IndexedDB), with export/import.
 - **Memory pre-flight:** jobs are checked against the device's memory before they run; large batches automatically run fewer files at once, and images too large for the browser are flagged.
@@ -54,7 +55,7 @@ npm run e2e
 
 `npm run e2e` builds the app and runs Playwright against the production build. The first time, run `npx playwright install chromium`.
 
-Some unit tests use Python's openpyxl as an independent check of XLSX files (our output, and the real-world workbooks); they are skipped if openpyxl is not installed (`pip install openpyxl`). `scripts/make-xlsx-fixtures.py` regenerates the synthetic XLSX fixtures. Real-world sample files live in `test/corpus/` (see its README) and are tested by `src/corpus.test.ts` and `e2e/corpus.spec.ts`.
+Some unit tests use Python's openpyxl as an independent check of XLSX files (our output, and the real-world workbooks); they are skipped if openpyxl is not installed (`pip install openpyxl`). `scripts/make-xlsx-fixtures.py` regenerates the synthetic XLSX fixtures, and `scripts/make-heic-fixtures.py` the synthetic HEIC photos (needs pillow-heif). Real-world sample files live in `test/corpus/` (see its README) and are tested by `src/corpus.test.ts` and `e2e/corpus.spec.ts`.
 
 ## Landing pages
 

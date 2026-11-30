@@ -4,6 +4,7 @@ import { MODULES } from '../modules';
 import { pageMeta, landingFor, SITE_NAME, TAGLINE } from './meta';
 import { homePath, landingPath, onLinkClick, toolPath, useRoute, withBase, type Route } from './router';
 import { registry } from './runtime';
+import { LeaveDialog } from './LeaveDialog';
 import { LibraryPage } from './LibraryPage';
 import { Logo } from './Logo';
 import { Workspace } from './Workspace';
@@ -53,6 +54,7 @@ export function App({ path }: { path?: string }) {
           {SITE_NAME} processes files locally with Web Workers. No uploads, no accounts, no tracking. Works offline once loaded.
         </p>
       </footer>
+      <LeaveDialog />
     </>
   );
 }

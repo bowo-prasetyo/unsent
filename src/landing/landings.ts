@@ -61,7 +61,8 @@ const ACCEPT = {
   avif: '.avif,image/avif',
   gif: '.gif,image/gif',
   bmp: '.bmp,image/bmp',
-  image: 'image/*',
+  heic: '.heic,.heif,image/heic,image/heif',
+  image: 'image/*,.heic,.heif',
   pdf: '.pdf,application/pdf',
   zip: '.zip,application/zip',
   xlsx: '.xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -153,10 +154,10 @@ function dataConversion(from: DataFormat, to: DataFormat, related: string[]): La
 // Image conversions
 // ---------------------------------------------------------------------------
 
-type ImageFrom = 'png' | 'jpeg' | 'webp' | 'avif' | 'gif' | 'bmp';
+type ImageFrom = 'png' | 'jpeg' | 'webp' | 'avif' | 'gif' | 'bmp' | 'heic';
 type ImageTo = 'png' | 'jpeg' | 'webp' | 'avif';
-const IMG_LABEL: Record<ImageFrom, string> = { png: 'PNG', jpeg: 'JPG', webp: 'WebP', avif: 'AVIF', gif: 'GIF', bmp: 'BMP' };
-const IMG_SLUG: Record<ImageFrom, string> = { png: 'png', jpeg: 'jpg', webp: 'webp', avif: 'avif', gif: 'gif', bmp: 'bmp' };
+const IMG_LABEL: Record<ImageFrom, string> = { png: 'PNG', jpeg: 'JPG', webp: 'WebP', avif: 'AVIF', gif: 'GIF', bmp: 'BMP', heic: 'HEIC' };
+const IMG_SLUG: Record<ImageFrom, string> = { png: 'png', jpeg: 'jpg', webp: 'webp', avif: 'avif', gif: 'gif', bmp: 'bmp', heic: 'heic' };
 
 function imageNotes(from: ImageFrom, to: ImageTo): string[] {
   const notes: string[] = [];
@@ -165,6 +166,10 @@ function imageNotes(from: ImageFrom, to: ImageTo): string[] {
   if (to === 'webp') notes.push('WebP is typically 25–35% smaller than JPG at similar quality, and keeps transparency.');
   if (to === 'avif') notes.push('AVIF is usually the smallest of all at similar quality, and keeps transparency. Encoding takes a few seconds per photo.');
   if (from === 'gif') notes.push('Animated GIFs are converted using their first frame.');
+  if (from === 'heic') {
+    notes.push('Reads iPhone photos (HEIC/HEIF). Most browsers can’t open them, so they are decoded on your device with libheif, compiled to WebAssembly.');
+    notes.push('Photos come out upright. Camera details and GPS location are not carried over.');
+  }
   if (from === 'jpeg' && to === 'jpeg') notes.push('EXIF and colour profile are kept unless you choose to remove them.');
   if (from === 'jpeg' && to !== 'jpeg') notes.push('Photos are turned upright using their EXIF orientation. Camera metadata is not carried into the new format.');
   notes.push('Choose the quality, or remove metadata such as GPS location before sharing.');
@@ -221,7 +226,7 @@ export const LANDINGS: Landing[] = [
       'Tells you if bookmarks or form fields will not be carried over.',
     ],
     faq: [PRIVACY_FAQ, { q: 'Can I merge password-protected PDFs?', a: 'Not yet. Remove the password first; the tool tells you which file is protected.' }, BATCH_FAQ],
-    related: ['split-pdf', 'reorder-pdf-pages', 'rotate-pdf', 'delete-pdf-pages', 'images-to-pdf'],
+    related: ['split-pdf', 'reorder-pdf-pages', 'combine-pdf-and-images', 'images-to-pdf', 'delete-pdf-pages'],
   },
   {
     slug: 'split-pdf',
@@ -276,7 +281,7 @@ export const LANDINGS: Landing[] = [
     opId: 'pdf.from-images',
     primary: true,
     title: 'Images to PDF',
-    description: 'Turn photos, scans and screenshots into one PDF in your browser: JPG, PNG, WebP, AVIF, GIF or BMP. Free, private and without uploading. A4, Letter or image size.',
+    description: 'Turn photos, scans and screenshots into one PDF in your browser: JPG, PNG, iPhone HEIC, WebP, AVIF, GIF or BMP. Free, private, no upload. A4, Letter or image size.',
     inputLabel: 'images',
     accept: ACCEPT.image,
     highlights: [
@@ -287,7 +292,7 @@ export const LANDINGS: Landing[] = [
     ],
     faq: [
       PRIVACY_FAQ,
-      { q: 'Are my photos compressed?', a: 'JPG and PNG files are copied into the PDF exactly as they are. WebP, AVIF, GIF and BMP must be converted, because PDF can’t hold them: to PNG when they have transparency, otherwise to high-quality JPG.' },
+      { q: 'Are my photos compressed?', a: 'JPG and PNG files are copied into the PDF exactly as they are. HEIC, WebP, AVIF, GIF and BMP must be converted, because PDF can’t hold them: to PNG when they have transparency, otherwise to high-quality JPG.' },
       { q: 'Can I make one PDF per image?', a: 'This tool makes one PDF from all the images. To get separate files, run it on one image at a time, or split the PDF afterwards with Split PDF.' },
       { q: 'What about animated GIFs?', a: 'Only the first frame is used.' },
     ],
@@ -318,6 +323,42 @@ export const LANDINGS: Landing[] = [
     highlights: ['PNGs are embedded losslessly, with their transparency.', 'Choose A4, US Letter or pages the size of each screenshot.'],
     faq: [PRIVACY_FAQ, BATCH_FAQ],
     related: ['images-to-pdf', 'jpg-to-pdf', 'merge-pdf'],
+  },
+  {
+    slug: 'heic-to-pdf',
+    opId: 'pdf.from-images',
+    title: 'HEIC to PDF',
+    description: 'Turn iPhone HEIC photos into a PDF in your browser, without uploading them. Photos come out upright, one per page, on A4, Letter or pages the size of each photo.',
+    inputLabel: 'HEIC photos',
+    accept: ACCEPT.heic,
+    highlights: [
+      'Reads iPhone photos (HEIC/HEIF) on your device, even in browsers that can’t open them.',
+      'One page per photo, in the order shown, upright.',
+      'Camera details and GPS location are not carried into the PDF.',
+    ],
+    faq: [PRIVACY_FAQ, { q: 'Why are my photos converted?', a: 'PDF can’t hold HEIC images, so each photo is embedded as a high-quality JPG.' }],
+    related: ['heic-to-jpg', 'images-to-pdf', 'jpg-to-pdf'],
+  },
+  {
+    slug: 'combine-pdf-and-images',
+    opId: 'pdf.combine',
+    primary: true,
+    title: 'Combine PDFs and images into one PDF',
+    description: 'Put PDFs, scans and photos together in one PDF, in the order you choose, right in your browser. Free and private: nothing is uploaded. PDF pages stay as they are.',
+    inputLabel: 'PDFs and images',
+    accept: `${ACCEPT.pdf},${ACCEPT.image}`,
+    highlights: [
+      'Mix PDFs with JPG, PNG, iPhone HEIC and other images; set the order with the arrows.',
+      'PDF pages are copied unchanged. Each image becomes a page, upright.',
+      'Image pages match the size of the first PDF, or choose A4, US Letter or the image size.',
+      'Keeps the first PDF’s title and author.',
+    ],
+    faq: [
+      PRIVACY_FAQ,
+      { q: 'How do I add a scanned page to a PDF?', a: 'Drop the PDF and the scan (a photo or image) together, put them in order with the arrows, and press Process.' },
+      { q: 'Are images compressed?', a: 'JPG and PNG images are embedded exactly as they are. HEIC, WebP, AVIF, GIF and BMP are converted, because PDF can’t hold them.' },
+    ],
+    related: ['merge-pdf', 'images-to-pdf', 'jpg-to-pdf', 'heic-to-pdf'],
   },
 
   // --- Images --------------------------------------------------------------
@@ -398,6 +439,8 @@ export const LANDINGS: Landing[] = [
   imageConversion('avif', 'png', ['avif-to-jpg', 'webp-to-png', 'convert-images']),
   imageConversion('gif', 'png', ['png-to-jpg', 'convert-images']),
   imageConversion('bmp', 'png', ['png-to-jpg', 'convert-images']),
+  imageConversion('heic', 'jpeg', ['heic-to-png', 'heic-to-pdf', 'compress-images']),
+  imageConversion('heic', 'png', ['heic-to-jpg', 'heic-to-pdf', 'convert-images']),
 
   // --- Archives ------------------------------------------------------------
   {

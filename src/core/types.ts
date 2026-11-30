@@ -23,6 +23,8 @@ export type FileKind =
   | 'gif'
   | 'bmp'
   | 'avif'
+  /** HEIC/HEIF photos, as iPhones take them (HEVC in a HEIF container). Read only. */
+  | 'heic'
   | 'zip'
   /** Excel workbook (Office Open XML). A ZIP inside, recognised by its xl/workbook.xml part. */
   | 'xlsx'
@@ -35,7 +37,7 @@ export type FileKind =
   | 'unknown';
 
 export const ALL_KINDS = [
-  'pdf', 'png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'zip', 'xlsx', 'csv', 'json', 'xml', 'yaml', 'text', 'unknown',
+  'pdf', 'png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic', 'zip', 'xlsx', 'csv', 'json', 'xml', 'yaml', 'text', 'unknown',
 ] as const satisfies readonly FileKind[];
 
 /** Structured data formats the data module converts between. */
@@ -49,7 +51,7 @@ export type DataKind = (typeof DATA_KINDS)[number];
 export const DYNAMIC = 'dynamic' as const;
 export type OutputKind = FileKind | typeof DYNAMIC;
 
-export const IMAGE_KINDS = ['png', 'jpeg', 'webp', 'gif', 'bmp', 'avif'] as const satisfies readonly FileKind[];
+export const IMAGE_KINDS = ['png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic'] as const satisfies readonly FileKind[];
 export type ImageKind = (typeof IMAGE_KINDS)[number];
 
 /** Image formats the studio can write (PNG/JPEG/WebP via canvas or WASM; AVIF via WASM only). */
@@ -170,6 +172,13 @@ export interface OperationDef {
   cardinality: Cardinality;
   /** Minimum number of inputs for one invocation (merge needs 2). */
   minInputs?: number;
+  /**
+   * Narrows when the operation is suggested for dropped files, for one that
+   * would otherwise crowd out a better fit (Combine into one PDF is offered
+   * for a mix of PDFs and images, not for PDFs alone, where Merge PDFs is
+   * the tool). It stays available on its own page and in recipes.
+   */
+  suggestWhen?: (kinds: readonly FileKind[]) => boolean;
   params: readonly ParamDef[];
   /**
    * The output kind for a given input kind, used to type-check recipes

@@ -8,6 +8,7 @@ const MIME: Record<FileKind, string> = {
   gif: 'image/gif',
   bmp: 'image/bmp',
   avif: 'image/avif',
+  heic: 'image/heic',
   zip: 'application/zip',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   csv: 'text/csv',
@@ -26,6 +27,7 @@ const EXTENSION: Record<FileKind, string> = {
   gif: 'gif',
   bmp: 'bmp',
   avif: 'avif',
+  heic: 'heic',
   zip: 'zip',
   xlsx: 'xlsx',
   csv: 'csv',
@@ -63,10 +65,28 @@ export function detectKindFromBytes(bytes: Uint8Array): FileKind {
   if (ascii(bytes, 0, 4) === 'RIFF' && ascii(bytes, 8, 4) === 'WEBP') return 'webp';
   if (ascii(bytes, 0, 6) === 'GIF87a' || ascii(bytes, 0, 6) === 'GIF89a') return 'gif';
   if (ascii(bytes, 0, 2) === 'BM' && bytes.length >= 26) return 'bmp';
-  if (ascii(bytes, 4, 4) === 'ftyp') {
-    const brand = ascii(bytes, 8, 4);
-    if (brand === 'avif' || brand === 'avis') return 'avif';
-  }
+  if (ascii(bytes, 4, 4) === 'ftyp') return heifKind(bytes);
+  return 'unknown';
+}
+
+/** HEVC-coded HEIF brands: iPhone photos ("heic"), bursts and sequences. */
+const HEIC_BRANDS = new Set(['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'hevm', 'hevs']);
+const AVIF_BRANDS = new Set(['avif', 'avis']);
+
+/**
+ * AVIF and HEIC share the HEIF container ("ftyp" box). The major brand
+ * usually says which; files with a generic major brand ("mif1", "msf1")
+ * say it among their compatible brands.
+ */
+function heifKind(bytes: Uint8Array): FileKind {
+  const size = Math.min(bytes.length, new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0));
+  const major = ascii(bytes, 8, 4);
+  const compatible: string[] = [];
+  for (let o = 16; o + 4 <= size; o += 4) compatible.push(ascii(bytes, o, 4));
+  if (AVIF_BRANDS.has(major)) return 'avif';
+  if (HEIC_BRANDS.has(major)) return 'heic';
+  if (compatible.some((b) => AVIF_BRANDS.has(b))) return 'avif';
+  if (compatible.some((b) => HEIC_BRANDS.has(b))) return 'heic';
   return 'unknown';
 }
 
