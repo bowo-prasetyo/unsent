@@ -67,14 +67,23 @@ function pdfjsData(): Plugin {
   };
 }
 
+/**
+ * HEIC_DECODER=libheif builds include libheif/libde265 (LGPL-3.0) as a HEIC
+ * decoder for browsers that can't decode HEVC themselves. The default build
+ * ships no HEVC decoder: HEIC photos are decoded by the browser (Safari, or
+ * WebCodecs in Chrome and Edge). See README, "HEIC and patents".
+ */
+const HEIC_DECODER = process.env.HEIC_DECODER === 'libheif' ? 'libheif' : 'platform';
+
 /** libheif-js's version: the HEIC decoder is served from a folder named after it. */
 const LIBHEIF_JS_VERSION: string = JSON.parse(readFileSync(new URL('./node_modules/libheif-js/package.json', import.meta.url), 'utf8')).version;
 
 /**
  * Copies files that are served as they are, not bundled:
- * - libheif-js's pre-built HEIC decoder (LGPL-3.0), byte for byte and apart
- *   from Unsent's code, so it can be replaced (see THIRD_PARTY_NOTICES.md),
- *   with its licence texts. It is loaded by URL from src/modules/image/heic.ts.
+ * - In HEIC_DECODER=libheif builds only: libheif-js's pre-built HEIC decoder
+ *   (LGPL-3.0), byte for byte and apart from Unsent's code, so it can be
+ *   replaced (see THIRD_PARTY_NOTICES.md), with its licence texts. It is
+ *   loaded by URL from src/modules/image/heic.ts.
  * - THIRD_PARTY_NOTICES.md, as third-party-notices.txt, linked from the Licences page.
  */
 function servedAsIs(): Plugin {
@@ -83,11 +92,13 @@ function servedAsIs(): Plugin {
     apply: 'build',
     generateBundle() {
       const root = new URL('./', import.meta.url);
-      const vendor = `assets/vendor/libheif-js-${LIBHEIF_JS_VERSION}`;
-      // ".js", not ".mjs": static hosts serve .js with a JavaScript type, which module imports require.
-      this.emitFile({ type: 'asset', fileName: `${vendor}/libheif-bundle.js`, source: readFileSync(new URL('node_modules/libheif-js/libheif-wasm/libheif-bundle.mjs', root)) });
-      this.emitFile({ type: 'asset', fileName: `${vendor}/LICENSE.txt`, source: readFileSync(new URL('node_modules/libheif-js/libheif-wasm/LICENSE', root)) });
-      this.emitFile({ type: 'asset', fileName: `${vendor}/LICENSE-libheif-js.txt`, source: readFileSync(new URL('node_modules/libheif-js/LICENSE', root)) });
+      if (HEIC_DECODER === 'libheif') {
+        const vendor = `assets/vendor/libheif-js-${LIBHEIF_JS_VERSION}`;
+        // ".js", not ".mjs": static hosts serve .js with a JavaScript type, which module imports require.
+        this.emitFile({ type: 'asset', fileName: `${vendor}/libheif-bundle.js`, source: readFileSync(new URL('node_modules/libheif-js/libheif-wasm/libheif-bundle.mjs', root)) });
+        this.emitFile({ type: 'asset', fileName: `${vendor}/LICENSE.txt`, source: readFileSync(new URL('node_modules/libheif-js/libheif-wasm/LICENSE', root)) });
+        this.emitFile({ type: 'asset', fileName: `${vendor}/LICENSE-libheif-js.txt`, source: readFileSync(new URL('node_modules/libheif-js/LICENSE', root)) });
+      }
       this.emitFile({ type: 'asset', fileName: 'third-party-notices.txt', source: readFileSync(new URL('THIRD_PARTY_NOTICES.md', root)) });
     },
   };
@@ -206,9 +217,9 @@ function prerenderPages(): Plugin {
 export default defineConfig({
   base: BASE,
   plugins: [react(), contentSecurityPolicy(), pdfjsData(), servedAsIs(), offlineServiceWorker(), prerenderPages()],
-  define: { __LIBHEIF_JS_VERSION__: JSON.stringify(LIBHEIF_JS_VERSION) },
+  define: { __LIBHEIF_JS_VERSION__: JSON.stringify(LIBHEIF_JS_VERSION), __HEIC_DECODER__: JSON.stringify(HEIC_DECODER) },
   worker: { format: 'es' },
-  build: { target: 'es2022', sourcemap: true },
+  build: { target: 'es2022', sourcemap: true, outDir: process.env.OUT_DIR ?? 'dist' },
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',

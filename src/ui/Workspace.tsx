@@ -86,6 +86,22 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
   }, [tool, preset]);
 
   const kinds = items.map((i) => i.file.kind);
+
+  // HEIC photos open only where the browser can decode HEVC (or this build includes a decoder):
+  // say so when they are added, not only when a run fails.
+  const hasHeic = kinds.includes('heic');
+  const [heicUnsupported, setHeicUnsupported] = useState<string | null>(null);
+  useEffect(() => {
+    if (!hasHeic) return setHeicUnsupported(null);
+    let live = true;
+    void import('../modules/image/heicSupport').then(async (m) => {
+      const ok = await m.canOpenHeic();
+      if (live) setHeicUnsupported(ok ? null : m.HEIC_UNSUPPORTED);
+    });
+    return () => {
+      live = false;
+    };
+  }, [hasHeic]);
   const checks = useMemo(() => checkRecipe(registry, steps, kinds), [steps, kinds.join()]);
   const finalKinds: OutputKind[] = steps.length ? (checks[checks.length - 1]?.outputKinds ?? []) : [...new Set(kinds)];
   const recipeOk = steps.length > 0 && checks.every((c) => c.ok);
@@ -349,6 +365,11 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
             </ul>
             <DropZone onFiles={addFiles} compact accept={accept} />
           </>
+        )}
+        {heicUnsupported && (
+          <p className="notice notice-warn" role="status" data-testid="heic-unsupported">
+            {heicUnsupported}
+          </p>
         )}
         {skipped.length > 0 && (
           <p className="notice notice-warn" role="status">

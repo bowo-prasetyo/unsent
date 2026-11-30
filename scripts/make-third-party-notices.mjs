@@ -29,6 +29,7 @@ export const REPOSITORY = 'https://github.com/bowo-prasetyo/files';
  * - version + pinnedTo: a component compiled into package `pinnedTo.npm`, checked at that package's version.
  * - texts: licence files, relative to the repository root.
  * - partOf: the component that bundles it.
+ * - onlyWith: a build setting the component depends on (HEIC_DECODER=libheif).
  */
 const CATALOGUE = [
   // --- Interface ---
@@ -182,6 +183,7 @@ const CATALOGUE = [
     license: 'LGPL-3.0',
     source: 'https://github.com/catdad-experiments/libheif-js/tree/v1.23.5',
     usedFor: 'Reading HEIC photos (see “HEIC decoder” below)',
+    onlyWith: 'HEIC_DECODER=libheif',
     texts: ['node_modules/libheif-js/LICENSE'],
   },
   {
@@ -192,6 +194,7 @@ const CATALOGUE = [
     source: 'https://github.com/strukturag/libheif/tree/v1.23.5',
     usedFor: 'Reading HEIC photos',
     partOf: 'libheif-js',
+    onlyWith: 'HEIC_DECODER=libheif',
     note: 'Version as reported by the compiled library itself (heif_get_version).',
     texts: ['node_modules/libheif-js/libheif-wasm/LICENSE'],
   },
@@ -203,6 +206,7 @@ const CATALOGUE = [
     source: 'https://github.com/strukturag/libde265/tree/v1.0.15',
     usedFor: 'Reading HEIC photos (HEVC decoding)',
     partOf: 'libheif-js',
+    onlyWith: 'HEIC_DECODER=libheif',
     note: 'Copyright struktur AG, Dirk Farin and contributors. Version as found in the compiled library. libheif-js ships no separate licence file for it; libde265 is licensed under the same LGPL-3.0 (with GPL-3.0), whose text is given for libheif above. HEVC decoding may be covered by patents in some countries; see the README.',
     texts: [],
   },
@@ -240,7 +244,15 @@ function resolved() {
 
 /** The summary for the Licences page. */
 export function summary() {
-  return resolved().map(({ name, version, license, source, usedFor, partOf }) => ({ name, version, license, source, usedFor, ...(partOf ? { partOf } : {}) }));
+  return resolved().map(({ name, version, license, source, usedFor, partOf, onlyWith }) => ({
+    name,
+    version,
+    license,
+    source,
+    usedFor,
+    ...(partOf ? { partOf } : {}),
+    ...(onlyWith ? { onlyWith } : {}),
+  }));
 }
 
 const fence = (text) => `~~~~text\n${text.replace(/\s+$/, '')}\n~~~~`;
@@ -256,16 +268,16 @@ export function notices() {
     '',
   );
   out.push('| Component | Version | Licence | Part of | Source |', '|---|---|---|---|---|');
-  for (const c of items) out.push(`| ${c.name} | ${c.version} | ${c.license} | ${c.partOf ?? ''} | ${c.source} |`);
+  for (const c of items) out.push(`| ${c.name}${c.onlyWith ? ` (only in ${c.onlyWith} builds)` : ''} | ${c.version} | ${c.license} | ${c.partOf ?? ''} | ${c.source} |`);
   out.push('');
-  out.push('## HEIC decoder (LGPL-3.0)', '');
+  out.push('## HEIC decoder (LGPL-3.0, optional)', '');
   out.push(
-    'libheif and libde265 are licensed under the GNU Lesser General Public License 3.0. Unsent uses them through libheif-js, whose pre-built file `libheif-wasm/libheif-bundle.mjs` is served **unmodified** at `assets/vendor/libheif-js-<version>/libheif-bundle.js`, separate from Unsent’s own code, and loaded only when a HEIC photo is opened in a browser that cannot decode HEIC itself. To use a modified version, replace that file with your own build of libheif-js that has the same interface (a default export returning `{ HeifDecoder }`). The corresponding source code is at the links above for the exact versions used.',
+    'The default build includes no HEIC decoder: HEIC photos are decoded by the browser itself (Safari, or the platform’s HEVC decoder through WebCodecs in Chrome and Edge). Builds made with `HEIC_DECODER=libheif` also include libheif and libde265, licensed under the GNU Lesser General Public License 3.0, through libheif-js: its pre-built file `libheif-wasm/libheif-bundle.mjs` is served **unmodified** at `assets/vendor/libheif-js-<version>/libheif-bundle.js`, separate from Unsent’s own code, and loaded only when a HEIC photo is opened in a browser that cannot decode it otherwise. To use a modified version, replace that file with your own build of libheif-js that has the same interface (a default export returning `{ HeifDecoder }`). The corresponding source code is at the links above for the exact versions used. HEVC decoding may be covered by patents; see the README.',
     '',
   );
   const seen = new Map();
   for (const c of items) {
-    out.push('---', '', `## ${c.name} ${c.version}`, '', `Licence: ${c.license}. Source: ${c.source}${c.partOf ? `. Part of ${c.partOf}.` : ''}`, '');
+    out.push('---', '', `## ${c.name} ${c.version}`, '', `Licence: ${c.license}. Source: ${c.source}${c.partOf ? `. Part of ${c.partOf}.` : ''}${c.onlyWith ? ` Only in ${c.onlyWith} builds.` : ''}`, '');
     if (c.note) out.push(c.note, '');
     for (const t of c.texts) {
       const text = read(t);

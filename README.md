@@ -37,13 +37,23 @@ Live at https://bowo-prasetyo.github.io/files/
 
 ## HEIC and patents
 
-Unsent reads iPhone photos (HEIC). Most browsers can't decode HEIC, so the site ships a decoder: **libheif 1.23.5** and **libde265 1.0.15**, compiled to WebAssembly by **libheif-js 1.23.5** ([libheif source](https://github.com/strukturag/libheif/tree/v1.23.5), [libde265 source](https://github.com/strukturag/libde265/tree/v1.0.15), [libheif-js source](https://github.com/catdad-experiments/libheif-js/tree/v1.23.5)). If you fork, package or host Unsent, this is what you are shipping:
+Unsent reads iPhone photos (HEIC). HEIC photos are compressed with HEVC, a video format covered by patents held by several patent pools and companies, in some countries.
 
-- **Licence: LGPL-3.0.** The decoder is not bundled with Unsent's code. The build copies libheif-js's file unmodified to `assets/vendor/libheif-js-<version>/libheif-bundle.js`, with its licence texts, and loads it by URL only when a HEIC photo is opened in a browser that can't read HEIC itself (every browser but Safari). Replacing that file with another build of libheif-js swaps the decoder. The source links above, and the notices, must stay with what you distribute.
-- **Patents: HEVC.** HEIC photos are compressed with HEVC, which is covered by patents held by several patent pools and companies, in some countries. A licence for those patents is not included with libde265, Unsent or this repository. The risk is usually considered low for free, non-commercial software, but that is your call to make. Patents last into the early 2030s.
-- **To ship without the decoder**, leave `libheif-bundle.js` out of the build (the `servedAsIs` plugin in `vite.config.ts`). HEIC photos then open in Safari only; elsewhere they fail with a message naming the file.
+**The default build ships no HEVC decoder.** HEIC photos are decoded by the browser, on the user's device, with decoders the platform vendor provides and licenses:
 
-Using a platform's own HEVC decoder instead (WebCodecs in Chrome and Edge) is planned, so that the default build ships no HEVC decoder.
+1. the browser's own image decoder (Safari);
+2. its HEVC video decoder, through WebCodecs: Chrome and Edge use the operating system's or the hardware's decoder, on most Mac, Windows and Android devices (`src/modules/image/webcodecsHeic.ts` reads the HEIF container and decodes each tile).
+
+Where neither is available (Firefox; Chromium on Linux; some older systems), the page says so as soon as a HEIC photo is added, and suggests Safari, Chrome or Edge, or setting an iPhone to take JPEG photos.
+
+**Optional: `HEIC_DECODER=libheif`.** Building with this setting adds a decoder for those browsers: **libheif 1.23.5** and **libde265 1.0.15**, compiled to WebAssembly by **libheif-js 1.23.5** ([libheif source](https://github.com/strukturag/libheif/tree/v1.23.5), [libde265 source](https://github.com/strukturag/libde265/tree/v1.0.15), [libheif-js source](https://github.com/catdad-experiments/libheif-js/tree/v1.23.5)). If you choose it, this is what you are shipping:
+
+- **Licence: LGPL-3.0.** The decoder is not bundled with Unsent's code. The build copies libheif-js's file unmodified to `assets/vendor/libheif-js-<version>/libheif-bundle.js`, with its licence texts, and loads it by URL only when a HEIC photo can't be decoded otherwise. Replacing that file with another build of libheif-js swaps the decoder. The source links above, and the notices, must stay with what you distribute.
+- **Patents: HEVC.** A licence for the HEVC patents is not included with libde265, Unsent or this repository. The risk is usually considered low for free, non-commercial software, but that is your call to make. The patents last into the early 2030s.
+
+```bash
+HEIC_DECODER=libheif npm run build
+```
 
 ## Development
 
@@ -66,6 +76,8 @@ npm run e2e
 `npm run e2e` builds the app and runs Playwright against the production build. The first time, run `npx playwright install chromium`.
 
 After adding or updating a dependency, run `node scripts/make-third-party-notices.mjs` to regenerate `THIRD_PARTY_NOTICES.md` and the Licences page data; the tests fail until it is current, and the end-to-end tests fail if the build includes a package the notices don't list.
+
+The HEIC tests check the WebCodecs path against libheif, with ffmpeg standing in for the browser's HEVC decoder; they are skipped if ffmpeg is not installed. `npm run e2e` builds and tests two variants: the default build, and a `HEIC_DECODER=libheif` build (`*.libheif.spec.ts`).
 
 Some unit tests use Python's openpyxl as an independent check of XLSX files (our output, and the real-world workbooks); they are skipped if openpyxl is not installed (`pip install openpyxl`). `scripts/make-xlsx-fixtures.py` regenerates the synthetic XLSX fixtures, and `scripts/make-heic-fixtures.py` the synthetic HEIC photos (needs pillow-heif). Real-world sample files live in `test/corpus/` (see its README) and are tested by `src/corpus.test.ts` and `e2e/corpus.spec.ts`.
 

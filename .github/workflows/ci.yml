@@ -27,9 +27,14 @@ jobs:
           python-version: '3.12'
       - run: python3 -m pip install openpyxl==3.1.5
       - run: python3 -I -c "import openpyxl; print('openpyxl', openpyxl.__version__)"
+      # ffmpeg decodes HEVC independently, standing in for the browser's decoder when the WebCodecs
+      # HEIC path is checked against libheif (see src/modules/image/heif.test.ts).
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
+      - run: ffmpeg -hide_banner -decoders | grep -w hevc
       - run: npm test
         env:
           REQUIRE_OPENPYXL: '1'
+          REQUIRE_FFMPEG: '1'
       - run: npm run build
 
   e2e:

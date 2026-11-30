@@ -45,6 +45,9 @@ export const PRIVACY_FAQ: FaqItem = {
   a: 'No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline.',
 };
 
+/** Where HEIC photos open: the default build relies on the browser's decoder (README, "HEIC and patents"). */
+const HEIC_FAQ: FaqItem = { q: 'Which browsers can open HEIC photos?', a: 'HEIC photos are decoded by your browser’s own decoder, on your device: Safari, and Chrome or Edge on most Mac, Windows and Android devices. Firefox can’t yet. If yours can’t, the page says so as soon as you add a photo. On an iPhone you can also take photos as JPEG: Settings → Camera → Formats → Most Compatible.' };
+
 const BATCH_FAQ: FaqItem = {
   q: 'Can I process many files at once?',
   a: 'Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP.',
@@ -167,7 +170,7 @@ function imageNotes(from: ImageFrom, to: ImageTo): string[] {
   if (to === 'avif') notes.push('AVIF is usually the smallest of all at similar quality, and keeps transparency. Encoding takes a few seconds per photo.');
   if (from === 'gif') notes.push('Animated GIFs are converted using their first frame.');
   if (from === 'heic') {
-    notes.push('Reads iPhone photos (HEIC/HEIF). Most browsers can’t open them, so they are decoded on your device with libheif, compiled to WebAssembly.');
+    notes.push('Reads iPhone photos (HEIC/HEIF) with your browser’s own decoder: Safari, and Chrome or Edge on most Mac, Windows and Android devices.');
     notes.push('Photos come out upright. Camera details and GPS location are not carried over.');
   }
   if (from === 'jpeg' && to === 'jpeg') notes.push('EXIF and colour profile are kept unless you choose to remove them.');
@@ -197,6 +200,7 @@ function imageConversion(from: ImageFrom, to: ImageTo, related: string[]): Landi
             ? 'Converting to PNG adds no further loss. Any quality already lost in the original stays lost.'
             : `${T} is a lossy format. At the default quality of 80% the difference is rarely visible; raise it for maximum fidelity.`,
       },
+      ...(from === 'heic' ? [HEIC_FAQ] : []),
       BATCH_FAQ,
     ],
     related,
@@ -332,11 +336,11 @@ export const LANDINGS: Landing[] = [
     inputLabel: 'HEIC photos',
     accept: ACCEPT.heic,
     highlights: [
-      'Reads iPhone photos (HEIC/HEIF) on your device, even in browsers that can’t open them.',
+      'Reads iPhone photos (HEIC/HEIF) with your browser’s own decoder: Safari, and Chrome or Edge on most Mac, Windows and Android devices.',
       'One page per photo, in the order shown, upright.',
       'Camera details and GPS location are not carried into the PDF.',
     ],
-    faq: [PRIVACY_FAQ, { q: 'Why are my photos converted?', a: 'PDF can’t hold HEIC images, so each photo is embedded as a high-quality JPG.' }],
+    faq: [PRIVACY_FAQ, HEIC_FAQ, { q: 'Why are my photos converted?', a: 'PDF can’t hold HEIC images, so each photo is embedded as a high-quality JPG.' }],
     related: ['heic-to-jpg', 'images-to-pdf', 'jpg-to-pdf'],
   },
   {
