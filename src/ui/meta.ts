@@ -85,6 +85,14 @@ export function pageMeta(route: Route, siteUrl = ''): PageMeta {
     // Personal and empty until the browser fills it: never indexed.
     return { title: `Your library | ${SITE_NAME}`, description: 'Your saved recipes and recent runs, stored in this browser only.', canonicalPath: null, jsonLd: [] };
   }
+  if (route.page === 'licences') {
+    return {
+      title: `Licences and open source | ${SITE_NAME}`,
+      description: `${SITE_NAME} is free software under the Mozilla Public License 2.0. The open-source libraries it includes, their versions, licences and source code.`,
+      canonicalPath: '/licences',
+      jsonLd: [],
+    };
+  }
   return { title: `Page not found | ${SITE_NAME}`, description: HOME_DESCRIPTION, canonicalPath: null, jsonLd: [] };
 }
 

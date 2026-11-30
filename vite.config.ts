@@ -67,6 +67,32 @@ function pdfjsData(): Plugin {
   };
 }
 
+/** libheif-js's version: the HEIC decoder is served from a folder named after it. */
+const LIBHEIF_JS_VERSION: string = JSON.parse(readFileSync(new URL('./node_modules/libheif-js/package.json', import.meta.url), 'utf8')).version;
+
+/**
+ * Copies files that are served as they are, not bundled:
+ * - libheif-js's pre-built HEIC decoder (LGPL-3.0), byte for byte and apart
+ *   from Unsent's code, so it can be replaced (see THIRD_PARTY_NOTICES.md),
+ *   with its licence texts. It is loaded by URL from src/modules/image/heic.ts.
+ * - THIRD_PARTY_NOTICES.md, as third-party-notices.txt, linked from the Licences page.
+ */
+function servedAsIs(): Plugin {
+  return {
+    name: 'served-as-is',
+    apply: 'build',
+    generateBundle() {
+      const root = new URL('./', import.meta.url);
+      const vendor = `assets/vendor/libheif-js-${LIBHEIF_JS_VERSION}`;
+      // ".js", not ".mjs": static hosts serve .js with a JavaScript type, which module imports require.
+      this.emitFile({ type: 'asset', fileName: `${vendor}/libheif-bundle.js`, source: readFileSync(new URL('node_modules/libheif-js/libheif-wasm/libheif-bundle.mjs', root)) });
+      this.emitFile({ type: 'asset', fileName: `${vendor}/LICENSE.txt`, source: readFileSync(new URL('node_modules/libheif-js/libheif-wasm/LICENSE', root)) });
+      this.emitFile({ type: 'asset', fileName: `${vendor}/LICENSE-libheif-js.txt`, source: readFileSync(new URL('node_modules/libheif-js/LICENSE', root)) });
+      this.emitFile({ type: 'asset', fileName: 'third-party-notices.txt', source: readFileSync(new URL('THIRD_PARTY_NOTICES.md', root)) });
+    },
+  };
+}
+
 /** Files left out of the offline precache because only some tools need them; the service worker caches them on first use. */
 const cachedOnFirstUse = (file: string): boolean => {
   // PDF.js loads its small colour-management module for every document, so it is precached.
@@ -76,7 +102,9 @@ const cachedOnFirstUse = (file: string): boolean => {
     file.endsWith('.wasm') ||
     /_mt[.-]/.test(file) ||
     // The HEIC decoder (libheif, 2 MB, with its WebAssembly inside): only for iPhone photos.
-    /^assets\/heic-[\w-]+\.js$/.test(file) ||
+    file.startsWith('assets/vendor/libheif-js-') ||
+    // Licence texts: read rarely.
+    file === 'third-party-notices.txt' ||
     // PDF.js's fonts, character maps and decoders: only some PDFs need them. (PDF.js itself is
     // precached, so page previews work offline like everything else.)
     file.startsWith('assets/pdfjs/')
@@ -177,7 +205,8 @@ function prerenderPages(): Plugin {
 
 export default defineConfig({
   base: BASE,
-  plugins: [react(), contentSecurityPolicy(), pdfjsData(), offlineServiceWorker(), prerenderPages()],
+  plugins: [react(), contentSecurityPolicy(), pdfjsData(), servedAsIs(), offlineServiceWorker(), prerenderPages()],
+  define: { __LIBHEIF_JS_VERSION__: JSON.stringify(LIBHEIF_JS_VERSION) },
   worker: { format: 'es' },
   build: { target: 'es2022', sourcemap: true },
   test: {

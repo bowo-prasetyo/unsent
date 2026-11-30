@@ -1243,3 +1243,53 @@ input[aria-invalid='true'] {
   gap: 8px;
   margin-top: 18px;
 }
+
+/* Licences page */
+.legal {
+  display: grid;
+  gap: 16px;
+}
+.legal .panel p {
+  margin: 0 0 10px;
+}
+.legal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.legal-table th,
+.legal-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 10px 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.legal-table thead th {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.legal-table tbody th {
+  font-weight: 500;
+}
+.legal-part th {
+  padding-left: 14px;
+}
+.legal code {
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+.footer-links {
+  margin-top: 4px;
+}
+.legal .table-scroll {
+  max-height: none;
+  overflow: visible;
+  border: none;
+}
+@media (max-width: 600px) {
+  .legal-table th:nth-child(4),
+  .legal-table td:nth-child(4) {
+    display: none;
+  }
+}
