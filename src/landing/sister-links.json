@@ -1,0 +1,28 @@
+{
+  "$comment": "Pages of Unsaid (the sister app for typed or pasted values) that landing pages here link to, keyed by this app's landing slug. Unsaid keeps the links back in bowo-prasetyo/tools, src/ui/sister-links.json. scripts/check-sister-links.mjs checks both directions in CI (docs/SPEC.md §4.2).",
+  "sister": "Unsaid",
+  "repo": "bowo-prasetyo/tools",
+  "list": "src/ui/sister-links.json",
+  "site": "https://bowo-prasetyo.github.io/tools/",
+  "page": "{slug}",
+  "links": {
+    "csv-to-json": { "slug": "csv-to-json", "title": "CSV to JSON" },
+    "json-to-csv": { "slug": "json-to-csv", "title": "JSON to CSV" },
+    "xml-to-csv": { "slug": "xml-to-csv", "title": "XML to CSV" },
+    "yaml-to-csv": { "slug": "yaml-to-csv", "title": "YAML to CSV" },
+    "xml-to-json": { "slug": "xml-to-json", "title": "XML to JSON" },
+    "json-to-xml": { "slug": "json-to-xml", "title": "JSON to XML" },
+    "yaml-to-json": { "slug": "yaml-to-json", "title": "YAML to JSON" },
+    "json-to-yaml": { "slug": "json-to-yaml", "title": "JSON to YAML" },
+    "csv-to-xml": { "slug": "csv-to-xml", "title": "CSV to XML" },
+    "csv-to-yaml": { "slug": "csv-to-yaml", "title": "CSV to YAML" },
+    "xml-to-yaml": { "slug": "xml-to-yaml", "title": "XML to YAML" },
+    "csv-to-excel": { "slug": "csv-viewer", "title": "CSV viewer", "does": "shows it as a table you can copy straight into a spreadsheet" },
+    "json-to-excel": { "slug": "json-to-table", "title": "JSON to table", "does": "turns it into a table you can copy straight into a spreadsheet" },
+    "json-formatter": { "slug": "json-formatter", "title": "JSON formatter", "does": "formats it as you type" },
+    "json-minifier": { "slug": "json-formatter", "title": "JSON formatter", "does": "minifies it as you type" },
+    "checksum-calculator": { "slug": "hash-generator", "title": "hash generator", "does": "hashes it as you type" },
+    "sha256-checksum": { "slug": "hash-generator", "title": "hash generator", "does": "hashes it as you type" },
+    "md5-checksum": { "slug": "hash-generator", "title": "hash generator", "does": "hashes it as you type" }
+  }
+}

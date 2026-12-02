@@ -106,6 +106,7 @@ const DATA_NOTES: Partial<Record<`${DataFormat}-${DataFormat}`, string[]>> = {
   'xml-csv': ['The repeated element is found automatically (e.g. catalog → book) and each becomes a row.', 'Attributes become "@name" columns.'],
   'csv-yaml': ['Each row becomes a YAML mapping keyed by the header row.', 'Values are typed per column, so ZIP codes keep their leading zeros.'],
   'yaml-csv': ['Lists of mappings become rows; nested values are flattened into dotted columns.'],
+  'xml-yaml': ['Attributes become "@name" keys and repeated elements become lists.', 'Codes with leading zeros, such as ZIP codes and ISBNs, are quoted, so they stay text.'],
   'xlsx-csv': [
     'Values come out as Excel shows them: 0.1+0.2 is 0.3, dates are ISO dates like 2024-03-01.',
     'Text cells keep leading zeros. Formulas give their last calculated result.',
@@ -538,7 +539,7 @@ export const LANDINGS: Landing[] = [
   },
   dataConversion('csv', 'json', ['json-to-csv', 'csv-to-xml', 'csv-to-yaml', 'json-formatter']),
   dataConversion('json', 'csv', ['csv-to-json', 'json-to-xml', 'json-to-yaml', 'json-formatter']),
-  dataConversion('xml', 'json', ['json-to-xml', 'xml-to-csv', 'json-formatter']),
+  dataConversion('xml', 'json', ['json-to-xml', 'xml-to-csv', 'xml-to-yaml', 'json-formatter']),
   dataConversion('json', 'xml', ['xml-to-json', 'csv-to-xml', 'json-to-csv']),
   dataConversion('yaml', 'json', ['json-to-yaml', 'yaml-to-csv', 'json-formatter']),
   dataConversion('json', 'yaml', ['yaml-to-json', 'csv-to-yaml', 'json-to-csv']),
@@ -546,6 +547,7 @@ export const LANDINGS: Landing[] = [
   dataConversion('xml', 'csv', ['csv-to-xml', 'xml-to-json']),
   dataConversion('csv', 'yaml', ['yaml-to-csv', 'csv-to-json']),
   dataConversion('yaml', 'csv', ['csv-to-yaml', 'yaml-to-json']),
+  dataConversion('xml', 'yaml', ['xml-to-json', 'yaml-to-json', 'xml-to-csv']),
   {
     slug: 'json-formatter',
     opId: 'data.convert',

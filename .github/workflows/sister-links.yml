@@ -1,0 +1,34 @@
+name: Sister links
+
+# Checks the links between Unsent and Unsaid, the sister app for typed or pasted values
+# (scripts/check-sister-links.mjs, docs/SPEC.md §4.2).
+# - Inbound (fails pull requests): every page Unsaid links to here, as listed
+#   on Unsaid's main branch, is a page in this build. Renaming or removing one
+#   fails here before it merges.
+# - Outbound: every page linked here is in Unsaid's live sitemap. A link can
+#   name a page Unsaid has not deployed yet, so on pull requests and pushes this
+#   only warns; the daily run fails, and catches a page Unsaid removed later.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '43 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run sister-links -- --outbound ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'error' || 'warn' }}

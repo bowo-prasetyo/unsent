@@ -107,4 +107,16 @@ describe('links to Unsaid', () => {
     }
     expect(unsaidPage('json-to-csv')).toBe(`${UNSAID_URL}json-to-csv`);
   });
+
+  it('are described well enough for scripts/check-sister-links.mjs to check them in both apps', async () => {
+    const SISTER = (await import('./sister-links.json')).default;
+    expect(SISTER.sister).toBe('Unsaid');
+    expect(SISTER.repo).toBe('bowo-prasetyo/tools');
+    expect(SISTER.list).toMatch(/\.json$/);
+    expect(SISTER.site).toMatch(/^https:\/\/.+\/$/);
+    expect(SISTER.page).toContain('{slug}');
+    for (const [slug, page] of Object.entries(SISTER.links)) {
+      expect(Object.keys(page).every((k) => ['slug', 'title', 'does'].includes(k)), slug).toBe(true);
+    }
+  });
 });
