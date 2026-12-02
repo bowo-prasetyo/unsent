@@ -96,3 +96,15 @@ describe('page metadata', () => {
     expect(local).toContain('<meta name="twitter:card" content="summary" />');
   });
 });
+
+describe('links to Unsaid', () => {
+  it('come from landing pages that exist, and go to Unsaid page slugs', async () => {
+    const { UNSAID_PAGES, UNSAID_URL, unsaidPage } = await import('./sister');
+    for (const [slug, page] of Object.entries(UNSAID_PAGES)) {
+      expect(landingBySlug(slug), slug).toBeDefined();
+      expect(page.slug, slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      expect(page.title.length, slug).toBeGreaterThan(0);
+    }
+    expect(unsaidPage('json-to-csv')).toBe(`${UNSAID_URL}json-to-csv`);
+  });
+});
