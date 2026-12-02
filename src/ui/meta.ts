@@ -83,7 +83,7 @@ export function pageMeta(route: Route, siteUrl = ''): PageMeta {
   }
   if (route.page === 'library') {
     // Personal and empty until the browser fills it: never indexed.
-    return { title: `Your library | ${SITE_NAME}`, description: 'Your saved recipes and recent runs, stored in this browser only.', canonicalPath: null, jsonLd: [] };
+    return { title: `Your library | ${SITE_NAME}`, description: 'Your saved workflows and recent runs, stored in this browser only.', canonicalPath: null, jsonLd: [] };
   }
   if (route.page === 'licences') {
     return {

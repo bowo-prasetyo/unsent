@@ -12,7 +12,7 @@ Unsent (formerly Universal File Studio) is a browser application that handles co
 
 1. **Private.** Files never leave the device, and this can be checked (§6).
 2. **Batch.** One operation over hundreds of files, limited only by the device.
-3. **Repeatable.** Steps chained into saved recipes that the user runs again.
+3. **Repeatable.** Steps chained into saved workflows that the user runs again.
 
 ## 2. Goals and non-goals
 
@@ -35,7 +35,7 @@ Unsent (formerly Universal File Studio) is a browser application that handles co
 |---|---|---|
 | **Searcher** (most traffic) | Googles "merge pdf", lands on `/tools/pdf.merge` | Merges in under 30 s. Sees that nothing was uploaded. Notices the other tools. |
 | **Batch worker** | Has 100 product photos for a web shop | Drops them all, loads "Web-ready photos", downloads a ZIP |
-| **Repeat user** | Does the same conversion every week | Saves a recipe once and reruns it in two clicks |
+| **Repeat user** | Does the same conversion every week | Saves a workflow once and reruns it in two clicks |
 | **Privacy-sensitive** (legal, HR, medical) | Handles contracts and IDs | Can verify that no request leaves the device. Can strip EXIF/GPS. |
 
 ## 4. Product surface
@@ -66,7 +66,8 @@ Unsent (formerly Universal File Studio) is a browser application that handles co
 - Progress is reported per step and **inside** a running invocation (workers post throttled 0–1 fractions), so one huge file still shows movement. Cancelling stops work in progress and discards it.
 - Output order matches input order. The user can reorder inputs, which matters for merge.
 
-### 4.4 Recipes (visual workflow)
+### 4.4 Workflows (recipes in the code)
+- **The word people see is "workflow"**, the same as in Unsaid, the sister app ("Save workflow", "Load workflow…", "Saved workflows"). The code and storage keep "recipe" (`checkRecipe`, the IndexedDB store `recipes`, the export format `file-studio-recipes`), so workflows saved or exported before the rename keep working; this section uses "recipe" in that sense.
 - A recipe is a **linear** list of `{ opId, params }` steps, serialisable as JSON.
 - Recipes are **type-checked before running** (`checkRecipe`). Each step must accept every kind of file the previous step can produce. Errors appear on the step that is wrong, and Run stays disabled.
 - After a step whose outputs are `dynamic` (Extract ZIP), only universal operations can follow, so "Extract → Rename → Create ZIP" is valid. To work on extracted files by type, "Use as new input" re-enters them with their detected kinds.
@@ -140,7 +141,7 @@ Adding a feature means writing an `OperationDef` and registering it in `src/modu
 
 ### 5.3 Storage
 - **Library** (`ui/storage/library.ts`): IndexedDB database `file-studio` with stores `recipes`, `history` (indexed by time) and `settings`. It uses a small promise wrapper with no dependency, and change notifications go to this tab and others via BroadcastChannel.
-  - *Recipes:* save, rename, delete and use, on the **Library** page (`/library`) and from the recipe menu. Export/import as a JSON file (`file-studio-recipes`, version 1), because nothing syncs by design. Imported files are untrusted: each step must name a registered operation and pass parameter validation, unknown settings are dropped, and rejected recipes are listed with the reason.
+  - *Recipes (shown as workflows):* save, rename, delete and use, on the **Library** page (`/library`) and from the workflow menu. Export/import as a JSON file (`file-studio-recipes`, version 1), because nothing syncs by design. Imported files are untrusted: each step must name a registered operation and pass parameter validation, unknown settings are dropped, and rejected recipes are listed with the reason.
   - *History:* each run records its steps and settings, step titles, input count/kinds/bytes, **up to five file names**, output count/bytes, failures, status and duration, **never file contents**. The newest 200 runs are kept. "Use these settings" reopens a run's recipe in the studio. History can be turned off (new runs aren't recorded) and cleared.
   - *Migration:* recipes saved in `localStorage` by earlier versions are moved into IndexedDB on first start, and the old key is removed.
   - *Fallback:* where IndexedDB can't be opened (some private-browsing modes), an in-memory library is used and the page says nothing will be kept.

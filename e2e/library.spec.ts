@@ -16,10 +16,10 @@ const storedSettings = (page: Page) =>
 
 /** Save the current steps as a recipe through the in-page name form. */
 async function saveRecipe(page: Page, name: string) {
-  await page.getByRole('button', { name: 'Save recipe' }).click();
-  const form = page.getByRole('form', { name: 'Recipe name' });
-  await expect(form.getByRole('textbox', { name: 'Recipe name' })).toBeFocused();
-  await form.getByRole('textbox', { name: 'Recipe name' }).fill(name);
+  await page.getByRole('button', { name: 'Save workflow' }).click();
+  const form = page.getByRole('form', { name: 'Workflow name' });
+  await expect(form.getByRole('textbox', { name: 'Workflow name' })).toBeFocused();
+  await form.getByRole('textbox', { name: 'Workflow name' }).fill(name);
   await form.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(form).toHaveCount(0);
 }
@@ -29,14 +29,14 @@ test.describe('library: saved recipes', () => {
     const errors = collectErrors(page);
     await page.goto('./');
     await addFiles(page, [{ name: 'a.png', mimeType: 'image/png', buffer: await makeImage(page, 40, 30, 'image/png') }]);
-    await page.getByRole('combobox', { name: 'Load a recipe' }).selectOption({ label: 'Web-ready photos (1920×1080 WebP)' });
+    await page.getByRole('combobox', { name: 'Load a workflow' }).selectOption({ label: 'Web-ready photos (1920×1080 WebP)' });
     await saveRecipe(page, 'My web set');
     await expect(page.getByText('Saved in your library.')).toBeVisible();
 
     await page.reload();
     await page.getByRole('banner').getByRole('link', { name: 'Library' }).click();
     await expect(page).toHaveURL(/\/files\/library$/);
-    const list = page.getByRole('list', { name: 'Saved recipes' });
+    const list = page.getByRole('list', { name: 'Saved workflows' });
     await expect(list).toContainText('My web set');
     await expect(list).toContainText('Resize images → Convert images');
 
@@ -60,7 +60,7 @@ test.describe('library: saved recipes', () => {
     await expect(list).toContainText('Renamed set');
     await page.getByRole('button', { name: 'Delete Renamed set' }).click();
     await page.getByRole('button', { name: 'Yes, delete' }).click();
-    await expect(page.getByText('No saved recipes yet.')).toBeVisible();
+    await expect(page.getByText('No saved workflows yet.')).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -82,10 +82,10 @@ test.describe('library: saved recipes', () => {
     const other = await browser.newContext();
     const page2 = await other.newPage();
     await page2.goto('http://localhost:4173/files/library');
-    await expect(page2.getByText('No saved recipes yet.')).toBeVisible();
+    await expect(page2.getByText('No saved workflows yet.')).toBeVisible();
     await page2.getByTestId('recipes-import').setInputFiles({ name: 'recipes.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(exported)) });
-    await expect(page2.getByText('Imported 1 recipe. Skipped 1: “Evil” (unknown operation "shell.run").')).toBeVisible();
-    await expect(page2.getByRole('list', { name: 'Saved recipes' })).toContainText('Rotate all');
+    await expect(page2.getByText('Imported 1 workflow. Skipped 1: “Evil” (unknown operation "shell.run").')).toBeVisible();
+    await expect(page2.getByRole('list', { name: 'Saved workflows' })).toContainText('Rotate all');
     await other.close();
   });
 
@@ -97,7 +97,7 @@ test.describe('library: saved recipes', () => {
       }
     });
     await page.goto('library');
-    await expect(page.getByRole('list', { name: 'Saved recipes' })).toContainText('Legacy recipe');
+    await expect(page.getByRole('list', { name: 'Saved workflows' })).toContainText('Legacy recipe');
     expect(await page.evaluate(() => localStorage.getItem('file-studio.recipes.v1'))).toBeNull();
   });
 
@@ -107,7 +107,7 @@ test.describe('library: saved recipes', () => {
     const html = await response!.text();
     expect(html).toContain('<h1>Your library</h1>');
     expect(html).toContain('<meta name="robots" content="noindex" />');
-    await expect(page.getByRole('heading', { name: 'Saved recipes' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Saved workflows' })).toBeVisible();
     expect(await (await request.get('sitemap.xml')).text()).not.toContain('library');
     expect(errors).toEqual([]);
   });

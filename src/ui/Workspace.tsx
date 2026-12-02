@@ -380,7 +380,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
 
       <section aria-labelledby="steps-heading" className="panel">
         <div className="panel-head">
-          <h2 id="steps-heading">2. {steps.length > 1 ? 'Recipe' : 'Operation'}</h2>
+          <h2 id="steps-heading">2. {steps.length > 1 ? 'Workflow' : 'Operation'}</h2>
           <RecipeMenu steps={steps} onApply={applyRecipe} disabled={running} />
         </div>
 
@@ -761,13 +761,13 @@ function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: 
       <select
         value=""
         disabled={disabled}
-        aria-label="Load a recipe"
+        aria-label="Load a workflow"
         onChange={(e) => {
           const r = all.find((x) => x.id === e.target.value);
           if (r) onApply(r);
         }}
       >
-        <option value="">Load recipe…</option>
+        <option value="">Load workflow…</option>
         <optgroup label="Presets">
           {PRESET_RECIPES.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
         </optgroup>
@@ -788,7 +788,7 @@ function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: 
           }}
           disabled={disabled || !lib}
         >
-          Save recipe
+          Save workflow
         </button>
       )}
       <a className="btn btn-link" href={withBase('/library')} onClick={onLinkClick}>
@@ -796,7 +796,7 @@ function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: 
       </a>
       {naming && steps.length > 0 && (
         <NameForm
-          label="Recipe name"
+          label="Workflow name"
           initial={steps.map((s) => registry.require(s.opId).title).join(' → ')}
           submitLabel="Save"
           onSubmit={(name) => void save(name)}

@@ -75,7 +75,7 @@ test.describe('batch image recipe', () => {
       })),
     );
     await addFiles(page, files);
-    await page.getByRole('combobox', { name: 'Load a recipe' }).selectOption({ label: 'Web-ready photos (1920×1080 WebP)' });
+    await page.getByRole('combobox', { name: 'Load a workflow' }).selectOption({ label: 'Web-ready photos (1920×1080 WebP)' });
     await expect(page.getByRole('heading', { name: 'Resize images' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Convert images' })).toBeVisible();
     await page.getByRole('button', { name: 'Process 5 files' }).click();
@@ -208,6 +208,6 @@ test('no horizontal scrolling at phone width with a recipe loaded', async ({ pag
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('./');
   await addFiles(page, [{ name: 'a-very-long-file-name-that-should-be-truncated-nicely.png', mimeType: 'image/png', buffer: await makeImage(page, 20, 20, 'image/png') }]);
-  await page.getByRole('combobox', { name: 'Load a recipe' }).selectOption({ index: 1 });
+  await page.getByRole('combobox', { name: 'Load a workflow' }).selectOption({ index: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
