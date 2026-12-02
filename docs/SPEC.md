@@ -25,7 +25,7 @@ Unsent (formerly Universal File Studio) is a browser application that handles co
 
 ### Non-goals (for now)
 - Server-side processing of any kind.
-- Office document conversion (DOCX/XLSX/PPTX ↔ PDF). Doing this well in a browser means shipping LibreOffice compiled to WASM (≈50 MB+). Deferred to a possible desktop build (§10, Phase 4).
+- Office document conversion (DOCX/XLSX/PPTX ↔ PDF). Doing this well in a browser means shipping LibreOffice compiled to WASM (≈50 MB+). Deferred to a possible desktop build (§10, Phase 4). Editing a Word document's text is Intact's job, the family's private .docx editor (§4.2).
 - Full video transcoding. Deferred to Phase 3, behind its own module and fidelity suite.
 - Accounts, cloud sync, collaboration.
 
@@ -58,6 +58,11 @@ Unsent (formerly Universal File Studio) is a browser application that handles co
 - **URLs without redirects:** pages are written as `tools/<slug>.html`, which GitHub Pages serves at `/tools/<slug>` directly. A folder `index.html` would answer with a 301 redirect to `/tools/<slug>/`.
 - **`sitemap.xml`** lists canonical pages only, and **`robots.txt`** points to it. Both need `SITE_URL` at build time; the deploy workflow derives it from the repository.
 - **Links to Unsaid**, the sister app for typed or pasted values ([bowo-prasetyo/unsaid](https://github.com/bowo-prasetyo/unsaid)). A landing page whose task Unsaid does for pasted text (the data conversions, CSV and JSON to Excel, the JSON formatter and minifier, the checksum pages) has a "Pasted text, not a file?" note linking to Unsaid's page for it, and Unsaid's matching pages link back. Every page's footer links to Unsaid. The links are data in `src/landing/sister-links.json` (Unsaid's are in its `src/ui/sister-links.json`), and `scripts/check-sister-links.mjs`, the same script in both repositories, checks them in CI (`.github/workflows/sister-links.yml`): every page Unsaid links to, as listed on Unsaid's main branch, must exist in this build, so renaming or removing one fails the pull request; and every page linked here must be in Unsaid's live sitemap, which warns on pull requests (Unsaid may not have deployed a new page yet) and fails the daily run. To rename a linked page, keep the old one until Unsaid links to the new one.
+- **Handoffs between the family's apps** (`src/family/handoff.ts`). Unsent, Unsaid and [Intact](https://github.com/bowo-prasetyo/intact) share the origin `bowo-prasetyo.github.io`, so a file can go from one to another without being uploaded or stored: the sending app keeps it in memory and opens the receiving app in a new tab with a one-time token in its address (`#receive=<token>`; Intact's `#/?receive=<token>`); the new tab asks for it on the app's BroadcastChannel (`<app>-tabs`) and the sender answers, once, or forgets it after a minute. It is Intact's own protocol between its tabs, so Intact receives unchanged. The sending tab keeps its work.
+    - **Open in Unsaid**: one CSV, JSON, XML or YAML result up to 10 MB opens in Unsaid's CSV viewer, JSON formatter, XML to JSON or YAML to JSON.
+    - **Edit in Intact**: a Word document (`.docx` and its kin, found by their `word/document.xml` part; Unsent itself treats them as ZIPs) gets a note offering Intact, the family's private .docx editor.
+    - **Received**: a file handed over by Unsaid ("Open in Unsent") or Intact (a PDF, picture or data file dropped there) is added to the file list.
+    - Offered only on the family's origin (`VITE_FAMILY_ORIGIN`, set to the local server in the tests): a copy hosted elsewhere shows the links without the buttons. The protocol file is the same in Unsaid; Intact's copy is `src/family.js`.
 - A mistyped slug (e.g. `/tools/csv-json`) gets a 404 with a "Did you mean…" link.
 - Not done yet: localized pages, per-page Open Graph images, and a search box.
 ### 4.3 Batch processing
@@ -352,13 +357,15 @@ Hashing used to rely on WebCrypto, which needs the whole file in one buffer and 
 - *Found and fixed by the corpus:* UTF-8 PDF info crashing split/merge/reorder, the offset-start PDF detected as text, a value hidden under a merged range appearing in Excel output, a JFXX thumbnail surviving metadata removal, and the original photo's EXIF thumbnail carried into resized and cropped copies.
 - *Still wanted:* phone photos (GPS, orientation other than upright, HEIC), workbooks saved by Microsoft Excel, damaged files, PDF/A, CMYK JPEGs, 16-bit PNGs and animated GIFs.
 
-## 9. Business model
+## 9. Business model: free and open source
 
-Processing happens locally, so serving a user costs almost nothing.
-- **Free:** every single operation, with no watermark and no sign-up.
-- **Pro:** large batches, unlimited saved recipes and a recipe library, folder output, priority codecs.
-- **Team / Enterprise:** a "privacy-guaranteed" offering, either a self-hostable build or deployment with a pinned CSP, plus shared recipes. This tier is the most likely source of revenue.
-- **Desktop (Tauri):** fewer memory limits, native file access, Office conversion.
+Unsent is free software (MPL-2.0), and **every feature is free**: no tiers, no accounts, no watermarks, no sign-up and no limits beyond the device's own. Decided on 2 December 2026 for the whole family (Unsent, Unsaid and Intact). It replaces an earlier plan of Pro and Team tiers.
+
+- **Why it can be free:** processing happens on the user's device and the site is static, so serving another user costs nothing. GitHub Pages hosts it at no cost.
+- **Organisations that want a "privacy-guaranteed" deployment** host their own copy: the build is a folder of static files (Deploying, in the README), and a host that can send headers adds `frame-ancestors` and long-lived caching. Nothing in the code depends on the family's address except the handoffs, which a copy elsewhere simply doesn't offer (§4.2).
+- **What used to be "Pro" is in the free app:** large batches (§4.3, memory pre-flight), saved workflows and their library (§4.4), and saving to a folder (§4.5).
+- **A desktop build (Tauri)**, Phase 4, would be free too: fewer memory limits, native file access, Office conversion.
+- **What keeps it going** is contributions to the open-source repository, not revenue. The cost to keep down is maintenance: the quality strategy (§8) and the family's shared conventions keep it small.
 
 ## 10. Phases
 
@@ -375,6 +382,7 @@ Processing happens locally, so serving a user costs almost nothing.
 | **2j. Gaps** | Combine PDFs and images into one PDF; HEIC input (libheif, synthetic HEIC fixtures); leaving unsaved results asks first for links and Back/Forward (in-page dialog), and the tab's own check for closing or reloading | **Done** |
 | **2k. Licences and HEIC** | Third-party notices and Licences page; HEIC decoded by the platform (WebCodecs), libheif only in `HEIC_DECODER=libheif` builds | **Done** |
 | **2m. Sister links** | Links to Unsaid as data shared with its CI, checked both ways (inbound against the build, outbound against Unsaid's live sitemap, daily); XML to YAML landing page; links for CSV to XML and YAML, XML to YAML, and CSV and JSON to Excel | **Done** |
+| **2n. Family** | Free and open source (§9); handoffs between the family's apps over a BroadcastChannel on their shared origin (§4.2): "Open in Unsaid" for one CSV, JSON, XML or YAML result, "Edit in Intact" for a Word document, and files from Unsaid and Intact received; Intact in the footer | **Done** |
 | **2l. HEIC details** | HEIC colour profiles (ICC and nclx) converted to sRGB, checked against LittleCMS; File info reads HEIC camera, date, GPS, orientation and colour profile | **Done** |
 | 2h. Corpus, continued | Real phone photos with GPS and rotation (JPEG and HEIC); Excel-saved workbooks; damaged files | Next |
 | **2i. PDF pages** | Images to PDF (3 landing pages); PDF page thumbnails (PDF.js) in the file list, a click-to-pick page picker for delete, rotate, reorder and split, and a preview of PDF results | **Done** |

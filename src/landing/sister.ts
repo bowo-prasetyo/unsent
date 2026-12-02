@@ -9,6 +9,10 @@
  * in Unsaid, and that every page Unsaid links to exists here.
  */
 import SISTER from './sister-links.json';
+import { familyUrl } from '../family/handoff';
+
+/** Intact, the family's private .docx editor (a cousin: bowo-prasetyo/intact). */
+export const INTACT_URL = familyUrl('intact');
 
 export const UNSAID_URL = SISTER.site;
 

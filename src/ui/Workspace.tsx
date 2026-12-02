@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { detectKind } from '../core/detect';
+import { detectKind, zipEntryNames } from '../core/detect';
+import { appName, canHandOff, familyUrl, handOff, receiveFile, takeReceiveToken, type FamilyApp, type HandOffResult } from '../family/handoff';
 import { defaultParams, paramErrors } from '../core/params';
 import { acceptsKinds, checkRecipe, isUniversal, runRecipe, type Recipe, type RecipeStep, type RunProgress, type RunResult } from '../core/pipeline';
 import { IMAGE_KINDS, type FileKind, type OperationDef, type OutputKind, type ParamValues, type StudioFile } from '../core/types';
@@ -39,6 +40,21 @@ async function decideSpill(infos: InputInfo[]): Promise<boolean> {
 interface Item {
   id: number;
   file: StudioFile;
+  /** A Word document (.docx and its kin, which are ZIPs with a word/document.xml part): Intact can edit it. */
+  word?: boolean;
+}
+
+/** Whether a ZIP is a Word document, for the note that offers to open it in Intact (Unsent itself treats it as a ZIP). */
+async function isWordDocument(file: StudioFile): Promise<boolean> {
+  if (file.kind !== 'zip') return false;
+  return (await zipEntryNames(file.blob))?.includes('word/document.xml') ?? false;
+}
+
+/** What a handoff's outcome means for the person who asked for it, or null when the new tab opened. */
+export function handOffProblem(result: HandOffResult, app: FamilyApp): string | null {
+  if (result === 'blocked') return `Your browser blocked the new tab. Allow pop-ups for this site, or download the file and open it in ${appName(app)}.`;
+  if (result === 'unsupported') return `This copy of Unsent can't hand files to ${appName(app)}: download the file and open it there.`;
+  return null;
 }
 
 interface Step extends RecipeStep {
@@ -115,10 +131,31 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
     // Unrecognised files are kept too: the universal tools (ZIP, rename, checksums, info) accept them.
     const supported = detected.filter((f) => registry.operationsFor([f.kind]).length > 0);
     setSkipped(detected.filter((f) => !supported.includes(f)).map((f) => f.name));
-    setItems((prev) => [...prev, ...supported.map((file) => withId({ file }))]);
+    const words = await Promise.all(supported.map(isWordDocument));
+    setItems((prev) => [...prev, ...supported.map((file, i) => withId({ file, ...(words[i] ? { word: true } : {}) }))]);
     setResult(null);
     setError(null);
   }
+
+  // A file handed over by another app of the family (Unsaid's "Open in Unsent"): see src/family/handoff.ts.
+  const [receiving, setReceiving] = useState(false);
+  useEffect(() => {
+    const token = takeReceiveToken();
+    if (!token) return;
+    let live = true;
+    setReceiving(true);
+    void receiveFile('unsent', token).then((file) => {
+      if (!live) return;
+      setReceiving(false);
+      if (file) void latest.current.addFiles([file]);
+      else setError('The file couldn’t be brought over from the other app (its tab may have been closed). Add it here instead.');
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  const [intactProblem, setIntactProblem] = useState<string | null>(null);
+  const wordItems = items.filter((i) => i.word);
 
   function moveItem(index: number, delta: number) {
     setItems((prev) => {
@@ -375,6 +412,38 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
           <p className="notice notice-warn" role="status">
             Skipped {skipped.length} unsupported file{skipped.length === 1 ? '' : 's'}: {skipped.join(', ')}
           </p>
+        )}
+        {receiving && (
+          <p className="notice" role="status">
+            Bringing the file over from the other app…
+          </p>
+        )}
+        {wordItems.length > 0 && (
+          <div className="notice family-note" data-testid="intact-note">
+            <p>
+              {wordItems.length === 1 ? <><strong>{wordItems[0]!.file.name}</strong> is a Word document.</> : <>{wordItems.length} of these are Word documents.</>} To change
+              its text, open it in <a href={familyUrl('intact')}>Intact</a>, the private .docx editor from the same family: nothing you didn’t touch changes, and it never leaves this
+              device either.
+            </p>
+            {canHandOff() && (
+              <p className="family-actions">
+                {wordItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="btn"
+                    onClick={() => {
+                      const f = item.file;
+                      setIntactProblem(handOffProblem(handOff('intact', new File([f.blob], f.name, { type: f.blob.type })), 'intact'));
+                    }}
+                  >
+                    Edit {wordItems.length === 1 ? '' : `${item.file.name} `}in Intact
+                  </button>
+                ))}
+              </p>
+            )}
+            {intactProblem && <p role="status">{intactProblem}</p>}
+          </div>
         )}
       </section>
 
@@ -888,6 +957,10 @@ function Results({
   const saved = sameFormat && result.inputBytes > 0 ? 1 - outBytes / result.inputBytes : 0;
 
   const onDisk = result.outputs.some((f) => f.stored);
+  // One text result that Unsaid works on live: offer to open it there (a new tab; this one keeps the results).
+  const only = result.outputs.length === 1 ? result.outputs[0]! : null;
+  const unsaidPage = only && canHandOff() && only.blob.size <= UNSAID_MAX_BYTES ? (UNSAID_FOR_KIND[only.kind] ?? null) : null;
+  const [unsaidProblem, setUnsaidProblem] = useState<string | null>(null);
 
   async function downloadZip() {
     setZipping(true);
@@ -939,8 +1012,26 @@ function Results({
               Use as new input
             </button>
           )}
+          {unsaidPage && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                const f = result.outputs[0]!;
+                setUnsaidProblem(handOffProblem(handOff('unsaid', new File([f.blob], f.name, { type: f.blob.type }), unsaidPage.slug), 'unsaid'));
+              }}
+            >
+              Open in Unsaid
+            </button>
+          )}
         </div>
       </div>
+      {unsaidPage && (
+        <p className="muted small" data-testid="unsaid-note">
+          “Open in Unsaid” opens it in Unsaid’s {unsaidPage.title}, in a new tab, to {unsaidPage.does}. Nothing is uploaded.
+        </p>
+      )}
+      {unsaidProblem && <p className="notice notice-warn" role="status">{unsaidProblem}</p>}
       {onDisk && (
         <p className="muted small" data-testid="results-on-disk">
           Saved in this browser’s storage on your device, not in memory. Deleted when you clear them, or on your next visit if you close the tab first.
@@ -990,6 +1081,16 @@ function Results({
 }
 
 const TEXT_KINDS: readonly FileKind[] = ['csv', 'json', 'xml', 'yaml', 'text'];
+
+/** Unsaid's page for a text result, by kind: where "Open in Unsaid" takes it. */
+const UNSAID_FOR_KIND: Partial<Record<FileKind, { slug: string; title: string; does: string }>> = {
+  csv: { slug: 'csv-viewer', title: 'CSV viewer', does: 'filter, sort and copy it as a table' },
+  json: { slug: 'json-formatter', title: 'JSON formatter', does: 'format it and check it as you type' },
+  xml: { slug: 'xml-to-json', title: 'XML to JSON', does: 'turn it into JSON and query it' },
+  yaml: { slug: 'yaml-to-json', title: 'YAML to JSON', does: 'turn it into JSON and query it' },
+};
+/** Unsaid's text boxes take files up to 10 MB (bowo-prasetyo/unsaid, src/ui/textInput.tsx). */
+const UNSAID_MAX_BYTES = 10 * 1024 * 1024;
 const PREVIEW_BYTES = 64 * 1024;
 
 /** Inline preview of text results (reports, conversions), so small answers need no download. */
