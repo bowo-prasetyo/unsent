@@ -19,6 +19,7 @@ describe('handing a file to another app of the family', () => {
     expect(FAMILY_ORIGIN).toBe('https://bowo-prasetyo.github.io');
     expect(familyUrl('unsaid', 'csv-viewer')).toBe('https://bowo-prasetyo.github.io/unsaid/csv-viewer');
     expect(familyUrl('intact')).toBe('https://bowo-prasetyo.github.io/intact/');
+    expect(familyUrl('plumb')).toBe('https://bowo-prasetyo.github.io/plumb/');
   });
 
   it('is offered only on the family’s origin', () => {
@@ -48,10 +49,12 @@ describe('handing a file to another app of the family', () => {
     expect(await receiveFile('unsaid', token!, 300)).toBeNull();
   });
 
-  it('opens Intact at its hash route, which its own tabs already answer', () => {
+  it('opens Intact and Plumb at their hash routes', () => {
     const { opened } = onPage('https://bowo-prasetyo.github.io/unsent/');
     handOff('intact', new File(['PK'], 'letter.docx'));
+    handOff('plumb', new File(['a,b'], 'people.csv'));
     expect(opened[0]).toMatch(/^https:\/\/bowo-prasetyo\.github\.io\/intact\/#\/\?receive=[\w-]+$/);
+    expect(opened[1]).toMatch(/^https:\/\/bowo-prasetyo\.github\.io\/plumb\/#\/\?receive=[\w-]+$/);
   });
 
   it('says when the browser blocked the new tab, and keeps nothing', async () => {

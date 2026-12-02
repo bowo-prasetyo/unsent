@@ -1,21 +1,22 @@
 /**
- * Handing a file to another app of the family (Unsent, Unsaid and Intact) without uploading it or
- * storing it anywhere. The three apps share one origin, https://bowo-prasetyo.github.io, so a
+ * Handing a file to another app of the family (Unsent, Unsaid, Intact and Plumb) without uploading it
+ * or storing it anywhere. The four apps share one origin, https://bowo-prasetyo.github.io, so a
  * BroadcastChannel reaches from one to another:
  *
  *  1. the sending app keeps the file in memory and opens the receiving app in a new tab, with a
- *     one-time token in its address (`#receive=<token>`; Intact's hash routes: `#/?receive=<token>`);
+ *     one-time token in its address (`#receive=<token>`; Intact's and Plumb's hash routes:
+ *     `#/?receive=<token>`);
  *  2. the new tab asks for that token on the receiving app's channel, `<app>-tabs`;
  *  3. the sender answers with the file and forgets it, or forgets it after a minute if nobody asks.
  *
  * This is Intact's own protocol between its tabs (bowo-prasetyo/intact, src/tabs.js), so Intact
- * receives files from the others unchanged. Its JavaScript copy is src/family.js there.
+ * receives files from the others unchanged. Intact's and Plumb's JavaScript copies are src/family.js there.
  *
  * Keep this file the same in Unsent and Unsaid (src/family/handoff.ts): a change here is a change
  * to the protocol, and the other apps must follow.
  */
 
-export type FamilyApp = 'unsent' | 'unsaid' | 'intact';
+export type FamilyApp = 'unsent' | 'unsaid' | 'intact' | 'plumb';
 
 /**
  * Where the family lives. Handoffs only work on this origin (the BroadcastChannel is per origin),
@@ -28,6 +29,7 @@ const APPS: Record<FamilyApp, { name: string; path: string; receive: (token: str
   unsent: { name: 'Unsent', path: '/unsent/', receive: (t) => `#receive=${t}` },
   unsaid: { name: 'Unsaid', path: '/unsaid/', receive: (t) => `#receive=${t}` },
   intact: { name: 'Intact', path: '/intact/', receive: (t) => `#/?receive=${t}` },
+  plumb: { name: 'Plumb', path: '/plumb/', receive: (t) => `#/?receive=${t}` },
 };
 
 export const appName = (app: FamilyApp) => APPS[app].name;

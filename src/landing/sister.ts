@@ -14,6 +14,9 @@ import { familyUrl } from '../family/handoff';
 /** Intact, the family's private .docx editor (a cousin: bowo-prasetyo/intact). */
 export const INTACT_URL = familyUrl('intact');
 
+/** Plumb, the family's private text editor (bowo-prasetyo/plumb). */
+export const PLUMB_URL = familyUrl('plumb');
+
 export const UNSAID_URL = SISTER.site;
 
 export const unsaidPage = (slug: string) => UNSAID_URL + SISTER.page.replaceAll('{slug}', slug);
