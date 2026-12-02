@@ -66,7 +66,7 @@ test.describe('results on disk (OPFS)', () => {
     await page.goto('./');
     const photos = cameraPhotos();
     await addFiles(page, photos);
-    await page.getByRole('combobox', { name: 'Load a recipe' }).selectOption({ label: 'Web-ready photos (1920×1080 WebP)' });
+    await page.getByRole('combobox', { name: 'Load a workflow' }).selectOption({ label: 'Web-ready photos (1920×1080 WebP)' });
     await expect(page.getByTestId('spill-notice')).toBeVisible();
     await page.getByRole('button', { name: `Process ${photos.length} files` }).click();
     await expect(page.getByText(`${photos.length} files ready`)).toBeVisible({

@@ -43,7 +43,7 @@ test.describe('usability', () => {
   test('change one step of a recipe, keeping the others', async ({ page }) => {
     await page.goto('./');
     await addFiles(page, [await png(page)]);
-    await page.getByRole('combobox', { name: 'Load a recipe' }).selectOption({ label: 'Web-ready photos (1920×1080 WebP)' });
+    await page.getByRole('combobox', { name: 'Load a workflow' }).selectOption({ label: 'Web-ready photos (1920×1080 WebP)' });
     await page.getByRole('button', { name: 'Change operation: Convert images' }).click();
     const replace = page.getByRole('combobox', { name: 'Replace with' });
     await expect(replace).toBeFocused();

@@ -83,7 +83,7 @@ export function LibraryPage() {
       const { recipes: imported, skipped } = parseRecipesFile(await file.text(), registry);
       for (const r of imported) await lib.saveRecipe(r);
       const skippedText = skipped.length ? ` Skipped ${skipped.length}: ${skipped.map((s) => `“${s.name}” (${s.reason})`).join('; ')}.` : '';
-      setNote({ kind: skipped.length ? 'warn' : 'ok', text: `Imported ${imported.length} recipe${imported.length === 1 ? '' : 's'}.${skippedText}` });
+      setNote({ kind: skipped.length ? 'warn' : 'ok', text: `Imported ${imported.length} workflow${imported.length === 1 ? '' : 's'}.${skippedText}` });
     } catch (err) {
       setNote({ kind: 'error', text: err instanceof Error ? err.message : String(err) });
     }
@@ -96,13 +96,13 @@ export function LibraryPage() {
       </nav>
       <section className="hero hero-tool">
         <h1>Your library</h1>
-        <p className="lead">Saved recipes and recent runs. Everything here is stored in this browser only: nothing is uploaded or synced.</p>
+        <p className="lead">Saved workflows and recent runs. Everything here is stored in this browser only: nothing is uploaded or synced.</p>
       </section>
 
       {!ready && <p className="muted">Loading your library…</p>}
       {ready && !persistent && (
         <p className="notice notice-warn" role="status">
-          This browser is blocking storage (for example in a private window), so recipes and history last only until this page is closed.
+          This browser is blocking storage (for example in a private window), so workflows and history last only until this page is closed.
         </p>
       )}
 
@@ -110,13 +110,13 @@ export function LibraryPage() {
         <div className="library">
           <section className="panel" aria-labelledby="recipes-heading">
             <div className="panel-head">
-              <h2 id="recipes-heading" ref={recipesHeading} tabIndex={-1}>Saved recipes</h2>
+              <h2 id="recipes-heading" ref={recipesHeading} tabIndex={-1}>Saved workflows</h2>
               <div className="library-actions">
                 <button
                   type="button"
                   className="btn btn-link"
                   disabled={recipes.length === 0}
-                  onClick={() => downloadBlob(new Blob([exportRecipes(recipes)], { type: 'application/json' }), 'unsent-recipes.json')}
+                  onClick={() => downloadBlob(new Blob([exportRecipes(recipes)], { type: 'application/json' }), 'unsent-workflows.json')}
                 >
                   Export
                 </button>
@@ -143,9 +143,9 @@ export function LibraryPage() {
               </p>
             )}
             {recipes.length === 0 ? (
-              <p className="muted">No saved recipes yet. Set up steps in the studio and choose “Save recipe”.</p>
+              <p className="muted">No saved workflows yet. Set up steps in the studio and choose “Save workflow”.</p>
             ) : (
-              <ul className="library-list" aria-label="Saved recipes">
+              <ul className="library-list" aria-label="Saved workflows">
                 {recipes.map((r) => {
                   const action = editing?.id === r.id ? editing.action : null;
                   const toggle = (a: 'rename' | 'delete') => {

@@ -80,7 +80,7 @@ function Home() {
         <h1>
           Every file task. <span className="hero-accent">Nothing sent.</span>
         </h1>
-        <p className="lead">Drop any files to see what you can do: PDFs, images, ZIPs, Excel/CSV/JSON/XML/YAML and more. Process one file or hundreds, chain steps into reusable recipes, and download the results. Your files stay on your device, always.</p>
+        <p className="lead">Drop any files to see what you can do: PDFs, images, ZIPs, Excel/CSV/JSON/XML/YAML and more. Process one file or hundreds, chain steps into reusable workflows, and download the results. Your files stay on your device, always.</p>
       </section>
       <Workspace />
       <ToolDirectory />

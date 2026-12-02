@@ -7,7 +7,7 @@
 
 # Unsent
 
-**File tools that never upload.** One private place for everyday file tasks: PDFs, images, ZIP archives, Excel/CSV/JSON/XML/YAML data, and generic file tools. Process one file or hundreds, and chain steps into reusable recipes. **Everything runs in your browser. Files are never uploaded.**
+**File tools that never upload.** One private place for everyday file tasks: PDFs, images, ZIP archives, Excel/CSV/JSON/XML/YAML data, and generic file tools. Process one file or hundreds, and chain steps into reusable workflows. **Everything runs in your browser. Files are never uploaded.**
 
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
 - Brand guide: [docs/BRAND.md](docs/BRAND.md)
@@ -29,7 +29,7 @@ Live at https://bowo-prasetyo.github.io/files/
 - **Universal drop:** files are identified by content, and only the operations that apply are offered. A mix of PDFs and images can be combined into one PDF.
 - **Results are not lost by accident:** while results haven't been downloaded, leaving the page (a link, or the Back or Forward button) asks first, and so does closing or reloading the tab.
 - **Batch:** runs on a pool of Web Workers. A failure in one file never fails the batch. Results download as a ZIP, or are saved straight into a folder (Chromium-based browsers).
-- **Recipes and library:** linear pipelines, type-checked before they run. Save them, see recent runs and repeat them on the Library page, all stored in this browser (IndexedDB), with export/import.
+- **Workflows and library:** linear pipelines (called recipes in the code), type-checked before they run. Save them, see recent runs and repeat them on the Library page, all stored in this browser (IndexedDB), with export/import.
 - **Memory pre-flight:** jobs are checked against the device's memory before they run; large batches automatically run fewer files at once, and images too large for the browser are flagged.
 - **Results on disk:** long batches save each result in the browser's own storage on the device (OPFS) as it is made, instead of in memory, and ZIPs are built streaming. Intermediate and cleared results are deleted automatically.
 - **Private and offline:** a strict Content-Security-Policy, no third-party requests, and a service worker that precaches everything.

@@ -23,16 +23,16 @@ export interface ImportResult {
 }
 
 export function parseRecipesFile(text: string, registry: OperationRegistry): ImportResult {
-  if (text.length > MAX_FILE_BYTES) throw new Error('This file is too large to be a recipes file.');
+  if (text.length > MAX_FILE_BYTES) throw new Error('This file is too large to be a workflows file.');
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error('This is not a recipes file (it is not valid JSON).');
+    throw new Error('This is not a workflows file (it is not valid JSON).');
   }
   const root = data as { format?: unknown; recipes?: unknown };
   if (!root || root.format !== RECIPES_FORMAT || !Array.isArray(root.recipes)) {
-    throw new Error('This is not an Unsent recipes file.');
+    throw new Error('This is not an Unsent workflows file.');
   }
   const result: ImportResult = { recipes: [], skipped: [] };
   for (const raw of root.recipes.slice(0, MAX_RECIPES)) {
