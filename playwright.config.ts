@@ -10,7 +10,7 @@ import { defineConfig, devices } from '@playwright/test';
  * Two builds are tested: the default one, which ships no HEVC decoder, and
  * one made with HEIC_DECODER=libheif (*.libheif.spec.ts).
  */
-const BASE = '/files/';
+const BASE = '/unsent/';
 export default defineConfig({
   testDir: 'e2e',
   timeout: 60_000,

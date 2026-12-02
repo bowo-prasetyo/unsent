@@ -1,9 +1,9 @@
 {
-  "$comment": "Pages of Unsaid (the sister app for typed or pasted values) that landing pages here link to, keyed by this app's landing slug. Unsaid keeps the links back in bowo-prasetyo/tools, src/ui/sister-links.json. scripts/check-sister-links.mjs checks both directions in CI (docs/SPEC.md §4.2).",
+  "$comment": "Pages of Unsaid (the sister app for typed or pasted values) that landing pages here link to, keyed by this app's landing slug. Unsaid keeps the links back in bowo-prasetyo/unsaid, src/ui/sister-links.json. scripts/check-sister-links.mjs checks both directions in CI (docs/SPEC.md §4.2).",
   "sister": "Unsaid",
-  "repo": "bowo-prasetyo/tools",
+  "repo": "bowo-prasetyo/unsaid",
   "list": "src/ui/sister-links.json",
-  "site": "https://bowo-prasetyo.github.io/tools/",
+  "site": "https://bowo-prasetyo.github.io/unsaid/",
   "page": "{slug}",
   "links": {
     "csv-to-json": { "slug": "csv-to-json", "title": "CSV to JSON" },

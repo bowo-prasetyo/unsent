@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Checks the links between Unsent (bowo-prasetyo/files) and Unsaid
- * (bowo-prasetyo/tools), the sister apps. Each app keeps the pages it links to
+ * Checks the links between Unsent (bowo-prasetyo/unsent) and Unsaid
+ * (bowo-prasetyo/unsaid), the sister apps. Each app keeps the pages it links to
  * in the other in a JSON file (the "list"); this script is the same file in
  * both repositories, so copy any change to the other one.
  *

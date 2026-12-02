@@ -34,7 +34,7 @@ test.describe('licences, with libheif', () => {
     await addFiles(page, [{ name: 'photo.heic', mimeType: 'image/heic', buffer: readFileSync(new URL('src/modules/image/fixtures/photo.heic', root)) }]);
     await page.getByRole('button', { name: 'Process' }).click();
     await expect(page.getByText('1 file ready')).toBeVisible();
-    expect(requested).toContain(`/files/${vendor}libheif-bundle.js`);
+    expect(requested).toContain(`/unsent/${vendor}libheif-bundle.js`);
   });
 
   test('a copy without the HEIC decoder still works, and says why HEIC photos fail', async ({ page, context }) => {

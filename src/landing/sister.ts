@@ -1,5 +1,5 @@
 /**
- * Unsaid, the sister app for text (https://github.com/bowo-prasetyo/tools).
+ * Unsaid, the sister app for text (https://github.com/bowo-prasetyo/unsaid).
  * Unsent works on files; Unsaid works on typed or pasted values, live as
  * you type. Where a page here has a counterpart there, it links to it, and
  * Unsaid's page links back.

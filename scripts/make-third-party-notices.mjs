@@ -21,7 +21,7 @@ const ROOT = new URL('../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');
 const installed = (pkg) => JSON.parse(read(`node_modules/${pkg}/package.json`)).version;
 
-export const REPOSITORY = 'https://github.com/bowo-prasetyo/files';
+export const REPOSITORY = 'https://github.com/bowo-prasetyo/unsent';
 
 /**
  * Everything the built site contains that Unsent did not write.

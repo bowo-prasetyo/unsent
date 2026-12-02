@@ -92,7 +92,7 @@ test.describe('usability', () => {
     await expect(leave.getByRole('button', { name: 'Stay on this page' })).toBeFocused();
     await leave.getByRole('button', { name: 'Stay on this page' }).click();
     await expect(leave).toBeHidden();
-    await expect(page).toHaveURL(/\/files\/$/);
+    await expect(page).toHaveURL(/\/unsent\/$/);
     await expect(page.getByTestId('results-heading')).toBeVisible();
 
     // Closing or reloading the tab gets the browser's own check.
@@ -115,14 +115,14 @@ test.describe('usability', () => {
       void d.dismiss();
     });
     await page.getByRole('banner').getByRole('link', { name: 'Library' }).click();
-    await expect(page).toHaveURL(/\/files\/library$/);
+    await expect(page).toHaveURL(/\/unsent\/library$/);
     expect(dialogs).toBe(0);
   });
 
   test('the Back button asks before leaving results that were not downloaded', async ({ page }) => {
     await page.goto('library');
     await page.getByRole('link', { name: 'All tools' }).first().click();
-    await expect(page).toHaveURL(/\/files\/$/);
+    await expect(page).toHaveURL(/\/unsent\/$/);
     await addFiles(page, [await png(page)]);
     await page.getByRole('button', { name: /Resize images/ }).click();
     await page.getByRole('button', { name: 'Process' }).click();
@@ -132,7 +132,7 @@ test.describe('usability', () => {
     await page.goBack();
     await expect(leave).toBeVisible();
     // The page stays put meanwhile, address bar included.
-    await expect(page).toHaveURL(/\/files\/$/);
+    await expect(page).toHaveURL(/\/unsent\/$/);
     await page.keyboard.press('Escape');
     await expect(leave).toBeHidden();
     await expect(page.getByTestId('results-heading')).toBeVisible();
@@ -141,12 +141,12 @@ test.describe('usability', () => {
     await page.goBack();
     await expect(leave).toBeVisible();
     await leave.getByRole('button', { name: 'Leave' }).click();
-    await expect(page).toHaveURL(/\/files\/library$/);
+    await expect(page).toHaveURL(/\/unsent\/library$/);
     await expect(page.getByRole('heading', { name: 'Your library' })).toBeVisible();
 
     // Forward again: no results any more, so no question.
     await page.goForward();
-    await expect(page).toHaveURL(/\/files\/$/);
+    await expect(page).toHaveURL(/\/unsent\/$/);
     await expect(leave).toBeHidden();
   });
 });

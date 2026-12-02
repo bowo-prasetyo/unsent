@@ -2,7 +2,7 @@ import thirdParty from '../legal/thirdParty.json';
 import { homePath, onLinkClick, withBase } from './router';
 
 /** The repository; Unsent's own source code. */
-export const SOURCE_URL = 'https://github.com/bowo-prasetyo/files';
+export const SOURCE_URL = 'https://github.com/bowo-prasetyo/unsent';
 
 interface Component {
   name: string;

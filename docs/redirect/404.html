@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unsent has moved</title>
+<link rel="canonical" href="https://bowo-prasetyo.github.io/unsent/">
+<meta http-equiv="refresh" content="3; url=https://bowo-prasetyo.github.io/unsent/">
+<script>
+  // Unsent moved from /files/ to /unsent/. Go to the same page there, keeping the query and the #fragment.
+  var target = location.pathname.replace(/^\/files(\/|$)/, '/unsent/') + location.search + location.hash;
+  // Forget the old app's offline copy, if this browser still has one: its caches (the app at /unsent/
+  // uses the same "file-studio-" names, so only caches holding /files/ pages) and its service worker.
+  if (window.caches) {
+    caches.keys().then(function (names) {
+      names.filter(function (n) { return n.indexOf('file-studio-') === 0; }).forEach(function (n) {
+        caches.open(n).then(function (c) { return c.keys(); }).then(function (reqs) {
+          if (reqs.some(function (r) { return new URL(r.url).pathname.indexOf('/files/') === 0; })) caches.delete(n);
+        });
+      });
+    }).catch(function () {});
+  }
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      regs.forEach(function (r) { if (new URL(r.scope).pathname.indexOf('/files/') === 0) r.unregister(); });
+    }).catch(function () {});
+  }
+  setTimeout(function () { location.replace(target); }, 300);
+</script>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; padding: 32px 16px; background: #f7f5f0; color: #1b1d26; }
+  @media (prefers-color-scheme: dark) { body { background: #0f111a; color: #ecebe6; } a { color: #e6a4e0; } }
+  main { max-width: 36rem; margin: 0 auto; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Unsent has moved</h1>
+  <p>Unsent is now at <a href="https://bowo-prasetyo.github.io/unsent/">bowo-prasetyo.github.io/unsent</a>. Please update your bookmarks.</p>
+</main>
+</body>
+</html>

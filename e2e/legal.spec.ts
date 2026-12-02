@@ -9,7 +9,7 @@ test.describe('licences', () => {
   test('the Licences page lists the bundled software; the default build has no HEIC decoder of its own', async ({ page }) => {
     await page.goto('./');
     await page.getByRole('contentinfo').getByRole('link', { name: 'Licences' }).click();
-    await expect(page).toHaveURL(/\/files\/licences$/);
+    await expect(page).toHaveURL(/\/unsent\/licences$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Licences');
     const table = page.getByRole('table');
     await expect(table.getByRole('row', { name: /^PDF\.js 6\.5\.438 Apache-2\.0/ })).toBeVisible();
