@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "sister-links": "node scripts/check-sister-links.mjs src/landing/sister-links.json"
   },
   "dependencies": {
     "@jsquash/avif": "^2.1.1",

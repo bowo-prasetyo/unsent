@@ -96,6 +96,13 @@ describe('data.convert', () => {
     expect(csv.warnings).toContain('Rows were taken from "catalog.book".');
   });
 
+  it('XML -> YAML keeps attributes as @name keys and leading zeros as text', async () => {
+    const xml = '<catalog><book id="b1"><isbn>0441013597</isbn><done>true</done></book><book id="b2"><isbn>0141439580</isbn></book></catalog>';
+    const { text } = await convert(file('c.xml', 'xml', xml), { to: 'yaml' });
+    expect(text).toContain('"@id": b1');
+    expect(text).toContain('isbn: "0441013597"');
+  });
+
   it('JSON -> XML produces a valid single-rooted document with attributes', async () => {
     const { text } = await convert(file('a.json', 'json', JSON.stringify([{ '@id': 1, 'full name': 'Ana' }])), { to: 'xml', xmlRoot: 'people' });
     expect(text).toBe('<?xml version="1.0" encoding="UTF-8"?>\n<people>\n  <item id="1">\n    <full_name>Ana</full_name>\n  </item>\n</people>\n');
