@@ -35,13 +35,13 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `BASE_PATH=${BASE} SITE_URL=http://localhost:4173${BASE} npm run build && node e2e/static-server.mjs 4173 ${BASE}`,
+      command: `VITE_FAMILY_ORIGIN=http://localhost:4173 BASE_PATH=${BASE} SITE_URL=http://localhost:4173${BASE} npm run build && node e2e/static-server.mjs 4173 ${BASE}`,
       url: `http://localhost:4173${BASE}`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
     },
     {
-      command: `HEIC_DECODER=libheif OUT_DIR=dist-libheif BASE_PATH=${BASE} SITE_URL=http://localhost:4174${BASE} npx vite build && node e2e/static-server.mjs 4174 ${BASE} dist-libheif`,
+      command: `VITE_FAMILY_ORIGIN=http://localhost:4174 HEIC_DECODER=libheif OUT_DIR=dist-libheif BASE_PATH=${BASE} SITE_URL=http://localhost:4174${BASE} npx vite build && node e2e/static-server.mjs 4174 ${BASE} dist-libheif`,
       url: `http://localhost:4174${BASE}`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,

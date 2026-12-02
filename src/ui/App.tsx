@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { LANDINGS, landingBySlug, popularLandings, primaryLanding, type Landing } from '../landing/landings';
-import { UNSAID_PAGES, UNSAID_URL, unsaidPage } from '../landing/sister';
+import { INTACT_URL, UNSAID_PAGES, UNSAID_URL, unsaidPage } from '../landing/sister';
 import { MODULES } from '../modules';
 import { pageMeta, landingFor, SITE_NAME, TAGLINE } from './meta';
 import { homePath, landingPath, onLinkClick, toolPath, useRoute, withBase, type Route } from './router';
@@ -65,7 +65,7 @@ export function App({ path }: { path?: string }) {
           <a href={withBase('/licences')} onClick={onLinkClick} aria-current={route.page === 'licences' ? 'page' : undefined}>
             Licences
           </a>
-          . For pasted text, numbers and colours, see <a href={UNSAID_URL}>Unsaid</a>.
+          . For pasted text, numbers and colours, see <a href={UNSAID_URL}>Unsaid</a>; for Word documents, <a href={INTACT_URL}>Intact</a>.
         </p>
       </footer>
       <LeaveDialog />

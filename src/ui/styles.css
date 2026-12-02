@@ -1307,3 +1307,7 @@ input[aria-invalid='true'] {
 .sister p {
   margin: 0;
 }
+
+/* Notes that offer another app of the family (Intact for Word documents): a sentence, then its buttons. */
+.family-note p { margin: 0; }
+.family-note .family-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
