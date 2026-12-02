@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { LANDINGS, landingBySlug, popularLandings, primaryLanding, type Landing } from '../landing/landings';
+import { UNSAID_PAGES, UNSAID_URL, unsaidPage } from '../landing/sister';
 import { MODULES } from '../modules';
 import { pageMeta, landingFor, SITE_NAME, TAGLINE } from './meta';
 import { homePath, landingPath, onLinkClick, toolPath, useRoute, withBase, type Route } from './router';
@@ -64,6 +65,7 @@ export function App({ path }: { path?: string }) {
           <a href={withBase('/licences')} onClick={onLinkClick} aria-current={route.page === 'licences' ? 'page' : undefined}>
             Licences
           </a>
+          . For pasted text, numbers and colours, see <a href={UNSAID_URL}>Unsaid</a>.
         </p>
       </footer>
       <LeaveDialog />
@@ -122,6 +124,8 @@ function LandingPage({ landing }: { landing: Landing }) {
           <p className="muted small">Everything happens in this browser tab. Your files are never uploaded.</p>
         </section>
       </div>
+
+      <UnsaidLinkNote slug={landing.slug} />
 
       <section className="faq" aria-labelledby="faq-heading">
         <h2 id="faq-heading">Questions</h2>
@@ -209,5 +213,18 @@ function NotFound({ route }: { route: Route }) {
         <a href={homePath()} onClick={onLinkClick}>Go to all tools</a>
       </p>
     </section>
+  );
+}
+
+/** "Pasted text, not a file?" and a link to the matching page in Unsaid, the sister app for text, when there is one. */
+function UnsaidLinkNote({ slug }: { slug: string }) {
+  const page = UNSAID_PAGES[slug];
+  if (!page) return null;
+  return (
+    <aside className="sister" aria-label="For pasted text">
+      <p>
+        <strong>Pasted text, not a file?</strong> <a href={unsaidPage(page.slug)}>Unsaid’s {page.title}</a> {page.does ?? 'converts it as you type'}, and never sends it anywhere either. Unsaid is the sister app for text.
+      </p>
+    </aside>
   );
 }

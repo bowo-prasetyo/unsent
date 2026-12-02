@@ -57,6 +57,7 @@ Unsent (formerly Universal File Studio) is a browser application that handles co
 - **Head:** a unique `<title>` and description, `rel="canonical"`, Open Graph and Twitter tags, and JSON-LD (`WebApplication`, `FAQPage`, `BreadcrumbList`, with `<` escaped). The 404 page is `noindex`. During client-side navigation, the title, description and canonical are updated.
 - **URLs without redirects:** pages are written as `tools/<slug>.html`, which GitHub Pages serves at `/tools/<slug>` directly. A folder `index.html` would answer with a 301 redirect to `/tools/<slug>/`.
 - **`sitemap.xml`** lists canonical pages only, and **`robots.txt`** points to it. Both need `SITE_URL` at build time; the deploy workflow derives it from the repository.
+- **Links to Unsaid**, the sister app for typed or pasted values ([bowo-prasetyo/tools](https://github.com/bowo-prasetyo/tools)). A landing page whose task Unsaid does for pasted text (the data conversions, the JSON formatter and minifier, the checksum pages) has a "Pasted text, not a file?" note linking to Unsaid's page for it (`src/landing/sister.ts`), and Unsaid's matching pages link back. Every page's footer links to Unsaid. The two lists name each other's slugs, so a rename in either app means updating both; the unit tests check this side's slugs.
 - A mistyped slug (e.g. `/tools/csv-json`) gets a 404 with a "Did you mean…" link.
 - Not done yet: localized pages, per-page Open Graph images, and a search box.
 ### 4.3 Batch processing
