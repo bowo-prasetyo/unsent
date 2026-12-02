@@ -81,4 +81,16 @@ test.describe('the family', () => {
     expect(got?.name).toBe('people.json');
     expect(JSON.parse(got!.text)).toEqual([{ id: '00123', name: 'Ada' }]);
   });
+
+  test('a text result opens in Plumb, the family’s text editor', async ({ page, context }) => {
+    await page.goto('tools/csv-to-json');
+    await addFiles(page, [{ name: 'people.csv', mimeType: 'text/csv', buffer: Buffer.from('id,name\n00123,Ada\n') }]);
+    await page.getByRole('button', { name: 'Process', exact: true }).click();
+    await expect(page.getByTestId('unsaid-note')).toContainText('“Open in Plumb” opens it in Plumb');
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open in Plumb' }).click()]);
+    const token = /^http:\/\/localhost:4173\/plumb\/#\/\?receive=([\w-]+)$/.exec(tab.url())?.[1];
+    expect(token).toBeTruthy();
+    const got = await askFor(tab, 'plumb-tabs', token!);
+    expect(got?.name).toBe('people.json');
+  });
 });

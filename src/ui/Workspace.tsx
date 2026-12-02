@@ -960,6 +960,8 @@ function Results({
   // One text result that Unsaid works on live: offer to open it there (a new tab; this one keeps the results).
   const only = result.outputs.length === 1 ? result.outputs[0]! : null;
   const unsaidPage = only && canHandOff() && only.blob.size <= UNSAID_MAX_BYTES ? (UNSAID_FOR_KIND[only.kind] ?? null) : null;
+  // And to edit it as text in Plumb, the family's text editor: any text result (a report, a conversion).
+  const forPlumb = !!only && canHandOff() && TEXT_KINDS.includes(only.kind) && only.blob.size <= PLUMB_MAX_BYTES;
   const [unsaidProblem, setUnsaidProblem] = useState<string | null>(null);
 
   async function downloadZip() {
@@ -1024,11 +1026,25 @@ function Results({
               Open in Unsaid
             </button>
           )}
+          {forPlumb && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                const f = result.outputs[0]!;
+                setUnsaidProblem(handOffProblem(handOff('plumb', new File([f.blob], f.name, { type: f.blob.type })), 'plumb'));
+              }}
+            >
+              Open in Plumb
+            </button>
+          )}
         </div>
       </div>
-      {unsaidPage && (
+      {(unsaidPage || forPlumb) && (
         <p className="muted small" data-testid="unsaid-note">
-          “Open in Unsaid” opens it in Unsaid’s {unsaidPage.title}, in a new tab, to {unsaidPage.does}. Nothing is uploaded.
+          {unsaidPage && <>“Open in Unsaid” opens it in Unsaid’s {unsaidPage.title}, in a new tab, to {unsaidPage.does}. </>}
+          {forPlumb && <>“Open in Plumb” opens it in Plumb, the family’s text editor, to change it and save it to a file. </>}
+          Nothing is uploaded.
         </p>
       )}
       {unsaidProblem && <p className="notice notice-warn" role="status">{unsaidProblem}</p>}
@@ -1091,6 +1107,8 @@ const UNSAID_FOR_KIND: Partial<Record<FileKind, { slug: string; title: string; d
 };
 /** Unsaid's text boxes take files up to 10 MB (bowo-prasetyo/unsaid, src/ui/textInput.tsx). */
 const UNSAID_MAX_BYTES = 10 * 1024 * 1024;
+/** Plumb keeps a handed-over file as a draft in the browser: a generous cap, well under browser storage limits. */
+const PLUMB_MAX_BYTES = 50 * 1024 * 1024;
 const PREVIEW_BYTES = 64 * 1024;
 
 /** Inline preview of text results (reports, conversions), so small answers need no download. */

@@ -12,7 +12,7 @@
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
 - Brand guide: [docs/BRAND.md](docs/BRAND.md)
 - Sister app for typed or pasted values (text, JSON, numbers, colours): [Unsaid](https://github.com/bowo-prasetyo/unsaid). Matching pages link to each other; the links are in `src/landing/sister-links.json`, and `npm run sister-links` (after `npm run build`) checks them in both directions, as CI does.
-- Cousin app for Word documents: [Intact](https://github.com/bowo-prasetyo/intact), the private .docx editor. A Word document added here offers "Edit in Intact", one CSV, JSON, XML or YAML result offers "Open in Unsaid", and files come back the other way. The file goes from tab to tab in the browser (`src/family/handoff.ts`), never through a server. Free and open source, like the rest of the family.
+- Cousin apps: [Intact](https://github.com/bowo-prasetyo/intact), the private .docx editor, and [Plumb](https://github.com/bowo-prasetyo/plumb), the private text editor ("Open in Plumb" on a text result). A Word document added here offers "Edit in Intact", one CSV, JSON, XML or YAML result offers "Open in Unsaid", and files come back the other way. The file goes from tab to tab in the browser (`src/family/handoff.ts`), never through a server. Free and open source, like the rest of the family.
 - License: MPL-2.0. Third-party software and its licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), also shown on the site's Licences page. See [HEIC and patents](#heic-and-patents) before you redistribute.
 
 Live at https://bowo-prasetyo.github.io/unsent/
