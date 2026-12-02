@@ -35,13 +35,13 @@ test.describe('library: saved recipes', () => {
 
     await page.reload();
     await page.getByRole('banner').getByRole('link', { name: 'Library' }).click();
-    await expect(page).toHaveURL(/\/files\/library$/);
+    await expect(page).toHaveURL(/\/unsent\/library$/);
     const list = page.getByRole('list', { name: 'Saved workflows' });
     await expect(list).toContainText('My web set');
     await expect(list).toContainText('Resize images → Convert images');
 
     await list.getByRole('button', { name: 'Use' }).click();
-    await expect(page).toHaveURL(/\/files\/$/);
+    await expect(page).toHaveURL(/\/unsent\/$/);
     await expect(page.getByRole('heading', { name: 'Resize images' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Convert images' })).toBeVisible();
 
@@ -81,7 +81,7 @@ test.describe('library: saved recipes', () => {
     exported.recipes.push({ name: 'Evil', steps: [{ opId: 'shell.run', params: {} }] });
     const other = await browser.newContext();
     const page2 = await other.newPage();
-    await page2.goto('http://localhost:4173/files/library');
+    await page2.goto('http://localhost:4173/unsent/library');
     await expect(page2.getByText('No saved workflows yet.')).toBeVisible();
     await page2.getByTestId('recipes-import').setInputFiles({ name: 'recipes.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(exported)) });
     await expect(page2.getByText('Imported 1 workflow. Skipped 1: “Evil” (unknown operation "shell.run").')).toBeVisible();
@@ -143,7 +143,7 @@ test.describe('library: history', () => {
     expect(stored).not.toMatch(/Blob|ArrayBuffer|File\]/);
 
     await runs.getByRole('button', { name: 'Use these settings' }).click();
-    await expect(page).toHaveURL(/\/files\/$/);
+    await expect(page).toHaveURL(/\/unsent\/$/);
     await expect(page.getByRole('heading', { name: 'Merge PDFs' })).toBeVisible();
 
     // Switch history off: new runs are not recorded.
@@ -190,7 +190,7 @@ test.describe('memory pre-flight', () => {
   test('on an iPhone, flags images larger than the canvas can draw', async ({ browser }) => {
     const iphone = await browser.newContext({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' });
     const page = await iphone.newPage();
-    await page.goto('http://localhost:4173/files/tools/resize-images');
+    await page.goto('http://localhost:4173/unsent/tools/resize-images');
     const big = await makeImage(page, 5000, 4000, 'image/png');
     await addFiles(page, [{ name: 'panorama.png', mimeType: 'image/png', buffer: big }]);
     await expect(page.getByTestId('memory-notice')).toContainText('“panorama.png” is 5000×4000 pixels (20 MP), more than this browser can draw (17 MP)');

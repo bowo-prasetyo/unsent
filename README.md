@@ -11,10 +11,10 @@
 
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
 - Brand guide: [docs/BRAND.md](docs/BRAND.md)
-- Sister app for typed or pasted values (text, JSON, numbers, colours): [Unsaid](https://github.com/bowo-prasetyo/tools). Matching pages link to each other; the links are in `src/landing/sister-links.json`, and `npm run sister-links` (after `npm run build`) checks them in both directions, as CI does.
+- Sister app for typed or pasted values (text, JSON, numbers, colours): [Unsaid](https://github.com/bowo-prasetyo/unsaid). Matching pages link to each other; the links are in `src/landing/sister-links.json`, and `npm run sister-links` (after `npm run build`) checks them in both directions, as CI does.
 - License: MPL-2.0. Third-party software and its licences: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), also shown on the site's Licences page. See [HEIC and patents](#heic-and-patents) before you redistribute.
 
-Live at https://bowo-prasetyo.github.io/files/
+Live at https://bowo-prasetyo.github.io/unsent/
 
 ## Features
 
@@ -91,7 +91,7 @@ Every tool has search-optimised pages such as `/tools/csv-to-json` or `/tools/me
 The app is a static site. `BASE_PATH` sets the URL path it is served from (default `/`):
 
 ```bash
-BASE_PATH=/files/ SITE_URL=https://bowo-prasetyo.github.io/files/ npm run build
+BASE_PATH=/unsent/ SITE_URL=https://bowo-prasetyo.github.io/unsent/ npm run build
 ```
 
 The build pre-renders every page to `tools/<slug>.html` (plus `index.html` and `404.html`), so deep links work on hosts without a single-page-app fallback. `SITE_URL` is used for canonical links, `sitemap.xml` and `robots.txt`.

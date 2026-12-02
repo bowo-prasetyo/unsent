@@ -60,7 +60,7 @@ describe('landing catalogue', () => {
 });
 
 describe('page metadata', () => {
-  const site = 'https://example.org/files/';
+  const site = 'https://example.org/unsent/';
 
   it('uses the primary landing as canonical for operation URLs', () => {
     expect(pageMeta(parseRoute('/tools/pdf.merge', '/'), site).canonicalPath).toBe('/tools/merge-pdf');
@@ -76,7 +76,7 @@ describe('page metadata', () => {
 
   it('emits canonical, Open Graph and safe JSON-LD', () => {
     const tags = headTags(pageMeta(parseRoute('/tools/json-to-xml', '/'), site), site);
-    expect(tags).toContain('<link rel="canonical" href="https://example.org/files/tools/json-to-xml" />');
+    expect(tags).toContain('<link rel="canonical" href="https://example.org/unsent/tools/json-to-xml" />');
     expect(tags).toContain('<meta property="og:title" content="JSON to XML converter — free, private, no upload | Unsent" />');
     // Copy mentions "<item>"; it must not be able to close the script element.
     const ld = [...tags.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map((m) => m[1]!);
@@ -88,7 +88,7 @@ describe('page metadata', () => {
   it('announces the social image only with an absolute site URL', () => {
     const meta = pageMeta(parseRoute('/tools/merge-pdf', '/'), site);
     const tags = headTags(meta, site);
-    expect(tags).toContain('<meta property="og:image" content="https://example.org/files/og-image.png" />');
+    expect(tags).toContain('<meta property="og:image" content="https://example.org/unsent/og-image.png" />');
     expect(tags).toContain('<meta property="og:image:width" content="1200" />');
     expect(tags).toContain('<meta name="twitter:card" content="summary_large_image" />');
     const local = headTags(meta, '');
@@ -111,7 +111,7 @@ describe('links to Unsaid', () => {
   it('are described well enough for scripts/check-sister-links.mjs to check them in both apps', async () => {
     const SISTER = (await import('./sister-links.json')).default;
     expect(SISTER.sister).toBe('Unsaid');
-    expect(SISTER.repo).toBe('bowo-prasetyo/tools');
+    expect(SISTER.repo).toBe('bowo-prasetyo/unsaid');
     expect(SISTER.list).toMatch(/\.json$/);
     expect(SISTER.site).toMatch(/^https:\/\/.+\/$/);
     expect(SISTER.page).toContain('{slug}');

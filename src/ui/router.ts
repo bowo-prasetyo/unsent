@@ -10,7 +10,7 @@ export type Route = { page: 'home' } | { page: 'library' } | { page: 'licences' 
 
 /**
  * Where the app is served from, always ending in "/". "/" in development,
- * "/files/" on GitHub Pages. Set at build time with BASE_PATH.
+ * "/unsent/" on GitHub Pages. Set at build time with BASE_PATH.
  */
 export const BASE = import.meta.env.BASE_URL;
 

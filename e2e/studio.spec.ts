@@ -189,13 +189,13 @@ test('operation URLs still work and link onward to landing pages', async ({ page
   expect(response?.status()).toBe(200);
   const html = await response!.text();
   expect(html).toContain('<title>Split PDF');
-  expect(html).toContain('<link rel="canonical" href="http://localhost:4173/files/tools/split-pdf" />');
+  expect(html).toContain('<link rel="canonical" href="http://localhost:4173/unsent/tools/split-pdf" />');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Split PDF');
   await page.getByRole('region', { name: 'More tools' }).getByRole('link', { name: 'Compress images', exact: true }).click();
-  await expect(page).toHaveURL(/\/files\/tools\/compress-images$/);
+  await expect(page).toHaveURL(/\/unsent\/tools\/compress-images$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Compress images');
   await page.getByRole('link', { name: 'Unsent', exact: true }).click();
-  await expect(page).toHaveURL(/\/files\/$/);
+  await expect(page).toHaveURL(/\/unsent\/$/);
 });
 
 test('unknown paths still boot the app and show not-found', async ({ page }) => {

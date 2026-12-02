@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, runnerImport, type Plugin } from 'vite';
 
 /**
- * Public path the app is served from. "/" by default; set BASE_PATH=/files/
+ * Public path the app is served from. "/" by default; set BASE_PATH=/unsent/
  * for GitHub Pages project sites (https://<user>.github.io/<repo>/).
  */
 const BASE = normalizeBase(process.env.BASE_PATH ?? '/');
@@ -152,7 +152,7 @@ function offlineServiceWorker(): Plugin {
   };
 }
 
-/** Absolute public URL of the site, e.g. https://user.github.io/files/ (for canonical links and the sitemap). */
+/** Absolute public URL of the site, e.g. https://user.github.io/unsent/ (for canonical links and the sitemap). */
 const SITE_URL = process.env.SITE_URL?.replace(/\/?$/, '/') ?? '';
 
 const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
