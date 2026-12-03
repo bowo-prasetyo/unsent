@@ -32,3 +32,6 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run sister-links -- --outbound ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'error' || 'warn' }}
+      # The family's four apps (scripts/check-family-links.mjs): the same rules for the pages listed in
+      # src/family/family-pages.json, and the pages Intact and Plumb list for this app.
+      - run: npm run family-links -- --outbound ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'error' || 'warn' }}

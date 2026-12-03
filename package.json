@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "sister-links": "node scripts/check-sister-links.mjs src/landing/sister-links.json"
+    "sister-links": "node scripts/check-sister-links.mjs src/landing/sister-links.json",
+    "family-links": "node scripts/check-family-links.mjs src/family/family-pages.json"
   },
   "dependencies": {
     "@jsquash/avif": "^2.1.1",

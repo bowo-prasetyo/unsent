@@ -97,6 +97,10 @@ export function LibraryPage() {
       <section className="hero hero-tool">
         <h1>Your library</h1>
         <p className="lead">Saved workflows and recent runs. Everything here is stored in this browser only: nothing is uploaded or synced.</p>
+        <p className="muted small" data-testid="shared-site-note">
+          On bowo-prasetyo.github.io, Unsent shares its web address with Unsaid, Intact and Plumb, so clearing that site’s data in your browser removes what all four keep
+          there, these workflows and runs included. Export keeps a copy of your workflows.
+        </p>
       </section>
 
       {!ready && <p className="muted">Loading your library…</p>}
