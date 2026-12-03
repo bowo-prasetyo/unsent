@@ -63,7 +63,9 @@ Unsent (formerly Universal File Studio) is a browser application that handles co
     - **Open in Plumb**: one text result (CSV, JSON, XML, YAML or a text report) up to 50 MB opens in Plumb, the family's text editor, as a draft to change and save to a file.
     - **Edit in Intact**: a Word document (`.docx` and its kin, found by their `word/document.xml` part; Unsent itself treats them as ZIPs) gets a note offering Intact, the family's private .docx editor.
     - **Received**: a file handed over by Unsaid ("Open in Unsent"), Intact or Plumb (a PDF, picture or data file dropped there, or Plumb's "Open in Unsent") is added to the file list.
-    - Offered only on the family's origin (`VITE_FAMILY_ORIGIN`, set to the local server in the tests): a copy hosted elsewhere shows the links without the buttons. The protocol file is the same in Unsaid; Intact's copy is `src/family.js`.
+    - Offered only on the family's origin (`VITE_FAMILY_ORIGIN`, set to the local server in the tests): a copy hosted elsewhere shows the links without the buttons.
+    - **Checked**: `src/family/family-pages.json` lists every family page Unsent links or hands files to (the apps' homes, and the Unsaid tools above). `scripts/check-family-links.mjs`, the same script in all four apps' CI, fails a pull request that removes a page another app lists, and checks every listed page on the live sites (a warning on pull requests, a failure in the daily run). A unit test keeps the list and the code in step.
+    - The Library page says that clearing the site's data in the browser removes what all four apps keep on the shared address, and that Export keeps a copy. The protocol file is the same in Unsaid; Intact's copy is `src/family.js`.
 - A mistyped slug (e.g. `/tools/csv-json`) gets a 404 with a "Did you mean…" link.
 - Not done yet: localized pages, per-page Open Graph images, and a search box.
 ### 4.3 Batch processing

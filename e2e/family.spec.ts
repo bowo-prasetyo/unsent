@@ -93,4 +93,9 @@ test.describe('the family', () => {
     const got = await askFor(tab, 'plumb-tabs', token!);
     expect(got?.name).toBe('people.json');
   });
+
+  test('the library says clearing the shared site’s data removes what all four apps keep', async ({ page }) => {
+    await page.goto('library');
+    await expect(page.getByTestId('shared-site-note')).toContainText('Unsent shares its web address with Unsaid, Intact and Plumb');
+  });
 });
