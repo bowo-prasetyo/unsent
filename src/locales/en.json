@@ -1,0 +1,24 @@
+{
+  "app": {
+    "tagline": "File tools that never upload"
+  },
+  "nav": {
+    "label": "Main",
+    "library": "Library",
+    "onDevice": "100% on-device",
+    "onDeviceTitle": "All processing happens in this browser tab. Files are never sent to a server."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "didYouMean": "Did you mean {{page}}?",
+    "allTools": "Go to all tools"
+  },
+  "footer": {
+    "private": "{{app}} processes files locally with Web Workers. No uploads, no accounts, no tracking. Works offline once loaded.",
+    "family": "Free software under the Mozilla Public License 2.0 · {{source}} · {{licences}}. For pasted text, numbers and colours, see {{unsaid}}; for Word documents, {{intact}}; for text files, {{plumb}}.",
+    "source": "Source code",
+    "licences": "Licences",
+    "language": "Language",
+    "languageAuto": "Same as the browser ({{language}})"
+  }
+}

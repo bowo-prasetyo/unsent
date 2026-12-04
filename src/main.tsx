@@ -2,6 +2,17 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './ui/App';
 import './ui/styles.css';
+import { registerCatalogs } from './i18n/i18n';
+
+// Translations other than English (built in) load when chosen (docs/i18n-family.md §4).
+registerCatalogs(
+  Object.fromEntries(
+    Object.entries(import.meta.glob<{ default: Record<string, never> }>(['./locales/*.json', '!./locales/en.json'])).map(([path, load]) => [
+      path.match(/([^/]+)\.json$/)![1]!,
+      load,
+    ]),
+  ),
+);
 
 const root = document.getElementById('root')!;
 const app = (

@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { LANDINGS, landingBySlug, popularLandings, primaryLanding, type Landing } from '../landing/landings';
 import { INTACT_URL, PLUMB_URL, UNSAID_PAGES, UNSAID_URL, unsaidPage } from '../landing/sister';
 import { MODULES } from '../modules';
-import { pageMeta, landingFor, SITE_NAME, TAGLINE } from './meta';
+import { pageMeta, landingFor, SITE_NAME } from './meta';
 import { homePath, landingPath, onLinkClick, toolPath, useRoute, withBase, type Route } from './router';
 import { registry } from './runtime';
 import { LeaveDialog } from './LeaveDialog';
@@ -10,11 +10,22 @@ import { LibraryPage } from './LibraryPage';
 import { LicencesPage, SOURCE_URL } from './LicencesPage';
 import { Logo } from './Logo';
 import { Workspace } from './Workspace';
+import { startLanguage, useT } from '../i18n/i18n';
+import { LanguageMenu } from './LanguageMenu';
+import { T } from './T';
 
 /** `path` is passed when pre-rendering at build time; in the browser the URL decides. */
 export function App({ path }: { path?: string }) {
+  const t = useT();
   const route = useRoute(path);
   const landing = landingFor(route);
+
+  // The page is pre-rendered in English; once hydrated (marked for tests and tools that need to
+  // know), it turns to the reader's language, by the family's rules (see src/i18n/i18n.ts).
+  useEffect(() => {
+    document.documentElement.dataset.ready = 'true';
+    void startLanguage();
+  }, []);
 
   // Keep the head in sync during client-side navigation (pre-rendered pages already have it).
   useEffect(() => {
@@ -34,14 +45,14 @@ export function App({ path }: { path?: string }) {
           <a href={homePath()} className="brand" onClick={onLinkClick}>
             <Logo />
           </a>
-          <span className="tagline">{TAGLINE}</span>
+          <span className="tagline">{t('app.tagline')}</span>
         </div>
-        <nav className="site-nav" aria-label="Main">
+        <nav className="site-nav" aria-label={t('nav.label')}>
           <a href={withBase('/library')} onClick={onLinkClick} aria-current={route.page === 'library' ? 'page' : undefined}>
-            Library
+            {t('nav.library')}
           </a>
-          <span className="badge" title="All processing happens in this browser tab. Files are never sent to a server.">
-            100% on-device
+          <span className="badge" title={t('nav.onDeviceTitle')}>
+            {t('nav.onDevice')}
           </span>
         </nav>
       </header>
@@ -53,20 +64,28 @@ export function App({ path }: { path?: string }) {
         {!landing && route.page !== 'home' && route.page !== 'library' && route.page !== 'licences' && <NotFound route={route} />}
       </main>
       <footer className="site-footer container">
-        <p className="muted small">
-          {SITE_NAME} processes files locally with Web Workers. No uploads, no accounts, no tracking. Works offline once loaded.
-        </p>
+        <p className="muted small">{t('footer.private', { app: SITE_NAME })}</p>
         <p className="muted small footer-links">
-          Free software under the Mozilla Public License 2.0 ·{' '}
-          <a href={SOURCE_URL} rel="noopener">
-            Source code
-          </a>{' '}
-          ·{' '}
-          <a href={withBase('/licences')} onClick={onLinkClick} aria-current={route.page === 'licences' ? 'page' : undefined}>
-            Licences
-          </a>
-          . For pasted text, numbers and colours, see <a href={UNSAID_URL}>Unsaid</a>; for Word documents, <a href={INTACT_URL}>Intact</a>; for text files, <a href={PLUMB_URL}>Plumb</a>.
+          <T
+            k="footer.family"
+            p={{
+              source: (
+                <a href={SOURCE_URL} rel="noopener">
+                  {t('footer.source')}
+                </a>
+              ),
+              licences: (
+                <a href={withBase('/licences')} onClick={onLinkClick} aria-current={route.page === 'licences' ? 'page' : undefined}>
+                  {t('footer.licences')}
+                </a>
+              ),
+              unsaid: <a href={UNSAID_URL}>Unsaid</a>,
+              intact: <a href={INTACT_URL}>Intact</a>,
+              plumb: <a href={PLUMB_URL}>Plumb</a>,
+            }}
+          />
         </p>
+        <LanguageMenu />
       </footer>
       <LeaveDialog />
     </>
@@ -198,19 +217,31 @@ function ToolDirectory({ current }: { current?: string }) {
 }
 
 function NotFound({ route }: { route: Route }) {
+  const t = useT();
   // Suggest a close match for mistyped slugs, e.g. /tools/csv-json.
   const guess =
     route.page === 'landing' ? LANDINGS.find((l) => l.slug.replace(/-to-/, '-') === route.slug || l.slug.startsWith(route.slug)) : undefined;
   return (
     <section className="hero">
-      <h1>Page not found</h1>
+      <h1>{t('notFound.title')}</h1>
       {guess && (
         <p>
-          Did you mean <a href={landingPath(guess.slug)} onClick={onLinkClick}>{guess.title}</a>?
+          <T
+            k="notFound.didYouMean"
+            p={{
+              page: (
+                <a href={landingPath(guess.slug)} onClick={onLinkClick}>
+                  {guess.title}
+                </a>
+              ),
+            }}
+          />
         </p>
       )}
       <p>
-        <a href={homePath()} onClick={onLinkClick}>Go to all tools</a>
+        <a href={homePath()} onClick={onLinkClick}>
+          {t('notFound.allTools')}
+        </a>
       </p>
     </section>
   );
