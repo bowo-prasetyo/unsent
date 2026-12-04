@@ -106,6 +106,9 @@ everywhere, and "Untitled" is *Tanpa judul* / *無題*. The terms are in
 naming something, and adds a term used by more than one app. Where an app
 deliberately uses another word (Intact follows Microsoft Word's Indonesian and
 Japanese names, so people find what they know from Word), the glossary says so.
+Where that would make two apps name the same action differently, the family's
+word wins: Undo is *Urungkan* and Find is *Cari* everywhere, though Word says
+*Batalkan* and *Temukan*.
 
 ## 6. Checks every app has
 
