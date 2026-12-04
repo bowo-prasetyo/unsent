@@ -67,7 +67,8 @@ Unsent (formerly Universal File Studio) is a browser application that handles co
     - **Checked**: `src/family/family-pages.json` lists every family page Unsent links or hands files to (the apps' homes, and the Unsaid tools above). `scripts/check-family-links.mjs`, the same script in all four apps' CI, fails a pull request that removes a page another app lists, and checks every listed page on the live sites (a warning on pull requests, a failure in the daily run). A unit test keeps the list and the code in step.
     - The Library page says that clearing the site's data in the browser removes what all four apps keep on the shared address, and that Export keeps a copy. The protocol file is the same in Unsaid; Intact's copy is `src/family.js`.
 - A mistyped slug (e.g. `/tools/csv-json`) gets a 404 with a "Did you mean…" link.
-- Not done yet: localized pages, per-page Open Graph images, and a search box.
+- Languages: the family's (English, Indonesian and Japanese), chosen by its shared rules and written in its message format ([i18n-family.md](i18n-family.md); shared words in [i18n-glossary.md](i18n-glossary.md)). The translation layer is in place (`src/i18n/`, `src/locales/en.json`): the header, footer and page-not-found page use it, and the rest moves to it screen by screen. Pages are pre-rendered in English and turn to the reader's language once hydrated; a language menu appears in the footer once there is a translation.
+- Not done yet: translations and translated pages for search engines (their addresses, `hreflang`), per-page Open Graph images, and a search box.
 ### 4.3 Batch processing
 - Each step runs over all of its files with bounded concurrency. The limit is the worker pool size, `min(cores − 1, 4)`.
 - **A failure in one file never fails the batch.** Failures are collected per file and shown with the reason.

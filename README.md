@@ -10,6 +10,7 @@
 **File tools that never upload.** One private place for everyday file tasks: PDFs, images, ZIP archives, Excel/CSV/JSON/XML/YAML data, and generic file tools. Process one file or hundreds, and chain steps into reusable workflows. **Everything runs in your browser. Files are never uploaded.**
 
 - Spec and roadmap: [docs/SPEC.md](docs/SPEC.md)
+- Languages: the family's (English, Indonesian and Japanese, as translations arrive), chosen by its shared rules: the language chosen in any of the four apps applies to all four, and `?lang=` opens a page in one. The rules, the message format and the checks: [docs/i18n-family.md](docs/i18n-family.md); the shared words: [docs/i18n-glossary.md](docs/i18n-glossary.md).
 - Brand guide: [docs/BRAND.md](docs/BRAND.md)
 - Sister app for typed or pasted values (text, JSON, numbers, colours): [Unsaid](https://github.com/bowo-prasetyo/unsaid). Matching pages link to each other; the links are in `src/landing/sister-links.json`, and `npm run sister-links` (after `npm run build`) checks them in both directions, as CI does.
 - Cousin apps: [Intact](https://github.com/bowo-prasetyo/intact), the private .docx editor, and [Plumb](https://github.com/bowo-prasetyo/plumb), the private text editor ("Open in Plumb" on a text result). A Word document added here offers "Edit in Intact", one CSV, JSON, XML or YAML result offers "Open in Unsaid", and files come back the other way. The file goes from tab to tab in the browser (`src/family/handoff.ts`), never through a server. Free and open source, like the rest of the family.

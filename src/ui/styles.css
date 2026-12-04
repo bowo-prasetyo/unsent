@@ -659,6 +659,14 @@ input[aria-invalid='true'] {
   padding-top: 16px;
   padding-bottom: 32px;
 }
+.language-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted, inherit);
+}
 
 @media (max-width: 520px) {
   .file-row {
