@@ -20,7 +20,7 @@ Japanese puts particles after them: 「Unsaid で開く」.
 |---|---|---|---|---|
 | File | berkas | ファイル | in use (Plumb, Intact) | Intact's ribbon tab stays *File*, as in Word's Indonesian |
 | Folder | folder | フォルダー | in use (Plumb) | Japanese keeps the long vowel mark (ー), as Microsoft's style does |
-| Document | dokumen | ドキュメント | in use (Plumb) | |
+| Document | dokumen | ドキュメント | in use (Plumb, Intact) | Intact's Japanese says 文書, as Word does (白紙の文書, 文書の保護) |
 | Draft | draf | 下書き | in use (Plumb) | |
 | Untitled | Tanpa judul (file names: `tanpa-judul`) | 無題 | in use (Plumb, Intact) | |
 | Open | Buka | 開く | in use (Plumb, Intact) | |
@@ -40,6 +40,7 @@ Japanese puts particles after them: 「Unsaid で開く」.
 | Undo | Urungkan | 元に戻す | in use (Plumb, Intact) | decided: not Batalkan (Word's word, and close to Batal, Cancel) |
 | Redo | Ulangi | やり直す | in use (Plumb, Intact) | |
 | Find | Cari | 検索 | in use (Plumb, Intact) | decided: not Temukan (Word's word) |
+| Reject (a change) | Tolak | 却下 | in use (Intact) | Japanese: not Word's 元に戻す, which is Undo; needs a native speaker's review |
 | Replace | Ganti | 置換 | in use (Plumb, Intact) | |
 | Settings | Pengaturan | 設定 | in use (Plumb) | |
 | Help | Bantuan | ヘルプ | in use (Plumb, Intact) | |
