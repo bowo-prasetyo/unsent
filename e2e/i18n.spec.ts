@@ -96,8 +96,10 @@ test('the language menu, once there is a choice, chooses for the family', async 
   await page.reload();
   const menu = page.locator('.language-menu select');
   await expect(menu).toHaveValue('en-XA');
+  await expect(menu.locator('option').first()).toHaveText(/^⟦/);
   await menu.selectOption('');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   expect(await stored(page)).toBe('');
-  await expect(menu.locator('option').first()).toHaveText('Same as the browser (English)');
+  // English only again: no menu.
+  await expect(page.locator('.language-menu')).toHaveCount(0);
 });
