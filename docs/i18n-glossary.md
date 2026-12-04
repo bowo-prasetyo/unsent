@@ -37,9 +37,9 @@ Japanese puts particles after them: 「Unsaid で開く」.
 | Cancel | Batal | キャンセル | in use (Plumb, Intact) | |
 | Close | Tutup | 閉じる | in use (Plumb, Intact) | |
 | OK | OK | OK | in use (Plumb) | |
-| Undo | Urungkan (Plumb) / Batalkan (Intact) | 元に戻す | **open** | pick one; Intact chose Word's word |
+| Undo | Urungkan | 元に戻す | in use (Plumb, Intact) | decided: not Batalkan (Word's word, and close to Batal, Cancel) |
 | Redo | Ulangi | やり直す | in use (Plumb, Intact) | |
-| Find | Cari (Plumb) / Temukan (Intact) | 検索 | **open** | pick one; Intact chose Word's word |
+| Find | Cari | 検索 | in use (Plumb, Intact) | decided: not Temukan (Word's word) |
 | Replace | Ganti | 置換 | in use (Plumb, Intact) | |
 | Settings | Pengaturan | 設定 | in use (Plumb) | |
 | Help | Bantuan | ヘルプ | in use (Plumb, Intact) | |
