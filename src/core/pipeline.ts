@@ -1,3 +1,5 @@
+import { tm, tmn } from '../i18n/messages';
+import { opTitle } from '../i18n/opText';
 import { AbortError, type Executor } from './executor';
 import { paramErrors } from './params';
 import { unusedStored } from './spill';
@@ -60,11 +62,11 @@ export function checkRecipe(registry: OperationRegistry, steps: RecipeStep[], in
   for (const step of steps) {
     const op = registry.get(step.opId);
     if (broken) {
-      results.push({ ok: false, inputKinds: [], outputKinds: [], error: 'A previous step has an error' });
+      results.push({ ok: false, inputKinds: [], outputKinds: [], error: tm('tools.pipeline.previousError', 'A previous step has an error') });
       continue;
     }
     if (!op) {
-      results.push({ ok: false, inputKinds: kinds, outputKinds: [], error: `Unknown operation "${step.opId}"` });
+      results.push({ ok: false, inputKinds: kinds, outputKinds: [], error: tm('tools.pipeline.unknownOp', 'Unknown operation "{{op}}"', { op: step.opId }) });
       broken = true;
       continue;
     }
@@ -89,12 +91,12 @@ export function checkRecipe(registry: OperationRegistry, steps: RecipeStep[], in
 
 function stepError(op: OperationDef, params: ParamValues, kinds: OutputKind[], count: number): string | null {
   if (kinds.includes(DYNAMIC) && !isUniversal(op)) {
-    return `The previous step produces files of any type, so only operations that accept any file can follow. Use “Use as new input” to work on them by type.`;
+    return tm('tools.pipeline.anyType', 'The previous step produces files of any type, so only operations that accept any file can follow. Use “Use as new input” to work on them by type.');
   }
   const unsupported = kinds.filter((k) => k !== DYNAMIC && !op.accepts.includes(k));
-  if (unsupported.length) return `${op.title} does not accept ${unsupported.join(', ')} files`;
-  if (count > 0 && count < (op.minInputs ?? 1)) return `${op.title} needs at least ${op.minInputs} files`;
-  const errors = Object.values(paramErrors(op.params, params));
+  if (unsupported.length) return tm('tools.pipeline.notAccepted', '{{title}} does not accept {{kinds}} files', { title: opTitle(op), kinds: unsupported.join(', ') });
+  if (count > 0 && count < (op.minInputs ?? 1)) return tmn('tools.pipeline.needsFiles', '{{title}} needs at least {{count}} file', '{{title}} needs at least {{count}} files', op.minInputs ?? 1, { title: opTitle(op) });
+  const errors = Object.values(paramErrors(op.params, params, op.id));
   return errors[0] ?? null;
 }
 
@@ -187,7 +189,7 @@ export async function runStep(
       } catch (err) {
         if (signal.aborted || (err instanceof Error && err.name === 'AbortError')) throw new AbortError();
         results[index] = [];
-        const label = groupsAll(op) ? `${group.length} files` : group[0]!.name;
+        const label = groupsAll(op) ? tmn('tools.pipeline.files', '{{count}} file', '{{count}} files', group.length) : group[0]!.name;
         failures.push({ step: stepIndex, file: label, error: err instanceof Error ? err.message : String(err) });
       }
       inFlight.delete(index);

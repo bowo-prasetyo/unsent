@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 import { extensionFor, mimeFor, replaceExtension } from '../../core/detect';
 import { throwIfAborted } from '../../core/executor';
 import type { EncodableImageKind, RunContext, StudioFile } from '../../core/types';
@@ -44,7 +45,7 @@ async function encode(canvas: OffscreenCanvas, format: EncodableImageKind, quali
   const blob = await canvas.convertToBlob({ type, quality: format === 'png' ? undefined : quality });
   // Browsers that cannot encode a type (e.g. Safari and WebP) silently return PNG instead.
   if (blob.type !== type) {
-    ctx.warn(`This browser cannot write ${format.toUpperCase()} itself, so the WebAssembly encoder was used.`);
+    ctx.warn(tm('tools.code.canvas.browserWriteItself', 'This browser cannot write {{format}} itself, so the WebAssembly encoder was used.', { format: format.toUpperCase() }));
     return encodeWithWasm(canvas, format, quality);
   }
   return blob;
@@ -52,14 +53,14 @@ async function encode(canvas: OffscreenCanvas, format: EncodableImageKind, quali
 
 function context(canvas: OffscreenCanvas): OffscreenCanvasRenderingContext2D {
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Could not create a 2D canvas context');
+  if (!ctx) throw new Error(tm('tools.code.canvas.couldCreateD', 'Could not create a 2D canvas context'));
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
   return ctx;
 }
 
 export async function processImage(input: StudioFile, job: ImageJob, ctx: RunContext): Promise<StudioFile> {
-  if (!hasDom()) throw new Error('Image processing needs a browser (OffscreenCanvas is unavailable)');
+  if (!hasDom()) throw new Error(tm('tools.code.canvas.imageProcessingNeeds', 'Image processing needs a browser (OffscreenCanvas is unavailable)'));
 
   const sourceBytes = input.kind === 'jpeg' ? new Uint8Array(await input.blob.arrayBuffer()) : undefined;
   const sourceMeta = sourceBytes ? safeExtract(sourceBytes) : undefined;
@@ -110,9 +111,9 @@ export async function processImage(input: StudioFile, job: ImageJob, ctx: RunCon
       const bytes = injectMetadata(new Uint8Array(await blob.arrayBuffer()), sourceMeta);
       blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' });
     } else if (job.metadata === 'keep' && sourceMeta && hasMetadata(sourceMeta) && job.format !== 'jpeg') {
-      ctx.warn(`EXIF and colour-profile metadata cannot be carried into ${job.format.toUpperCase()} yet; it was removed.`);
+      ctx.warn(tm('tools.code.canvas.exifColourProfile', 'EXIF and colour-profile metadata cannot be carried into {{format}} yet; it was removed.', { format: job.format.toUpperCase() }));
     } else if (job.metadata === 'keep' && input.kind !== 'jpeg' && input.kind !== job.format) {
-      ctx.warn(`Metadata from ${input.kind.toUpperCase()} files is not preserved yet.`);
+      ctx.warn(tm('tools.code.canvas.metadataFilesPreserved', 'Metadata from {{format}} files is not preserved yet.', { format: input.kind.toUpperCase() }));
     }
 
     const name = replaceExtension(input.name, extensionFor(job.format));

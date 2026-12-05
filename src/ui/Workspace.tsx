@@ -113,7 +113,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
     let live = true;
     void import('../modules/image/heicSupport').then(async (m) => {
       const ok = await m.canOpenHeic();
-      if (live) setHeicUnsupported(ok ? null : m.HEIC_UNSUPPORTED);
+      if (live) setHeicUnsupported(ok ? null : m.heicUnsupported());
     });
     return () => {
       live = false;
@@ -516,7 +516,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
                 <ParamForm
                   defs={op.params}
                   values={step.params}
-                  errors={paramErrors(op.params, step.params)}
+                  errors={paramErrors(op.params, step.params, op.id)}
                   disabled={running}
                   inputKinds={items.length > 0 ? (check?.inputKinds ?? []) : []}
                   hiddenKeys={tool && i === 0 && preset ? Object.keys(preset) : []}

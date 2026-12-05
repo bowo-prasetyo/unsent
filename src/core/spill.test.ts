@@ -4,7 +4,7 @@ import { zipFiles } from './archive';
 import { InlineExecutor } from './executor';
 import { runRecipe } from './pipeline';
 import { OperationRegistry } from './registry';
-import { normaliseStored, pathsToCollect, shouldSpill, SPILL_WARNING, spillOutputs, unusedStored, type SpillTarget, type StoredWriter } from './spill';
+import { normaliseStored, pathsToCollect, shouldSpill, spillWarning, spillOutputs, unusedStored, type SpillTarget, type StoredWriter } from './spill';
 import { fakeOp, readText, textFile } from './testing';
 import type { StudioFile } from './types';
 
@@ -89,7 +89,7 @@ describe('spilling a batch to disk', () => {
     const res = await runRecipe(registry, executor, [{ opId: 'test.upper', params: {} }], inputs(), { spill: 's1', release: disk.release, concurrency: 1 });
     expect(await Promise.all(res.outputs.map(readText))).toEqual(['ONE', 'TWO', 'THREE']);
     expect(res.outputs.map((f) => f.stored)).toEqual(['s1/1', 's1/2', undefined]);
-    expect(res.warnings).toEqual([SPILL_WARNING]);
+    expect(res.warnings).toEqual([spillWarning()]);
     expect(res.failures).toEqual([]);
   });
 
@@ -122,7 +122,7 @@ describe('spill bookkeeping', () => {
     const warnings: string[] = [];
     const out = await spillOutputs([input], [changed], disk, (w) => warnings.push(w));
     expect(out[0]!.stored).toBeUndefined();
-    expect(warnings).toEqual([SPILL_WARNING]);
+    expect(warnings).toEqual([spillWarning()]);
   });
 
   it('finds what can be deleted', () => {

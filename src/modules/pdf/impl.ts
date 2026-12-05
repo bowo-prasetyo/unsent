@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 import { degrees } from 'pdf-lib';
 import { throwIfAborted } from '../../core/executor';
 import type { ParamValues, RunContext, StudioFile } from '../../core/types';
@@ -65,7 +66,7 @@ export async function deletePages([input]: StudioFile[], params: ParamValues, _c
   const doc = await loadPdf(input!);
   const count = doc.getPageCount();
   const remove = [...new Set(parsePageList(String(params.pages), count))].sort((a, b) => b - a);
-  if (remove.length >= count) throw new Error('Cannot delete every page of a document');
+  if (remove.length >= count) throw new Error(tm('tools.code.pdf.deleteEveryPage', 'Cannot delete every page of a document'));
   remove.forEach((i) => doc.removePage(i));
   return [await savePdf(doc, input!.name)];
 }

@@ -1,3 +1,4 @@
+import { tmn } from '../../i18n/messages';
 import { dedupeNames } from '../../core/archive';
 import { mimeFor } from '../../core/detect';
 import { throwIfAborted } from '../../core/executor';
@@ -222,8 +223,8 @@ export async function info(inputs: StudioFile[], params: ParamValues, ctx: RunCo
     });
     ctx.progress((i + 1) / inputs.length);
   }
-  if (mismatches) ctx.warn(`${mismatches} file(s) have an extension that does not match their content (see extension_matches_content).`);
-  if (gps) ctx.warn(`${gps} photo(s) contain GPS location. Use Compress or Convert with "Metadata: Remove" before sharing them.`);
+  if (mismatches) ctx.warn(tmn('tools.code.filesImpl.extensionMismatch', '{{count}} file has an extension that does not match its content (see extension_matches_content).', '{{count}} files have an extension that does not match their content (see extension_matches_content).', mismatches));
+  if (gps) ctx.warn(tmn('tools.code.filesImpl.gps', '{{count}} photo contains GPS location. Use Compress or Convert with "Metadata: Remove" before sharing it.', '{{count}} photos contain GPS location. Use Compress or Convert with "Metadata: Remove" before sharing them.', gps));
   return [makeReport(rows, String(params.format), inputs.length === 1 ? `${inputs[0]!.name.replace(/\.[^./]*$/, '')}-info` : 'file-info')];
 }
 

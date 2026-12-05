@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 import type factory from 'libheif-js/libheif-wasm/libheif-bundle.mjs';
 
 /**
@@ -38,7 +39,7 @@ async function load(): Promise<LibHeif> {
     return mod.default();
   } catch (err) {
     // Builds may leave the decoder out (see README, "HEIC and patents"), or it may not be cached offline yet.
-    throw new Error('this browser can’t read HEIC photos, and the HEIC decoder could not be loaded (it may not be included in this copy of Unsent, or you may be offline)', { cause: err });
+    throw new Error(tm('tools.code.heic.browserTRead', 'this browser can’t read HEIC photos, and the HEIC decoder could not be loaded (it may not be included in this copy of Unsent, or you may be offline)'), { cause: err });
   }
 }
 
@@ -57,16 +58,16 @@ export async function decodeHeic(bytes: Uint8Array, name: string): Promise<Decod
     const libheif = await lib;
     images = new libheif.HeifDecoder().decode(bytes);
     const image = images.find((i) => i.is_primary()) ?? images[0];
-    if (!image) throw new Error('it contains no image');
+    if (!image) throw new Error(tm('tools.code.heic.containsImage', 'it contains no image'));
     const width = image.get_width();
     const height = image.get_height();
     const data = new Uint8ClampedArray(width * height * 4);
     await new Promise<void>((resolve, reject) =>
-      image.display({ data, width, height }, (result) => (result ? resolve() : reject(new Error('it could not be decoded')))),
+      image.display({ data, width, height }, (result) => (result ? resolve() : reject(new Error(tm('tools.code.heic.couldDecoded', 'it could not be decoded'))))),
     );
     return { width, height, data };
   } catch (err) {
-    throw new Error(`"${name}" could not be read as a HEIC photo: ${err instanceof Error ? err.message : String(err)}`);
+    throw new Error(tm('tools.code.heic.couldReadHeic', '"{{name}}" could not be read as a HEIC photo: {{problem}}', { name, problem: err instanceof Error ? err.message : String(err) }));
   } finally {
     for (const i of images) i.free();
   }

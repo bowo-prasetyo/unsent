@@ -1,5 +1,6 @@
+import { tm } from '../../i18n/messages';
 import type { StudioFile } from '../../core/types';
-import { BUNDLED_HEIC_DECODER, HEIC_UNSUPPORTED } from './heicSupport';
+import { BUNDLED_HEIC_DECODER, heicUnsupported } from './heicSupport';
 
 /**
  * Decode an image into a bitmap, upright, with the browser's own decoders.
@@ -14,7 +15,7 @@ export async function decodeImage(input: StudioFile, options?: ImageBitmapOption
   try {
     return await createImageBitmap(input.blob, options);
   } catch (err) {
-    if (input.kind !== 'heic') throw new Error(`"${input.name}" could not be decoded as an image`, { cause: err });
+    if (input.kind !== 'heic') throw new Error(tm('tools.code.decode.couldDecodedImage', '"{{name}}" could not be decoded as an image', { name: input.name }), { cause: err });
   }
   return decodeHeicPhoto(input);
 }
@@ -26,7 +27,7 @@ async function decodeHeicPhoto(input: StudioFile): Promise<ImageBitmap> {
   try {
     canvas = await decodeHeicWithWebCodecs(bytes);
   } catch (err) {
-    throw new Error(`"${input.name}" could not be read as a HEIC photo: ${err instanceof Error ? err.message : String(err)}`, { cause: err });
+    throw new Error(tm('tools.code.decode.couldReadHeic', '"{{name}}" could not be read as a HEIC photo: {{problem}}', { name: input.name, problem: err instanceof Error ? err.message : String(err) }), { cause: err });
   }
   if (canvas) return createImageBitmap(canvas as unknown as OffscreenCanvas);
 
@@ -43,5 +44,5 @@ async function decodeHeicPhoto(input: StudioFile): Promise<ImageBitmap> {
     }
     return createImageBitmap(new ImageData(data, width, height));
   }
-  throw new Error(`"${input.name}": ${HEIC_UNSUPPORTED}`);
+  throw new Error(`"${input.name}": ${heicUnsupported()}`);
 }

@@ -190,7 +190,7 @@ describe('corpus: Excel', () => {
       [null, 'Jul', 'Aug', 'Sep', null],
       ['North', 41250.5, 39840, 44120.75, 0.342],
     ]);
-    expect(warnings).toContainEqual(expect.stringMatching(/1 value\(s\) hidden under merged cells/));
+    expect(warnings).toContainEqual(expect.stringMatching(/1 value hidden under merged cells/));
     expect(read('employees.xlsx').warnings.filter((w) => /merged/.test(w))).toEqual([]);
   });
 

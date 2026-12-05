@@ -7,6 +7,7 @@
  * so these are deliberately conservative, documented heuristics (§5.2 of the
  * spec), not measurements.
  */
+import { tmn } from '../i18n/messages';
 import type { OperationRegistry } from './registry';
 import type { RecipeStep } from './pipeline';
 import type { FileKind, OperationDef, ParamValues } from './types';
@@ -118,7 +119,7 @@ export function assess(
     if (!perFile) {
       const bytes = estimateInvocation(op, inputs, step.params);
       peak = Math.max(peak, bytes);
-      if (!largest || bytes > largest.bytes) largest = { name: inputs.length === 1 ? inputs[0]!.name : `${inputs.length} files together`, bytes };
+      if (!largest || bytes > largest.bytes) largest = { name: inputs.length === 1 ? inputs[0]!.name : tmn('tools.code.memory.together', '{{count}} file together', '{{count}} files together', inputs.length), bytes };
       continue;
     }
     // Per-file: the worst case is the largest files running at the same time.

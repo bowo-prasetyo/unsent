@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 import { REPORT_FORMAT_PARAM } from '../../core/report';
 import { ALL_KINDS, DYNAMIC, type OperationDef } from '../../core/types';
 
@@ -14,7 +15,7 @@ export const createArchive: OperationDef = {
   accepts: ALL_KINDS,
   cardinality: 'all-to-one',
   params: [
-    { key: 'fileName', type: 'text', label: 'Archive name', default: 'archive.zip', validate: (v) => (v.trim() ? null : 'Enter a file name') },
+    { key: 'fileName', type: 'text', label: 'Archive name', default: 'archive.zip', validate: (v) => (v.trim() ? null : tm('tools.code.enterFileName', 'Enter a file name')) },
     {
       key: 'level',
       type: 'select',

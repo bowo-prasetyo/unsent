@@ -1,3 +1,4 @@
+import { tm } from '../i18n/messages';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 
 /**
@@ -149,7 +150,7 @@ async function draw(blob: Blob, index: number, width: number): Promise<string> {
     await page.render({ canvas, viewport, background: '#ffffff' }).promise;
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
     canvas.width = canvas.height = 0; // Free the pixels now rather than at garbage collection.
-    if (!blob) throw new Error('Could not draw the page');
+    if (!blob) throw new Error(tm('tools.code.pdfPreview.couldDrawPage', 'Could not draw the page'));
     return URL.createObjectURL(blob);
   } finally {
     page.cleanup();

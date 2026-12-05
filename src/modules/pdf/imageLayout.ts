@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 /**
  * Page layout for "Images to PDF": where an image goes on its page, and the
  * transformation that draws it upright. Pure math, so it is unit-tested
@@ -71,7 +72,7 @@ const ORIENT: Record<number, [number, number, number, number, number, number]> =
  * orientation (1 when unknown).
  */
 export function placeImage(width: number, height: number, orientation: number, opts: LayoutOptions): Placement {
-  if (!(width > 0 && height > 0)) throw new Error('The image has no size');
+  if (!(width > 0 && height > 0)) throw new Error(tm('tools.code.imageLayout.imageHasSize', 'The image has no size'));
   const o = ORIENT[orientation] ? orientation : 1;
   // Upright size in points.
   const uw = (swapsAxes(o) ? height : width) * POINTS_PER_PIXEL;

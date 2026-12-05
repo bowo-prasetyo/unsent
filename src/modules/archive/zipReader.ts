@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 /**
  * Reads a ZIP's central directory: names, sizes, dates, CRCs and flags,
  * without inflating anything. Used to inspect archives and to check them
@@ -54,9 +55,9 @@ export function readZipDirectory(bytes: Uint8Array): ZipDirectory {
       break;
     }
   }
-  if (eocd < 0) throw new ZipError('This is not a valid ZIP archive (no central directory found). It may be truncated.');
+  if (eocd < 0) throw new ZipError(tm('tools.code.zip.validZipArchive', 'This is not a valid ZIP archive (no central directory found). It may be truncated.'));
   if (eocd >= 20 && view.getUint32(eocd - 20, true) === ZIP64_LOCATOR_SIG) {
-    throw new ZipError('ZIP64 archives (over 4 GB or 65,535 entries) are not supported yet.');
+    throw new ZipError(tm('tools.code.zip.zipArchivesOver', 'ZIP64 archives (over 4 GB or 65,535 entries) are not supported yet.'));
   }
   const count = view.getUint16(eocd + 10, true);
   const cdOffset = view.getUint32(eocd + 16, true);
@@ -67,7 +68,7 @@ export function readZipDirectory(bytes: Uint8Array): ZipDirectory {
   let p = cdOffset;
   for (let i = 0; i < count; i++) {
     if (p + 46 > bytes.length || view.getUint32(p, true) !== CEN_SIG) {
-      throw new ZipError('The ZIP central directory is damaged.');
+      throw new ZipError(tm('tools.code.zip.zipCentralDirectory', 'The ZIP central directory is damaged.'));
     }
     const flags = view.getUint16(p + 8, true);
     const nameLength = view.getUint16(p + 28, true);
@@ -79,7 +80,7 @@ export function readZipDirectory(bytes: Uint8Array): ZipDirectory {
     const compressedSize = view.getUint32(p + 20, true);
     const size = view.getUint32(p + 24, true);
     if (compressedSize === 0xffffffff || size === 0xffffffff) {
-      throw new ZipError('ZIP64 archives (over 4 GB or 65,535 entries) are not supported yet.');
+      throw new ZipError(tm('tools.code.zip.zipArchivesOver', 'ZIP64 archives (over 4 GB or 65,535 entries) are not supported yet.'));
     }
     entries.push({
       name,

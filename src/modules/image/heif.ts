@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 /**
  * A reader for the HEIF container (ISO/IEC 23008-12), enough to find the
  * HEVC data of a HEIC photo and how its pieces fit together, so the browser's
@@ -63,7 +64,7 @@ class Reader {
     this.v = view(bytes);
   }
   private need(n: number) {
-    if (this.o + n > this.end) throw new HeifError('the file is cut short or damaged');
+    if (this.o + n > this.end) throw new HeifError(tm('tools.code.heif.fileCutShort', 'the file is cut short or damaged'));
   }
   u8() {
     this.need(1);
@@ -91,7 +92,7 @@ class Reader {
       this.o += 8;
       return x;
     }
-    throw new HeifError(`unsupported field size ${size}`);
+    throw new HeifError(tm('tools.code.heif.unsupportedFieldSize', 'unsupported field size {{size}}', { size }));
   }
   fourcc() {
     this.need(4);
@@ -175,12 +176,12 @@ function parseProperty(bytes: Uint8Array, box: Box): Property {
 /** Read the item structure from the 'meta' box. Needs only the start of the file, not the image data. */
 export function parseHeif(bytes: Uint8Array): HeifFile {
   const meta = boxes(bytes, 0, bytes.length).find((b) => b.type === 'meta');
-  if (!meta) throw new HeifError('it has no HEIF "meta" box');
+  if (!meta) throw new HeifError(tm('tools.code.heif.hasHeifMeta', 'it has no HEIF "meta" box'));
   const children = boxes(bytes, meta.start + 4, meta.end); // FullBox: version and flags first
   const find = (type: string) => children.find((b) => b.type === type);
 
   const pitm = find('pitm');
-  if (!pitm) throw new HeifError('it has no primary image');
+  if (!pitm) throw new HeifError(tm('tools.code.heif.hasPrimaryImage', 'it has no primary image'));
   const pr = new Reader(bytes, pitm.start, pitm.end);
   const primary = pr.u8() === 0 ? (pr.o += 3, pr.u16()) : (pr.o += 3, pr.u32());
 
@@ -286,12 +287,12 @@ export function parseHeif(bytes: Uint8Array): HeifFile {
 /** An item's bytes, joined from its extents. */
 export function itemData(bytes: Uint8Array, file: HeifFile, it: Item): Uint8Array {
   const base = it.construction === 1 ? (file.idat?.start ?? NaN) : 0;
-  if (it.construction > 1 || Number.isNaN(base)) throw new HeifError(`item ${it.id} is stored in a way this reader does not support`);
+  if (it.construction > 1 || Number.isNaN(base)) throw new HeifError(tm('tools.code.heif.itemStoredWay', 'item {{id}} is stored in a way this reader does not support', { id: it.id }));
   // One extent with length 0 means "to the end of the file" (or of idat).
   const ranges = it.extents.map((e) => {
     const start = base + e.offset;
     const end = e.length === 0 ? (it.construction === 1 ? file.idat!.end : bytes.length) : start + e.length;
-    if (end > bytes.length) throw new HeifError('the file is cut short or damaged');
+    if (end > bytes.length) throw new HeifError(tm('tools.code.heif.fileCutShort', 'the file is cut short or damaged'));
     return [start, end] as const;
   });
   if (ranges.length === 1) return bytes.subarray(ranges[0]![0], ranges[0]![1]);
@@ -354,14 +355,14 @@ function colourOf(...items: Item[]) {
 export function planHeic(bytes: Uint8Array): HeicPlan {
   const file = parseHeif(bytes);
   const primary = file.items.get(file.primary);
-  if (!primary) throw new HeifError('its primary image is missing');
+  if (!primary) throw new HeifError(tm('tools.code.heif.primaryImageMissing', 'its primary image is missing'));
   const transforms = primary.properties.filter((p): p is Transform => p.type === 'irot' || p.type === 'imir' || p.type === 'clap');
 
   const coded = (it: Item) => {
-    if (it.type !== 'hvc1') throw new HeifError(it.type === 'av01' ? 'it is an AVIF image' : `its pictures are coded as "${it.type}", not HEVC`);
+    if (it.type !== 'hvc1') throw new HeifError(it.type === 'av01' ? tm('tools.code.heif.avif', 'it is an AVIF image') : tm('tools.code.heif.notHevc', 'its pictures are coded as "{{type}}", not HEVC', { type: it.type }));
     const hvcC = prop(it, 'hvcC');
     const ispe = prop(it, 'ispe');
-    if (!hvcC || !ispe) throw new HeifError('a picture is missing its decoder configuration or size');
+    if (!hvcC || !ispe) throw new HeifError(tm('tools.code.heif.pictureMissingDecoder', 'a picture is missing its decoder configuration or size'));
     return { hvcC: hvcC.config, width: ispe.width, height: ispe.height, data: itemData(bytes, file, it) };
   };
 
@@ -369,7 +370,7 @@ export function planHeic(bytes: Uint8Array): HeicPlan {
     const p = coded(primary);
     return { hvcC: p.hvcC, tileWidth: p.width, tileHeight: p.height, width: p.width, height: p.height, tiles: [{ data: p.data, x: 0, y: 0 }], transforms, colour: colourOf(primary) };
   }
-  if (primary.type !== 'grid') throw new HeifError(`its main image is a "${primary.type}" item, which is not supported`);
+  if (primary.type !== 'grid') throw new HeifError(tm('tools.code.heif.mainImageItem', 'its main image is a "{{type}}" item, which is not supported', { type: primary.type }));
 
   // ImageGrid: version, flags, rows−1, columns−1, output width and height (16 or 32 bits).
   const g = itemData(bytes, file, primary);
@@ -381,15 +382,15 @@ export function planHeic(bytes: Uint8Array): HeicPlan {
   const width = flags & 1 ? r.u32() : r.u16();
   const height = flags & 1 ? r.u32() : r.u16();
   const ids = file.refs.find((x) => x.type === 'dimg' && x.from === primary.id)?.to ?? [];
-  if (ids.length !== rows * columns) throw new HeifError(`its grid needs ${rows * columns} tiles but has ${ids.length}`);
+  if (ids.length !== rows * columns) throw new HeifError(tm('tools.code.heif.gridNeedsTiles', 'its grid needs {{needed}} tiles but has {{has}}', { needed: rows * columns, has: ids.length }));
   const tileItems = ids.map((id) => {
     const it = file.items.get(id);
-    if (!it) throw new HeifError(`tile ${id} is missing`);
+    if (!it) throw new HeifError(tm('tools.code.heif.tileMissing', 'tile {{id}} is missing', { id }));
     return it;
   });
   const tiles = tileItems.map(coded);
   const first = tiles[0]!;
-  if (tiles.some((t) => t.width !== first.width || t.height !== first.height)) throw new HeifError('its grid tiles differ in size');
+  if (tiles.some((t) => t.width !== first.width || t.height !== first.height)) throw new HeifError(tm('tools.code.heif.gridTilesDiffer', 'its grid tiles differ in size'));
   return {
     hvcC: first.hvcC,
     tileWidth: first.width,
@@ -408,7 +409,7 @@ export function planHeic(bytes: Uint8Array): HeicPlan {
  * level 3.1.
  */
 export function hevcCodecString(hvcC: Uint8Array): string {
-  if (hvcC.length < 13) throw new HeifError('its HEVC configuration is too short');
+  if (hvcC.length < 13) throw new HeifError(tm('tools.code.heif.hevcConfigurationToo', 'its HEVC configuration is too short'));
   const v = view(hvcC);
   const b1 = hvcC[1]!;
   const space = b1 >> 6;

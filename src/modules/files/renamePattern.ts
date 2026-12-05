@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 /**
  * Batch-rename patterns. Tokens:
  *   {name}   original name without extension     {ext}    original extension
@@ -26,9 +27,9 @@ export interface RenameInput {
 const TOKEN = /\{(name|ext|n(?::(\d{1,2}))?|date|time|type)\}/g;
 
 export function validatePattern(pattern: string): string | null {
-  if (!pattern.trim()) return 'Enter a pattern, e.g. {name}.{ext}';
+  if (!pattern.trim()) return tm('tools.code.rename.enterPattern', 'Enter a pattern, e.g. {name}.{ext}');
   const unknown = pattern.replace(TOKEN, '').match(/\{[^}]*\}/);
-  return unknown ? `Unknown token ${unknown[0]}` : null;
+  return unknown ? tm('tools.code.rename.unknownToken', 'Unknown token {{token}}', { token: unknown[0] }) : null;
 }
 
 export function validateRegex(source: string): string | null {
@@ -36,7 +37,7 @@ export function validateRegex(source: string): string | null {
     new RegExp(source, 'g');
     return null;
   } catch (err) {
-    return err instanceof Error ? err.message : 'Invalid regular expression';
+    return err instanceof Error ? err.message : tm('tools.code.rename.invalidRegex', 'Invalid regular expression');
   }
 }
 

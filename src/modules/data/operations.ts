@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 import type { InputInfo } from '../../core/memory';
 import { DATA_KINDS, type OperationDef, type OutputKind, type ParamValues } from '../../core/types';
 import { xmlName } from './model';
@@ -107,7 +108,7 @@ export const convertData: OperationDef = {
       type: 'text',
       label: 'Root element name',
       default: 'root',
-      validate: (v) => (v.trim() && xmlName(v.trim()) === v.trim() ? null : 'Use letters, digits, "-" or "_"; start with a letter'),
+      validate: (v) => (v.trim() && xmlName(v.trim()) === v.trim() ? null : tm('tools.code.xmlName', 'Use letters, digits, "-" or "_"; start with a letter')),
       visibleWhen: outputIs('xml'),
     },
   ],
@@ -165,7 +166,7 @@ export const combineWorkbook: OperationDef = {
   accepts: DATA_KINDS,
   cardinality: 'all-to-one',
   params: [
-    { key: 'fileName', type: 'text', label: 'Workbook name', default: 'workbook.xlsx', validate: (v) => (v.trim() ? null : 'Enter a file name') },
+    { key: 'fileName', type: 'text', label: 'Workbook name', default: 'workbook.xlsx', validate: (v) => (v.trim() ? null : tm('tools.code.enterFileName', 'Enter a file name')) },
     { key: 'header', type: 'boolean', label: 'First row is a header', default: true },
     {
       key: 'detectTypes',

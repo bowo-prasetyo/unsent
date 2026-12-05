@@ -1,3 +1,4 @@
+import { tm, tmn } from '../../i18n/messages';
 import { unzipSync } from 'fflate';
 import { zipFiles, dedupeNames, type ZipLevel } from '../../core/archive';
 import { detectKind } from '../../core/detect';
@@ -36,15 +37,15 @@ export async function extract([input]: StudioFile[], params: ParamValues, ctx: R
   const skipSystem = Boolean(params.skipSystem);
 
   if (files.some((e) => e.encrypted)) {
-    throw new Error(`"${input!.name}" contains password-protected files, which cannot be extracted yet.`);
+    throw new Error(tm('tools.code.archive.passwordProtected', '"{{name}}" contains password-protected files, which cannot be extracted yet.', { name: input!.name }));
   }
   const total = files.reduce((n, e) => n + e.size, 0);
   const compressed = files.reduce((n, e) => n + e.compressedSize, 0);
   if (total > MAX_EXTRACTED_BYTES) {
-    throw new Error(`"${input!.name}" would expand to ${(total / 1024 ** 3).toFixed(1)} GB, more than this browser can hold.`);
+    throw new Error(tm('tools.code.archive.tooLarge', '"{{name}}" would expand to {{size}} GB, more than this browser can hold.', { name: input!.name, size: Math.round((total / 1024 ** 3) * 10) / 10 }));
   }
   if (total > 50 * 1024 ** 2 && total / Math.max(1, compressed) > MAX_RATIO) {
-    throw new Error(`"${input!.name}" expands ${Math.round(total / compressed)}× and looks like a "zip bomb"; it was not extracted.`);
+    throw new Error(tm('tools.code.archive.zipBomb', '"{{name}}" expands {{ratio}}× and looks like a "zip bomb"; it was not extracted.', { name: input!.name, ratio: Math.round(total / compressed) }));
   }
 
   // Decide what to extract before inflating, so skipped entries cost nothing.
@@ -57,14 +58,14 @@ export async function extract([input]: StudioFile[], params: ParamValues, ctx: R
     if (skipSystem && isSystemFile(path)) continue;
     wanted.set(entry.name, { path, entry });
   }
-  if (unsafe) ctx.warn(`${unsafe} file path(s) pointed outside the archive folder and were made safe.`);
+  if (unsafe) ctx.warn(tmn('tools.code.archive.unsafePaths', '{{count}} file path pointed outside the archive folder and was made safe.', '{{count}} file paths pointed outside the archive folder and were made safe.', unsafe));
 
   throwIfAborted(ctx.signal);
   let contents: Record<string, Uint8Array>;
   try {
     contents = unzipSync(bytes, { filter: (f) => wanted.has(f.name) });
   } catch (err) {
-    throw new Error(`"${input!.name}" could not be extracted: ${err instanceof Error ? err.message : String(err)}`);
+    throw new Error(tm('tools.code.archive.couldExtracted', '"{{name}}" could not be extracted: {{problem}}', { name: input!.name, problem: err instanceof Error ? err.message : String(err) }));
   }
 
   const flatten = params.folders === 'flatten';
@@ -77,7 +78,7 @@ export async function extract([input]: StudioFile[], params: ParamValues, ctx: R
     const name = names[i]!;
     outputs.push({ name, kind: await detectKind(blob, name), blob, lastModified: entry.modified });
   }
-  if (outputs.length === 0) ctx.warn(`"${input!.name}" has no files to extract.`);
+  if (outputs.length === 0) ctx.warn(tm('tools.code.archive.empty', '"{{name}}" has no files to extract.', { name: input!.name }));
   return outputs;
 }
 

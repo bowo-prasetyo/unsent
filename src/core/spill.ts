@@ -12,6 +12,7 @@
  * implementation lives in `worker/opfsSpill.ts` (writing, inside workers) and
  * `ui/spillStore.ts` (listing and cleaning up, on the page).
  */
+import { tm } from '../i18n/messages';
 import type { OutputWriter, StudioFile } from './types';
 
 /** A writer whose result is stored on disk under `path`. */
@@ -27,7 +28,7 @@ export interface SpillTarget {
   open(sizeHint?: number): Promise<StoredWriter>;
 }
 
-export const SPILL_WARNING = 'This device’s storage is full or unavailable, so some results were kept in memory instead.';
+export const spillWarning = () => tm('tools.code.spill.full', 'This device’s storage is full or unavailable, so some results were kept in memory instead.');
 
 /** Collects chunks in memory: the default when nothing spills. */
 export function memoryWriter(): OutputWriter {
@@ -51,7 +52,7 @@ export function spillingOutputFactory(target: SpillTarget, warn: (m: string) => 
     try {
       inner = await target.open();
     } catch {
-      warn(SPILL_WARNING);
+      warn(spillWarning());
       return memoryWriter();
     }
     return {
@@ -109,7 +110,7 @@ export async function spillOutputs(inputs: StudioFile[], outputs: StudioFile[], 
         continue;
       } catch {
         failed = true;
-        warn(SPILL_WARNING);
+        warn(spillWarning());
       }
     }
     // Spread copies an input's `stored`; an in-memory output must not claim it.

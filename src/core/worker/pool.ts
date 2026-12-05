@@ -1,3 +1,5 @@
+import { codeLanguage, tm } from '../../i18n/messages';
+import { locale } from '../../i18n/locale';
 import { AbortError, type ExecuteOptions, type ExecuteResult, type Executor } from '../executor';
 import type { ParamValues, StudioFile } from '../types';
 import type { WorkerRequest, WorkerResponse } from './protocol';
@@ -16,6 +18,8 @@ interface Pending {
 export class WorkerPoolExecutor implements Executor {
   private readonly workers: Worker[] = [];
   private readonly load = new Map<Worker, number>();
+  /** The language each worker was last told, so it is told again only when it changes. */
+  private readonly told = new Map<Worker, string>();
   private readonly pending = new Map<number, Pending>();
   private nextId = 1;
 
@@ -33,7 +37,7 @@ export class WorkerPoolExecutor implements Executor {
     if (this.workers.length < this.size) {
       const w = this.spawn();
       w.onmessage = (e: MessageEvent<WorkerResponse>) => this.onMessage(w, e.data);
-      w.onerror = (e) => this.onCrash(w, e.message || 'Worker crashed');
+      w.onerror = (e) => this.onCrash(w, e.message || tm('tools.code.pool.crashed', 'The worker stopped unexpectedly'));
       this.workers.push(w);
       this.load.set(w, 0);
       return w;
@@ -46,6 +50,7 @@ export class WorkerPoolExecutor implements Executor {
     const id = this.nextId++;
     const worker = this.pick();
     this.load.set(worker, this.load.get(worker)! + 1);
+    this.tell(worker);
     return new Promise<ExecuteResult>((resolve, reject) => {
       this.pending.set(id, { resolve, reject, worker, onProgress });
       const onAbort = () => {
@@ -55,6 +60,16 @@ export class WorkerPoolExecutor implements Executor {
       signal.addEventListener('abort', onAbort, { once: true });
       worker.postMessage({ type: 'run', id, opId, inputs, params, spill: options?.spill } satisfies WorkerRequest);
     });
+  }
+
+  /** Send the worker the current language, when it differs from what it was last sent. */
+  private tell(worker: Worker) {
+    const { lang, messages } = codeLanguage();
+    const said = `${lang} ${locale()}`;
+    if (this.told.get(worker) === said) return;
+    this.told.set(worker, said);
+    const forWorker = messages ? { tools: messages.tools, ops: messages.ops } : undefined;
+    worker.postMessage({ type: 'language', lang, messages: forWorker, locale: locale() } satisfies WorkerRequest);
   }
 
   private settle(id: number): Pending | undefined {
@@ -82,11 +97,12 @@ export class WorkerPoolExecutor implements Executor {
   /** A crashed worker (often out-of-memory on a huge image) fails its jobs and is replaced. */
   private onCrash(worker: Worker, message: string): void {
     for (const [id, p] of [...this.pending]) {
-      if (p.worker === worker) this.settle(id)?.reject(new Error(`${message}. The file may be too large for this device.`));
+      if (p.worker === worker) this.settle(id)?.reject(new Error(tm('tools.code.pool.fileMayToo', '{{message}}. The file may be too large for this device.', { message })));
     }
     worker.terminate();
     this.workers.splice(this.workers.indexOf(worker), 1);
     this.load.delete(worker);
+    this.told.delete(worker);
   }
 
   dispose(): void {

@@ -17,7 +17,7 @@ describe('params', () => {
 
   it('rejects invalid values', () => {
     expect(() => resolveParams(defs, { width: 1.5 })).toThrow(ParamError);
-    expect(() => resolveParams(defs, { width: 2000 })).toThrow(/at most 1000/);
+    expect(() => resolveParams(defs, { width: 2000 })).toThrow(/at most 1,000/);
     expect(() => resolveParams(defs, { fmt: 'gif' })).toThrow(/one of png, jpeg/);
     expect(() => resolveParams(defs, { name: '' })).toThrow(/required/);
   });

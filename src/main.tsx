@@ -4,12 +4,22 @@ import { App } from './ui/App';
 import './ui/styles.css';
 import { registerCatalogs } from './i18n/i18n';
 
-// Translations other than English (built in) load when chosen (docs/i18n-family.md §4).
+// Translations other than English (built in) load when chosen (docs/i18n-family.md §4): the
+// interface's (locales/<lang>.json) with the tools' (locales/tools/<lang>.json, whose English is
+// in the code). Their top-level keys differ (i18n.test.ts), so the two are put side by side.
+type Catalog = { default: Record<string, never> };
+const langOf = (path: string) => path.match(/([^/]+)\.json$/)![1]!;
+const toolCatalogs = Object.fromEntries(
+  Object.entries(import.meta.glob<Catalog>(['./locales/tools/*.json', '!./locales/tools/en.json'])).map(([path, load]) => [langOf(path), load]),
+);
 registerCatalogs(
   Object.fromEntries(
-    Object.entries(import.meta.glob<{ default: Record<string, never> }>(['./locales/*.json', '!./locales/en.json'])).map(([path, load]) => [
-      path.match(/([^/]+)\.json$/)![1]!,
-      load,
+    Object.entries(import.meta.glob<Catalog>(['./locales/*.json', '!./locales/en.json'])).map(([path, load]) => [
+      langOf(path),
+      async () => {
+        const [ui, tools] = await Promise.all([load(), toolCatalogs[langOf(path)]?.()]);
+        return { ...tools?.default, ...ui.default };
+      },
     ]),
   ),
 );

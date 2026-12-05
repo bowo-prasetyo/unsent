@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 import type { InputInfo } from '../../core/memory';
 import { IMAGE_KINDS, type OperationDef, type ParamDef } from '../../core/types';
 import { validatePageExpr } from './pageRanges';
@@ -33,7 +34,7 @@ export const mergePdf: OperationDef = {
   cardinality: 'all-to-one',
   minInputs: 2,
   params: [
-    { key: 'fileName', type: 'text', label: 'Output file name', default: 'merged.pdf', validate: (v) => (v.trim() ? null : 'Enter a file name') },
+    { key: 'fileName', type: 'text', label: 'Output file name', default: 'merged.pdf', validate: (v) => (v.trim() ? null : tm('tools.code.enterFileName', 'Enter a file name')) },
   ],
   // Every source is parsed, then the merged document is serialised.
   memory: (inputs) => inputs.reduce((n, i) => n + i.size, 0) * 3,
@@ -108,7 +109,7 @@ export const reorderPdf: OperationDef = {
   params: [
     {
       ...pagesParam('New page order', 'e.g. "3, 1, 2" or "last-1" to reverse. Pages not listed are left out.', 'e.g. 3, 1, 2'),
-      validate: (v) => (v.trim() === '' ? 'List the pages to keep' : validatePageExpr(v)),
+      validate: (v) => (v.trim() === '' ? tm('tools.code.pagesToKeep', 'List the pages to keep') : validatePageExpr(v)),
     },
   ],
   memory: ([i]) => (i?.size ?? 0) * 4,
@@ -127,7 +128,7 @@ export const deletePdfPages: OperationDef = {
   params: [
     {
       ...pagesParam('Pages to delete', 'e.g. "2, 5-7" or "last".', 'e.g. 2, 5-7'),
-      validate: (v) => (v.trim() === '' ? 'List the pages to delete' : validatePageExpr(v)),
+      validate: (v) => (v.trim() === '' ? tm('tools.code.pagesToDelete', 'List the pages to delete') : validatePageExpr(v)),
     },
   ],
   memory: ([i]) => (i?.size ?? 0) * 4,
@@ -175,7 +176,7 @@ const imagePageParams = (sizes: readonly { value: string; label: string }[], def
     ],
     visibleWhen: (v) => v.pageSize !== 'image',
   },
-  { key: 'fileName', type: 'text', label: 'Output file name', default: fileName, validate: (v) => (v.trim() ? null : 'Enter a file name') },
+  { key: 'fileName', type: 'text', label: 'Output file name', default: fileName, validate: (v) => (v.trim() ? null : tm('tools.code.enterFileName', 'Enter a file name')) },
 ];
 
 /** JPEG and PNG are copied in; other formats are decoded one at a time (4 bytes a pixel, plus the canvas). */

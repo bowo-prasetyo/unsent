@@ -1,3 +1,5 @@
+import { tm, tmn } from '../i18n/messages';
+import { opTitle } from '../i18n/opText';
 import { resolveParams } from './params';
 import type { OperationRegistry } from './registry';
 import { memoryWriter, normaliseStored, spillingOutputFactory, spillOutputs, type SpillTarget } from './spill';
@@ -56,14 +58,14 @@ export async function executeInline(
   spill?: SpillTarget,
 ): Promise<ExecuteResult> {
   const op = registry.require(opId);
-  const resolved = resolveParams(op.params, params);
+  const resolved = resolveParams(op.params, params, op.id);
   for (const input of inputs) {
     if (!op.accepts.includes(input.kind)) {
-      throw new Error(`${op.title} cannot process "${input.name}" (${input.kind})`);
+      throw new Error(tm('tools.code.executor.process', '{{title}} cannot process "{{name}}" ({{kind}})', { title: opTitle(op), name: input.name, kind: input.kind }));
     }
   }
   if (inputs.length < (op.minInputs ?? 1)) {
-    throw new Error(`${op.title} needs at least ${op.minInputs ?? 1} file(s)`);
+    throw new Error(tmn('tools.code.executor.needsFiles', '{{title}} needs at least {{count}} file', '{{title}} needs at least {{count}} files', op.minInputs ?? 1, { title: opTitle(op) }));
   }
   throwIfAborted(signal);
   const warnings: string[] = [];

@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 import { EncryptedPDFError, PDFBool, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRef, PDFString } from 'pdf-lib';
 import type { StudioFile } from '../../core/types';
 
@@ -11,13 +12,13 @@ export async function loadPdf(file: StudioFile): Promise<PDFDocument> {
     const doc = await PDFDocument.load(bytes, { updateMetadata: false });
     // pdf-lib parses lazily: a damaged file "loads" and fails later with a
     // cryptic TypeError. Touch the page tree now so the error names the file.
-    if (doc.getPageCount() < 1) throw new Error('it has no pages');
+    if (doc.getPageCount() < 1) throw new Error(tm('tools.code.pdfDoc.hasPages', 'it has no pages'));
     return doc;
   } catch (err) {
     if (err instanceof EncryptedPDFError) {
-      throw new Error(`"${file.name}" is password-protected. Remove the password first, then try again.`);
+      throw new Error(tm('tools.code.pdfDoc.passwordProtectedRemove', '"{{name}}" is password-protected. Remove the password first, then try again.', { name: file.name }));
     }
-    throw new Error(`"${file.name}" could not be read as a PDF: ${err instanceof Error ? err.message : String(err)}`);
+    throw new Error(tm('tools.code.pdfDoc.couldReadPdf', '"{{name}}" could not be read as a PDF: {{problem}}', { name: file.name, problem: err instanceof Error ? err.message : String(err) }));
   }
 }
 
@@ -88,16 +89,16 @@ export function readInfoText(doc: PDFDocument, key: string): string | undefined 
  */
 export function documentLevelFeatures(doc: PDFDocument): string[] {
   const features: string[] = [];
-  if (doc.catalog.get(PDFName.of('Outlines'))) features.push('bookmarks');
-  if (doc.catalog.get(PDFName.of('AcroForm'))) features.push('form fields');
-  if (doc.catalog.get(PDFName.of('StructTreeRoot'))) features.push('accessibility tags');
+  if (doc.catalog.get(PDFName.of('Outlines'))) features.push(tm('tools.code.pdfDoc.bookmarks', 'bookmarks'));
+  if (doc.catalog.get(PDFName.of('AcroForm'))) features.push(tm('tools.code.pdfDoc.formFields', 'form fields'));
+  if (doc.catalog.get(PDFName.of('StructTreeRoot'))) features.push(tm('tools.code.pdfDoc.tags', 'accessibility tags'));
   return features;
 }
 
 export function warnIfLosingFeatures(doc: PDFDocument, fileName: string, warn: (m: string) => void): void {
   const features = documentLevelFeatures(doc);
   if (features.length) {
-    warn(`"${fileName}" has ${features.join(', ')}, which are not carried over by this operation yet.`);
+    warn(tm('tools.code.pdfDoc.notCarried', '"{{fileName}}" has {{features}}, which are not carried over by this operation yet.', { fileName, features: features.join(', ') }));
   }
 }
 

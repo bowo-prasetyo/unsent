@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 import { REPORT_FORMAT_PARAM } from '../../core/report';
 import { ALL_KINDS, type OperationDef } from '../../core/types';
 import { ALGORITHMS } from './algorithms';
@@ -54,7 +55,7 @@ export const renameFiles: OperationDef = {
     // Regex validity depends on another param, so it is checked here.
     if (params.regex && params.find) {
       const error = validateRegex(String(params.find));
-      if (error) throw new Error(`Find: ${error}`);
+      if (error) throw new Error(tm('tools.code.files.find', 'Find: {{error}}', { error }));
     }
     return (await impl()).rename(inputs, params);
   },
@@ -83,7 +84,7 @@ export const hashFiles: OperationDef = {
       label: 'Expected checksum (optional)',
       default: '',
       placeholder: 'Paste to verify a download',
-      validate: (v) => (v.trim() === '' || /^[0-9a-f]+$/i.test(v.trim()) ? null : 'A checksum contains only 0-9 and a-f'),
+      validate: (v) => (v.trim() === '' || /^[0-9a-f]+$/i.test(v.trim()) ? null : tm('tools.code.checksumDigits', 'A checksum contains only 0-9 and a-f')),
       visibleWhen: (v) => v.format !== 'sums',
     },
   ],

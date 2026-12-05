@@ -1,4 +1,6 @@
 /// <reference lib="webworker" />
+import { PSEUDO, setCodeLanguage, type Messages } from '../../i18n/messages';
+import { setLocale } from '../../i18n/locale';
 import { createRegistry } from '../../modules';
 import { executeInline } from '../executor';
 import { opfsSpillTarget } from './opfsSpill';
@@ -12,6 +14,11 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const msg = event.data;
   if (msg.type === 'cancel') {
     controllers.get(msg.id)?.abort();
+    return;
+  }
+  if (msg.type === 'language') {
+    setLocale(msg.locale);
+    setCodeLanguage(msg.lang, msg.messages as Messages | undefined, msg.lang === PSEUDO ? (await import('../../i18n/pseudo')).pseudo : undefined);
     return;
   }
   const controller = new AbortController();
