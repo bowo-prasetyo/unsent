@@ -1,4 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
+import { tm } from '../i18n/messages';
+import { useLanguage } from '../i18n/i18n';
 
 /**
  * Small in-page replacements for window.prompt and window.confirm: they match
@@ -43,6 +45,7 @@ export function NameForm({
   onCancel: () => void;
 }) {
   useReturnFocus();
+  useLanguage();
   const id = useId();
   const [name, setName] = useState(initial);
   return (
@@ -63,7 +66,7 @@ export function NameForm({
         {submitLabel}
       </button>
       <button type="button" className="btn" onClick={onCancel}>
-        Cancel
+        {tm('common.cancel', 'Cancel')}
       </button>
     </form>
   );
@@ -82,6 +85,7 @@ export function ConfirmBar({
   onCancel: () => void;
 }) {
   useReturnFocus();
+  useLanguage();
   const id = useId();
   return (
     <div className="inline-form inline-confirm" role="group" aria-labelledby={id} onKeyDown={onEscape(onCancel)}>
@@ -92,7 +96,7 @@ export function ConfirmBar({
         {confirmLabel}
       </button>
       <button type="button" className="btn" autoFocus onClick={onCancel}>
-        Cancel
+        {tm('common.cancel', 'Cancel')}
       </button>
     </div>
   );

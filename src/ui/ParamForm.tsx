@@ -1,7 +1,12 @@
 import { useId } from 'react';
 import type { OutputKind, ParamDef, ParamValues } from '../core/types';
+import { useLanguage } from '../i18n/i18n';
+import { tm } from '../i18n/messages';
+import { optionLabel, paramHelp, paramLabel, paramPlaceholder, paramUnit } from '../i18n/opText';
 
 interface Props {
+  /** The operation the settings belong to, for their words in the reader's language. */
+  opId: string;
   defs: readonly ParamDef[];
   values: ParamValues;
   errors: Record<string, string>;
@@ -14,14 +19,16 @@ interface Props {
 }
 
 /** Renders any operation's settings from its parameter schema. */
-export function ParamForm({ defs, values, errors, onChange, disabled, inputKinds = [], hiddenKeys = [] }: Props) {
+export function ParamForm({ opId, defs, values, errors, onChange, disabled, inputKinds = [], hiddenKeys = [] }: Props) {
+  useLanguage();
   const visible = defs.filter((d) => !hiddenKeys.includes(d.key) && (!d.visibleWhen || d.visibleWhen(values, inputKinds)));
-  if (visible.length === 0) return <p className="muted small">No settings needed.</p>;
+  if (visible.length === 0) return <p className="muted small">{tm('paramForm.none', 'No settings needed.')}</p>;
   return (
     <div className="param-grid">
       {visible.map((def) => (
         <Field
           key={def.key}
+          opId={opId}
           def={def}
           value={values[def.key] ?? def.default}
           error={errors[def.key]}
@@ -34,12 +41,14 @@ export function ParamForm({ defs, values, errors, onChange, disabled, inputKinds
 }
 
 function Field({
+  opId,
   def,
   value,
   error,
   disabled,
   onChange,
 }: {
+  opId: string;
   def: ParamDef;
   value: number | string | boolean;
   error?: string;
@@ -48,10 +57,13 @@ function Field({
 }) {
   const id = useId();
   const helpId = `${id}-help`;
-  const describedBy = def.help || error ? helpId : undefined;
-  const help = (error || def.help) && (
+  const label = paramLabel(opId, def);
+  const helpText = paramHelp(opId, def);
+  const unit = paramUnit(opId, def);
+  const describedBy = helpText || error ? helpId : undefined;
+  const help = (error || helpText) && (
     <span id={helpId} className={error ? 'field-error' : 'field-help'}>
-      {error ?? def.help}
+      {error ?? helpText}
     </span>
   );
 
@@ -60,7 +72,7 @@ function Field({
       <div className="field field-checkbox">
         <label htmlFor={id}>
           <input id={id} type="checkbox" checked={Boolean(value)} disabled={disabled} aria-describedby={describedBy} onChange={(e) => onChange(e.target.checked)} />
-          {def.label}
+          {label}
         </label>
         {help}
       </div>
@@ -70,14 +82,14 @@ function Field({
   return (
     <div className="field">
       <label htmlFor={id}>
-        {def.label}
-        {def.type === 'number' && def.unit ? <span className="muted"> ({def.unit})</span> : null}
+        {label}
+        {unit ? <span className="muted"> ({unit})</span> : null}
       </label>
       {def.type === 'select' ? (
         <select id={id} value={String(value)} disabled={disabled} aria-describedby={describedBy} onChange={(e) => onChange(e.target.value)}>
           {def.options.map((o) => (
             <option key={o.value} value={o.value}>
-              {o.label}
+              {optionLabel(opId, def, o)}
             </option>
           ))}
         </select>
@@ -100,7 +112,7 @@ function Field({
           id={id}
           type="text"
           value={String(value)}
-          placeholder={def.placeholder}
+          placeholder={paramPlaceholder(opId, def)}
           disabled={disabled}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}

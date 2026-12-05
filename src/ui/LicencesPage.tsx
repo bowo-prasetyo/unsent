@@ -1,5 +1,9 @@
 import thirdParty from '../legal/thirdParty.json';
 import { homePath, onLinkClick, withBase } from './router';
+import { tm } from '../i18n/messages';
+import { useLanguage } from '../i18n/i18n';
+import { usedFor } from '../i18n/opText';
+import { T } from './T';
 
 /** The repository; Unsent's own source code. */
 export const SOURCE_URL = 'https://github.com/bowo-prasetyo/unsent';
@@ -35,93 +39,127 @@ export function LicencesPage() {
   const libheif = find('libheif');
   const libde265 = find('libde265');
   const decoderFolder = withBase(`/assets/vendor/libheif-js-${libheifJs?.version ?? ''}/`);
+  useLanguage();
   return (
     <>
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <a href={homePath()} onClick={onLinkClick}>All tools</a> <span aria-hidden="true">/</span> Licences
+      <nav className="breadcrumb" aria-label={tm('landing.breadcrumb', 'Breadcrumb')}>
+        <a href={homePath()} onClick={onLinkClick}>{tm('landing.allTools', 'All tools')}</a> <span aria-hidden="true">/</span> {tm('licences.title', 'Licences')}
       </nav>
       <section className="hero hero-tool">
-        <h1>Licences</h1>
+        <h1>{tm('licences.title', 'Licences')}</h1>
         <p className="lead">
-          Unsent is free software under the{' '}
-          <a href="https://www.mozilla.org/MPL/2.0/" rel="noopener">
-            Mozilla Public License 2.0
-          </a>
-          . You can read, change and share its <a href={SOURCE_URL} rel="noopener">source code</a>. It is built on the open-source software below.
+          <T
+            text={tm('licences.lead', 'Unsent is free software under the {{licence}}. You can read, change and share its {{source}}. It is built on the open-source software below.')}
+            p={{
+              licence: (
+                <a href="https://www.mozilla.org/MPL/2.0/" rel="noopener">
+                  Mozilla Public License 2.0
+                </a>
+              ),
+              source: (
+                <a href={SOURCE_URL} rel="noopener">
+                  {tm('licences.sourceCode', 'source code')}
+                </a>
+              ),
+            }}
+          />
         </p>
       </section>
 
       <div className="legal">
         <section className="panel" aria-labelledby="components-heading">
-          <h2 id="components-heading">Software included in Unsent</h2>
+          <h2 id="components-heading">{tm('licences.included', 'Software included in Unsent')}</h2>
           <p className="muted small">
-            The full licence texts are in <a href={withBase('/third-party-notices.txt')}>third-party-notices.txt</a> (also{' '}
-            <a href={`${SOURCE_URL}/blob/main/THIRD_PARTY_NOTICES.md`} rel="noopener">
-              THIRD_PARTY_NOTICES.md
-            </a>{' '}
-            in the source code).
+            <T
+              text={tm('licences.fullTexts', 'The full licence texts are in {{notices}} (also {{markdown}} in the source code).')}
+              p={{
+                notices: <a href={withBase('/third-party-notices.txt')}>third-party-notices.txt</a>,
+                markdown: (
+                  <a href={`${SOURCE_URL}/blob/main/THIRD_PARTY_NOTICES.md`} rel="noopener">
+                    THIRD_PARTY_NOTICES.md
+                  </a>
+                ),
+              }}
+            />
           </p>
           <div className="table-scroll">
             <table className="legal-table">
               <thead>
                 <tr>
-                  <th scope="col">Software</th>
-                  <th scope="col">Version</th>
-                  <th scope="col">Licence</th>
-                  <th scope="col">Used for</th>
+                  <th scope="col">{tm('licences.software', 'Software')}</th>
+                  <th scope="col">{tm('licences.version', 'Version')}</th>
+                  <th scope="col">{tm('licences.licence', 'Licence')}</th>
+                  <th scope="col">{tm('licences.usedFor', 'Used for')}</th>
                 </tr>
               </thead>
               <tbody>
                 {COMPONENTS.map((c) => (
                   <tr key={c.name} className={c.partOf ? 'legal-part' : undefined}>
                     <th scope="row">
-                      <a href={c.source} rel="noopener">
+                      <a href={c.source} rel="noopener" translate="no">
                         {c.name}
                       </a>
-                      {c.partOf && <span className="muted small"> in {c.partOf}</span>}
+                      {c.partOf && (
+                        <span className="muted small">
+                          {' '}
+                          <T text={tm('licences.partOf', 'in {{name}}')} p={{ name: <span translate="no">{c.partOf}</span> }} />
+                        </span>
+                      )}
                     </th>
-                    <td>{c.version}</td>
-                    <td>{c.license}</td>
-                    <td>{c.usedFor}</td>
+                    <td translate="no">{c.version}</td>
+                    <td translate="no">{c.license}</td>
+                    <td>{usedFor(c)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="muted small">This software is based in part on the work of the Independent JPEG Group.</p>
+          <p className="muted small">{tm('licences.ijg', 'This software is based in part on the work of the Independent JPEG Group.')}</p>
         </section>
 
         <section className="panel" aria-labelledby="heic-heading">
-          <h2 id="heic-heading">HEIC photos</h2>
+          <h2 id="heic-heading">{tm('licences.heic.title', 'HEIC photos')}</h2>
           <p>
-            iPhone photos (HEIC) are decoded by your browser: by Safari itself, or by the HEVC video decoder of your device, which Chrome and Edge use
-            on most Mac, Windows and Android devices.{' '}
-            {WITH_LIBHEIF ? 'Where neither is available, this copy of Unsent uses a HEIC decoder of its own:' : 'This copy of Unsent includes no HEIC decoder of its own.'}
+            {tm('licences.heic.browser', 'iPhone photos (HEIC) are decoded by your browser: by Safari itself, or by the HEVC video decoder of your device, which Chrome and Edge use on most Mac, Windows and Android devices.')}{' '}
+            {WITH_LIBHEIF ? tm('licences.heic.own', 'Where neither is available, this copy of Unsent uses a HEIC decoder of its own:') : tm('licences.heic.none', 'This copy of Unsent includes no HEIC decoder of its own.')}
           </p>
           {WITH_LIBHEIF && (
             <>
               <p>
-                <a href={libheif?.source} rel="noopener">
-                  libheif {libheif?.version}
-                </a>{' '}
-                and{' '}
-                <a href={libde265?.source} rel="noopener">
-                  libde265 {libde265?.version}
-                </a>
-                , compiled to WebAssembly by{' '}
-                <a href={libheifJs?.source} rel="noopener">
-                  libheif-js {libheifJs?.version}
-                </a>
-                . They are licensed under the GNU Lesser General Public License 3.0; the links lead to their source code at these versions.
+                <T
+                  text={tm('licences.heic.libraries', '{{libheif}} and {{libde265}}, compiled to WebAssembly by {{libheifJs}}. They are licensed under the GNU Lesser General Public License 3.0; the links lead to their source code at these versions.')}
+                  p={{
+                    libheif: (
+                      <a href={libheif?.source} rel="noopener" translate="no">
+                        libheif {libheif?.version}
+                      </a>
+                    ),
+                    libde265: (
+                      <a href={libde265?.source} rel="noopener" translate="no">
+                        libde265 {libde265?.version}
+                      </a>
+                    ),
+                    libheifJs: (
+                      <a href={libheifJs?.source} rel="noopener" translate="no">
+                        libheif-js {libheifJs?.version}
+                      </a>
+                    ),
+                  }}
+                />
               </p>
               <p>
-                The decoder is not mixed into Unsent’s code: libheif-js’s file is served unmodified, with its licences, from{' '}
-                <a href={decoderFolder}>
-                  <code>{decoderFolder}</code>
-                </a>
-                . To use a modified version, replace <code>libheif-bundle.js</code> there with your own build of libheif-js.
+                <T
+                  text={tm('licences.heic.unmodified', 'The decoder is not mixed into Unsent’s code: libheif-js’s file is served unmodified, with its licences, from {{folder}}. To use a modified version, replace <code>libheif-bundle.js</code> there with your own build of libheif-js.')}
+                  p={{
+                    folder: (
+                      <a href={decoderFolder}>
+                        <code>{decoderFolder}</code>
+                      </a>
+                    ),
+                  }}
+                />
               </p>
-              <p className="muted small">HEIC photos use HEVC compression, which may be covered by patents in some countries. The decoder runs only on your device.</p>
+              <p className="muted small">{tm('licences.heic.patents', 'HEIC photos use HEVC compression, which may be covered by patents in some countries. The decoder runs only on your device.')}</p>
             </>
           )}
         </section>

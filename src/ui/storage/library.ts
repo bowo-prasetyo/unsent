@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 /**
  * The user's library: saved recipes, run history and settings, stored in
  * IndexedDB in this browser only. Nothing here is ever uploaded or synced,
@@ -169,7 +170,7 @@ function openDatabase(factory: IDBFactory): Promise<IDBDatabase> {
     };
     open.onsuccess = () => resolve(open.result);
     open.onerror = () => reject(open.error);
-    open.onblocked = () => reject(new Error('The library is open in an older version of this page; close other tabs and reload.'));
+    open.onblocked = () => reject(new Error(tm('library.olderVersion', 'The library is open in an older version of this page; close other tabs and reload.')));
   });
 }
 

@@ -93,9 +93,9 @@ async function release(e: Entry) {
 
 function describe(err: unknown): string {
   const name = err instanceof Error ? err.name : '';
-  if (name === 'PasswordException') return 'This PDF is password-protected, so its pages can’t be shown.';
-  if (name === 'InvalidPDFException') return 'This file could not be read as a PDF.';
-  return 'Page previews are not available for this file.';
+  if (name === 'PasswordException') return tm('pages.passwordProtected', 'This PDF is password-protected, so its pages can’t be shown.');
+  if (name === 'InvalidPDFException') return tm('pages.notPdf', 'This file could not be read as a PDF.');
+  return tm('pages.noPreview', 'Page previews are not available for this file.');
 }
 
 /**

@@ -40,7 +40,7 @@ export function parseRecipesFile(text: string, registry: OperationRegistry): Imp
     const r = raw as { name?: unknown; steps?: unknown };
     const name = typeof r?.name === 'string' && r.name.trim() ? r.name.trim().slice(0, 200) : '';
     if (!name || !Array.isArray(r.steps) || r.steps.length === 0 || r.steps.length > MAX_STEPS) {
-      result.skipped.push({ name: name || '(unnamed)', reason: 'missing name or steps' });
+      result.skipped.push({ name: name || tm('tools.code.recipesFile.unnamed', '(unnamed)'), reason: tm('tools.code.recipesFile.missingNameSteps', 'missing name or steps') });
       continue;
     }
     try {

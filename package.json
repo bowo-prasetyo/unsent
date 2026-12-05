@@ -5,6 +5,7 @@
   "type": "module",
   "license": "MPL-2.0",
   "scripts": {
+    "messages": "node scripts/make-messages.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",

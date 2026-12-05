@@ -31,3 +31,21 @@ export const landingFaq = (l: Landing, i: number): FaqItem => {
   const f = l.faq[i]!;
   return { q: tm(`landings.${l.slug}.faq.${i}.q`, f.q), a: tm(`landings.${l.slug}.faq.${i}.a`, f.a) };
 };
+
+/** A workflow's name: the built-in ones' (src/ui/recipes.ts) in the reader's language, a saved one's as it was named. */
+export const recipeName = (r: { id: string; name: string }) => (r.id.startsWith('preset.') ? tm(`recipes.${r.id.slice('preset.'.length)}.name`, r.name) : r.name);
+
+/** Unsaid's page for a kind of text file (src/family/targets.ts): its title and what it does there. */
+export const unsaidLinkText = (kind: string, t: { title: string; does: string }) => ({
+  title: tm(`unsaidLinks.${kind}.title`, t.title),
+  does: tm(`unsaidLinks.${kind}.does`, t.does),
+});
+
+/** What a component on the licences page is used for (src/legal/thirdParty.json). */
+export const usedFor = (c: { name: string; usedFor: string }) => tm(`licenceList.${optionKey(c.name)}.usedFor`, c.usedFor);
+
+/** The title and what-it-does of a page in Unsaid that a landing links to (src/landing/sister-links.json). */
+export const sisterLinkText = (slug: string, page: { title: string; does?: string }) => ({
+  title: tm(`sisterLinks.${slug}.title`, page.title),
+  does: page.does ? tm(`sisterLinks.${slug}.does`, page.does) : tm('sister.convertsAsYouType', 'converts it as you type'),
+});

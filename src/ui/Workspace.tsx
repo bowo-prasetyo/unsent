@@ -5,7 +5,11 @@ import { PLUMB_MAX_BYTES, UNSAID_FOR_KIND, UNSAID_MAX_BYTES } from '../family/ta
 import { defaultParams, paramErrors } from '../core/params';
 import { acceptsKinds, checkRecipe, isUniversal, runRecipe, type Recipe, type RecipeStep, type RunProgress, type RunResult } from '../core/pipeline';
 import { IMAGE_KINDS, type FileKind, type OperationDef, type OutputKind, type ParamValues, type StudioFile } from '../core/types';
+import { tm, tmn } from '../i18n/messages';
+import { useLanguage } from '../i18n/i18n';
+import { opDescription, opTitle, recipeName, unsaidLinkText } from '../i18n/opText';
 import { DropZone } from './DropZone';
+import { T } from './T';
 import { downloadBlob, formatBytes, kindLabel } from './format';
 import { ParamForm } from './ParamForm';
 import { PRESET_RECIPES } from './recipes';
@@ -53,8 +57,8 @@ async function isWordDocument(file: StudioFile): Promise<boolean> {
 
 /** What a handoff's outcome means for the person who asked for it, or null when the new tab opened. */
 export function handOffProblem(result: HandOffResult, app: FamilyApp): string | null {
-  if (result === 'blocked') return `Your browser blocked the new tab. Allow pop-ups for this site, or download the file and open it in ${appName(app)}.`;
-  if (result === 'unsupported') return `This copy of Unsent can't hand files to ${appName(app)}: download the file and open it there.`;
+  if (result === 'blocked') return tm('workspace.popupBlocked', 'Your browser blocked the new tab. Allow pop-ups for this site, or download the file and open it in {{app}}.', { app: appName(app) });
+  if (result === 'unsupported') return tm('workspace.cantHandOff', 'This copy of Unsent can’t hand files to {{app}}: download the file and open it there.', { app: appName(app) });
   return null;
 }
 
@@ -78,6 +82,7 @@ interface Props {
 const firstStep = (tool: OperationDef, preset: ParamValues = {}): Step[] => [withId({ opId: tool.id, params: { ...defaultParams(tool.params), ...preset } })];
 
 export function Workspace({ tool, preset, inputLabel, accept }: Props) {
+  useLanguage();
   const [items, setItems] = useState<Item[]>([]);
   const [skipped, setSkipped] = useState<string[]>([]);
   const [steps, setSteps] = useState<Step[]>(() => (tool ? firstStep(tool, preset) : []));
@@ -149,7 +154,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
       if (!live) return;
       setReceiving(false);
       if (file) void latest.current.addFiles([file]);
-      else setError('The file couldn’t be brought over from the other app (its tab may have been closed). Add it here instead.');
+      else setError(tm('workspace.receiveFailed', 'The file couldn’t be brought over from the other app (its tab may have been closed). Add it here instead.'));
     });
     return () => {
       live = false;
@@ -355,7 +360,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
       };
     } catch (err) {
       const cancelled = err instanceof Error && err.name === 'AbortError';
-      const message = cancelled ? 'Cancelled.' : err instanceof Error ? err.message : String(err);
+      const message = cancelled ? tm('workspace.cancelled', 'Cancelled.') : err instanceof Error ? err.message : String(err);
       setError(message);
       outcome = { status: cancelled ? 'cancelled' : 'failed', outputs: [], failures: files.length, error: cancelled ? undefined : message };
     } finally {
@@ -372,23 +377,23 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
     <div className="workspace">
       <section aria-labelledby="files-heading" className="panel">
         <div className="panel-head">
-          <h2 id="files-heading">1. Files</h2>
+          <h2 id="files-heading">{tm('workspace.filesHeading', '1. Files')}</h2>
           {items.length > 0 && (
             <button type="button" className="btn btn-link" onClick={() => { setItems([]); setResult(null); }} disabled={running}>
-              Clear all
+              {tm('workspace.clearAll', 'Clear all')}
             </button>
           )}
         </div>
         {items.length === 0 ? (
           <DropZone
             onFiles={addFiles}
-            title={inputLabel ? `Drop ${inputLabel} here` : undefined}
-            hint={tool ? 'Or choose them from your device. They are processed right here and never uploaded.' : undefined}
+            title={inputLabel ? tm('workspace.dropLabel', 'Drop {{what}} here', { what: inputLabel }) : undefined}
+            hint={tool ? tm('workspace.dropHint', 'Or choose them from your device. They are processed right here and never uploaded.') : undefined}
             accept={accept}
           />
         ) : (
           <>
-            <ul className="file-list" aria-label="Selected files">
+            <ul className="file-list" aria-label={tm('workspace.selectedFiles', 'Selected files')}>
               {items.map((item, i) => (
                 <FileRow
                   key={item.id}
@@ -411,20 +416,29 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
         )}
         {skipped.length > 0 && (
           <p className="notice notice-warn" role="status">
-            Skipped {skipped.length} unsupported file{skipped.length === 1 ? '' : 's'}: {skipped.join(', ')}
+            {tmn('workspace.skipped', 'Skipped {{count}} unsupported file: {{names}}', 'Skipped {{count}} unsupported files: {{names}}', skipped.length, { names: skipped.join(', ') })}
           </p>
         )}
         {receiving && (
           <p className="notice" role="status">
-            Bringing the file over from the other app…
+            {tm('workspace.receiving', 'Bringing the file over from the other app…')}
           </p>
         )}
         {wordItems.length > 0 && (
           <div className="notice family-note" data-testid="intact-note">
             <p>
-              {wordItems.length === 1 ? <><strong>{wordItems[0]!.file.name}</strong> is a Word document.</> : <>{wordItems.length} of these are Word documents.</>} To change
-              its text, open it in <a href={familyUrl('intact')}>Intact</a>, the private .docx editor from the same family: nothing you didn’t touch changes, and it never leaves this
-              device either.
+              {wordItems.length === 1 ? (
+                <T text={tm('workspace.wordOne', '{{name}} is a Word document.')} p={{ name: <strong>{wordItems[0]!.file.name}</strong> }} />
+              ) : (
+                tmn('workspace.wordMany', '{{count}} of these is a Word document.', '{{count}} of these are Word documents.', wordItems.length)
+              )}{' '}
+              <T
+                text={tm(
+                  'workspace.wordIntact',
+                  'To change its text, open it in {{intact}}, the private .docx editor from the same family: nothing you didn’t touch changes, and it never leaves this device either.',
+                )}
+                p={{ intact: <a href={familyUrl('intact')}>Intact</a> }}
+              />
             </p>
             {canHandOff() && (
               <p className="family-actions">
@@ -438,7 +452,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
                       setIntactProblem(handOffProblem(handOff('intact', new File([f.blob], f.name, { type: f.blob.type })), 'intact'));
                     }}
                   >
-                    Edit {wordItems.length === 1 ? '' : `${item.file.name} `}in Intact
+                    {wordItems.length === 1 ? tm('workspace.editInIntact', 'Edit in Intact') : tm('workspace.editNamedInIntact', 'Edit {{name}} in Intact', { name: item.file.name })}
                   </button>
                 ))}
               </p>
@@ -450,7 +464,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
 
       <section aria-labelledby="steps-heading" className="panel">
         <div className="panel-head">
-          <h2 id="steps-heading">2. {steps.length > 1 ? 'Workflow' : 'Operation'}</h2>
+          <h2 id="steps-heading">{steps.length > 1 ? tm('workspace.workflowHeading', '2. Workflow') : tm('workspace.operationHeading', '2. Operation')}</h2>
           <RecipeMenu steps={steps} onApply={applyRecipe} disabled={running} />
         </div>
 
@@ -467,7 +481,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
                 <div className="step-head">
                   <span className="step-index" aria-hidden="true">{i + 1}</span>
                   <div className="step-title">
-                    <h3 id={`step-title-${step.id}`} tabIndex={-1}>{op.title}</h3>
+                    <h3 id={`step-title-${step.id}`} tabIndex={-1}>{opTitle(op)}</h3>
                     {check?.ok && items.length > 0 && (
                       <span className="muted small">
                         {check.inputKinds.map(kindLabel).join(', ')} → {check.outputKinds.map(kindLabel).join(', ')}
@@ -479,17 +493,17 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
                       <button
                         type="button"
                         className="btn btn-link"
-                        aria-label={`Change operation: ${op.title}`}
+                        aria-label={tm('workspace.changeLabel', 'Change operation: {{title}}', { title: opTitle(op) })}
                         aria-expanded={steps.length > 1 ? changing === step.id : undefined}
                         disabled={running}
                         onClick={() => (changing === step.id ? setChanging(null) : startChange(step.id))}
                       >
-                        Change
+                        {tm('workspace.change', 'Change')}
                       </button>
                       <button
                         type="button"
                         className="btn btn-icon"
-                        aria-label={`Remove step ${op.title}`}
+                        aria-label={tm('workspace.removeStep', 'Remove step {{title}}', { title: opTitle(op) })}
                         disabled={running}
                         onClick={() => {
                           setSteps((prev) => prev.filter((s) => s.id !== step.id));
@@ -514,6 +528,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
                   />
                 )}
                 <ParamForm
+                  opId={op.id}
                   defs={op.params}
                   values={step.params}
                   errors={paramErrors(op.params, step.params, op.id)}
@@ -535,7 +550,9 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
                   />
                 )}
                 {i === 0 && hasPagePicker(op.id) && items.length > 1 && items.every((it) => it.file.kind === 'pdf') && (
-                  <p className="muted small page-picker-note">The same page numbers are used for each of the {items.length} files. To pick pages by clicking them, work on one PDF at a time.</p>
+                  <p className="muted small page-picker-note">
+                    {tm('workspace.samePages', 'The same page numbers are used for each of the {{n}} files. To pick pages by clicking them, work on one PDF at a time.', { n: items.length })}
+                  </p>
                 )}
               </li>
             );
@@ -548,22 +565,22 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
       </section>
 
       <section aria-labelledby="run-heading" className="panel">
-        <h2 id="run-heading">3. Run</h2>
+        <h2 id="run-heading">{tm('workspace.runHeading', '3. Run')}</h2>
         <div className="run-bar">
           {running ? (
             <>
               <Progress progress={progress} />
               <button type="button" className="btn" onClick={() => abort.current?.abort()}>
-                Cancel
+                {tm('workspace.cancel', 'Cancel')}
               </button>
             </>
           ) : (
             <button type="button" className="btn btn-primary btn-lg" disabled={!canRun} aria-describedby={blockedBy ? 'run-blocked' : undefined} onClick={run}>
-              {items.length > 1 ? `Process ${items.length} files` : 'Process'}
+              {items.length > 1 ? tm('workspace.processN', 'Process {{n}} files', { n: items.length }) : tm('workspace.process', 'Process')}
             </button>
           )}
           <span className="privacy-note">
-            <LockIcon /> Runs on this device. Nothing is uploaded.
+            <LockIcon /> {tm('workspace.runsHere', 'Runs on this device. Nothing is uploaded.')}
           </span>
         </div>
         {blockedBy && (
@@ -574,7 +591,10 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
         {preflight && !running && <MemoryNotice check={preflight} />}
         {willSpill && !running && !result && (
           <p className="notice" role="status" data-testid="spill-notice">
-            Results will be saved in this browser’s storage on your device as they are made, instead of being held in memory, so a long batch doesn’t run out of memory. They are deleted when you clear them, or on your next visit if you close the tab first.
+            {tm(
+              'workspace.spillNotice',
+              'Results will be saved in this browser’s storage on your device as they are made, instead of being held in memory, so a long batch doesn’t run out of memory. They are deleted when you clear them, or on your next visit if you close the tab first.',
+            )}
           </p>
         )}
         {error && (
@@ -597,7 +617,7 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
       </section>
       {pageDrag && !running && (
         <div className="page-drop" aria-hidden="true">
-          <p>Drop to add files</p>
+          <p>{tm('workspace.dropToAdd', 'Drop to add files')}</p>
         </div>
       )}
     </div>
@@ -607,20 +627,24 @@ export function Workspace({ tool, preset, inputLabel, accept }: Props) {
 /** Why Process can't be pressed yet, in words, or null when it can. */
 function runBlocker(fileCount: number, steps: readonly Step[], checks: ReturnType<typeof checkRecipe>, inputLabel?: string): string | null {
   if (fileCount === 0) {
-    if (inputLabel) return `Add ${inputLabel} in step 1 to start.`;
-    return steps.length ? 'Add files in step 1 to start.' : 'Add files in step 1, then choose what to do with them in step 2.';
+    if (inputLabel) return tm('workspace.blockedLabel', 'Add {{what}} in step 1 to start.', { what: inputLabel });
+    return steps.length ? tm('workspace.blockedFiles', 'Add files in step 1 to start.') : tm('workspace.blockedStart', 'Add files in step 1, then choose what to do with them in step 2.');
   }
-  if (steps.length === 0) return 'Choose what to do with these files in step 2.';
+  if (steps.length === 0) return tm('workspace.blockedChoose', 'Choose what to do with these files in step 2.');
   const bad = checks.findIndex((c) => !c.ok);
   if (bad >= 0) {
-    const title = registry.get(steps[bad]!.opId)?.title;
-    return `Step ${bad + 1}${title && steps.length > 1 ? ` (${title})` : ''} needs attention: ${checks[bad]!.error}`;
+    const op = registry.get(steps[bad]!.opId);
+    const problem = checks[bad]!.error;
+    return op && steps.length > 1
+      ? tm('workspace.blockedStepNamed', 'Step {{n}} ({{title}}) needs attention: {{problem}}', { n: bad + 1, title: opTitle(op), problem })
+      : tm('workspace.blockedStep', 'Step {{n}} needs attention: {{problem}}', { n: bad + 1, problem });
   }
   return null;
 }
 
 /** Choose another operation for a step in a recipe. */
 function ChangeStep({ current, ops, onPick, onCancel }: { current: OperationDef; ops: OperationDef[]; onPick: (id: string) => void; onCancel: () => void }) {
+  useLanguage();
   const options = ops.some((o) => o.id === current.id) ? ops : [current, ...ops];
   return (
     <div
@@ -633,17 +657,17 @@ function ChangeStep({ current, ops, onPick, onCancel }: { current: OperationDef;
       }}
     >
       <label className="inline-form-label">
-        <span>Replace with</span>
+        <span>{tm('workspace.replaceWith', 'Replace with')}</span>
         <select autoFocus value={current.id} onChange={(e) => e.target.value !== current.id && onPick(e.target.value)}>
           {options.map((op) => (
             <option key={op.id} value={op.id}>
-              {op.title}
+              {opTitle(op)}
             </option>
           ))}
         </select>
       </label>
       <button type="button" className="btn" onClick={onCancel}>
-        Cancel
+        {tm('workspace.cancel', 'Cancel')}
       </button>
     </div>
   );
@@ -681,33 +705,59 @@ async function recordHistory(
 }
 
 function MemoryNotice({ check }: { check: Assessment }) {
+  useLanguage();
   const budget = formatBytesShort(check.budget.bytes);
-  const basis = check.budget.basis === 'assumed' ? `This browser doesn’t report memory, so about ${budget} is assumed` : `This browser can probably use about ${budget} on this device`;
+  const basis =
+    check.budget.basis === 'assumed'
+      ? tm('workspace.memoryAssumed', 'This browser doesn’t report memory, so about {{budget}} is assumed.', { budget })
+      : tm('workspace.memoryProbable', 'This browser can probably use about {{budget}} on this device.', { budget });
   const reduced = check.concurrency < check.requestedConcurrency;
-  const parallel = reduced
-    ? ` To stay within memory, ${check.concurrency === 1 ? 'files will be processed one at a time' : `at most ${check.concurrency} files will be processed at once`} instead of ${check.requestedConcurrency}.`
-    : '';
+  const parallel = !reduced
+    ? ''
+    : ` ${
+        check.concurrency === 1
+          ? tm('workspace.oneAtATime', 'To stay within memory, files will be processed one at a time instead of {{requested}}.', { requested: check.requestedConcurrency })
+          : tm('workspace.fewerAtOnce', 'To stay within memory, at most {{n}} files will be processed at once instead of {{requested}}.', { n: check.concurrency, requested: check.requestedConcurrency })
+      }`;
   if (check.canvasTooLarge.length > 0) {
     const first = check.canvasTooLarge[0]!;
-    const mp = (n: number) => `${Math.round(n / 1_000_000)} MP`;
+    const mp = (n: number) => tm('workspace.megapixels', '{{n}} MP', { n: Math.round(n / 1_000_000) });
+    const params = { name: first.name, width: first.width, height: first.height, size: mp(first.pixels!), max: mp(check.budget.maxCanvasPixels) };
     return (
       <p className="notice notice-error" role="status" data-testid="memory-notice">
-        “{first.name}”{check.canvasTooLarge.length > 1 ? ` and ${check.canvasTooLarge.length - 1} more` : ''} {check.canvasTooLarge.length > 1 ? 'are' : 'is'} {first.width}×{first.height} pixels ({mp(first.pixels!)}),
-        more than this browser can draw ({mp(check.budget.maxCanvasPixels)}), so resizing or converting {check.canvasTooLarge.length > 1 ? 'them' : 'it'} will fail here. Try a desktop browser, or remove photo metadata, which doesn’t need to draw the image.
+        {check.canvasTooLarge.length > 1
+          ? tmn(
+              'workspace.canvasTooLargeMany',
+              '“{{name}}” and {{count}} more are {{width}}×{{height}} pixels ({{size}}), more than this browser can draw ({{max}}), so resizing or converting them will fail here. Try a desktop browser, or remove photo metadata, which doesn’t need to draw the image.',
+              '“{{name}}” and {{count}} more are {{width}}×{{height}} pixels ({{size}}), more than this browser can draw ({{max}}), so resizing or converting them will fail here. Try a desktop browser, or remove photo metadata, which doesn’t need to draw the image.',
+              check.canvasTooLarge.length - 1,
+              params,
+            )
+          : tm(
+              'workspace.canvasTooLarge',
+              '“{{name}}” is {{width}}×{{height}} pixels ({{size}}), more than this browser can draw ({{max}}), so resizing or converting it will fail here. Try a desktop browser, or remove photo metadata, which doesn’t need to draw the image.',
+              params,
+            )}
       </p>
     );
   }
+  const peak = formatBytesShort(check.peak);
   if (check.level === 'high') {
     return (
       <p className="notice notice-error" role="status" data-testid="memory-notice">
-        This job may need about {formatBytesShort(check.peak)} of memory{check.largest ? ` (mostly for “${check.largest.name}”)` : ''}. {basis}, so it may fail or the tab may reload. Try fewer or smaller files, or resize large images first.{parallel}
+        {check.largest
+          ? tm('workspace.memoryHighFor', 'This job may need about {{peak}} of memory (mostly for “{{name}}”).', { peak, name: check.largest.name })
+          : tm('workspace.memoryHigh', 'This job may need about {{peak}} of memory.', { peak })}{' '}
+        {basis} {tm('workspace.memoryHighAdvice', 'It may fail or the tab may reload. Try fewer or smaller files, or resize large images first.')}
+        {parallel}
       </p>
     );
   }
   if (check.level === 'caution' || reduced) {
     return (
       <p className="notice notice-warn" role="status" data-testid="memory-notice">
-        This job may use about {formatBytesShort(check.peak)} of memory. {basis}, so it should work but may be slow.{parallel}
+        {tm('workspace.memoryCaution', 'This job may use about {{peak}} of memory.', { peak })} {basis} {tm('workspace.memoryCautionAdvice', 'It should work but may be slow.')}
+        {parallel}
       </p>
     );
   }
@@ -715,6 +765,7 @@ function MemoryNotice({ check }: { check: Assessment }) {
 }
 
 function FileRow({ file, first, last, disabled, onMove, onRemove }: { file: StudioFile; first: boolean; last: boolean; disabled: boolean; onMove: (d: number) => void; onRemove: () => void }) {
+  useLanguage();
   const thumb = useObjectUrl((IMAGE_KINDS as readonly FileKind[]).includes(file.kind) ? file.blob : null);
   // Most browsers can't show HEIC photos (only Safari can); fall back to the type badge.
   const [thumbFailed, setThumbFailed] = useState(false);
@@ -734,37 +785,38 @@ function FileRow({ file, first, last, disabled, onMove, onRemove }: { file: Stud
       <span className="file-name" title={file.name}>{file.name}</span>
       <span className="muted small nowrap">
         {kindLabel(file.kind)}
-        {count ? ` · ${count} page${count === 1 ? '' : 's'}` : ''} · {formatBytes(file.blob.size)}
+        {count ? ` · ${tmn('workspace.pages', '{{count}} page', '{{count}} pages', count)}` : ''} · {formatBytes(file.blob.size)}
       </span>
       <span className="row-actions">
-        <button type="button" className="btn btn-icon" aria-label={`Move ${file.name} up`} disabled={disabled || first} onClick={() => onMove(-1)}>↑</button>
-        <button type="button" className="btn btn-icon" aria-label={`Move ${file.name} down`} disabled={disabled || last} onClick={() => onMove(1)}>↓</button>
-        <button type="button" className="btn btn-icon" aria-label={`Remove ${file.name}`} disabled={disabled} onClick={onRemove}>×</button>
+        <button type="button" className="btn btn-icon" aria-label={tm('workspace.moveUp', 'Move {{name}} up', { name: file.name })} disabled={disabled || first} onClick={() => onMove(-1)}>↑</button>
+        <button type="button" className="btn btn-icon" aria-label={tm('workspace.moveDown', 'Move {{name}} down', { name: file.name })} disabled={disabled || last} onClick={() => onMove(1)}>↓</button>
+        <button type="button" className="btn btn-icon" aria-label={tm('workspace.removeFile', 'Remove {{name}}', { name: file.name })} disabled={disabled} onClick={onRemove}>×</button>
       </span>
     </li>
   );
 }
 
 function Suggestions({ kinds, ops, onPick }: { kinds: FileKind[]; ops: OperationDef[]; onPick: (id: string) => void }) {
+  useLanguage();
   if (kinds.length === 0)
     return (
       <p id="suggestions" tabIndex={-1} className="muted">
-        Add files to see what you can do with them.
+        {tm('workspace.addToSee', 'Add files to see what you can do with them.')}
       </p>
     );
   const specific = ops.filter((op) => !isUniversal(op));
   const general = ops.filter(isUniversal);
   const distinct = [...new Set(kinds)];
   return (
-    <div id="suggestions" tabIndex={-1} className="suggestions" aria-label="Suggested operations">
+    <div id="suggestions" tabIndex={-1} className="suggestions" aria-label={tm('workspace.suggested', 'Suggested operations')}>
       {specific.length > 0 ? (
         <>
-          <p className="muted">What would you like to do?</p>
+          <p className="muted">{tm('workspace.whatToDo', 'What would you like to do?')}</p>
           <div className="chips">
             {specific.map((op) => (
               <button key={op.id} type="button" className="chip" onClick={() => onPick(op.id)}>
-                <strong>{op.title}</strong>
-                <span>{op.description}</span>
+                <strong>{opTitle(op)}</strong>
+                <span>{opDescription(op)}</span>
               </button>
             ))}
           </div>
@@ -772,17 +824,17 @@ function Suggestions({ kinds, ops, onPick }: { kinds: FileKind[]; ops: Operation
       ) : (
         distinct.length > 1 && (
           <p className="notice">
-            These files are a mix of {distinct.map(kindLabel).join(', ')}. Tools for a specific type appear when all files are that type.
+            {tm('workspace.mixed', 'These files are a mix of {{kinds}}. Tools for a specific type appear when all files are that type.', { kinds: distinct.map(kindLabel).join(', ') })}
           </p>
         )
       )}
       {general.length > 0 && (
         <>
-          <p className="muted small chips-heading">For any file</p>
+          <p className="muted small chips-heading">{tm('workspace.anyFile', 'For any file')}</p>
           <div className="chips chips-compact">
             {general.map((op) => (
-              <button key={op.id} type="button" className="chip" onClick={() => onPick(op.id)} title={op.description}>
-                <strong>{op.title}</strong>
+              <button key={op.id} type="button" className="chip" onClick={() => onPick(op.id)} title={opDescription(op)}>
+                <strong>{opTitle(op)}</strong>
               </button>
             ))}
           </div>
@@ -793,15 +845,16 @@ function Suggestions({ kinds, ops, onPick }: { kinds: FileKind[]; ops: Operation
 }
 
 function AddStep({ ops, onAdd, disabled }: { ops: OperationDef[]; onAdd: (id: string) => void; disabled: boolean }) {
+  useLanguage();
   if (ops.length === 0) return null;
   return (
     <label className="add-step">
-      <span>Then…</span>
-      <select value="" disabled={disabled} onChange={(e) => e.target.value && onAdd(e.target.value)} aria-label="Add a step">
-        <option value="">Add a step</option>
+      <span>{tm('workspace.then', 'Then…')}</span>
+      <select value="" disabled={disabled} onChange={(e) => e.target.value && onAdd(e.target.value)} aria-label={tm('workspace.addStep', 'Add a step')}>
+        <option value="">{tm('workspace.addStep', 'Add a step')}</option>
         {ops.map((op) => (
           <option key={op.id} value={op.id}>
-            {op.title}
+            {opTitle(op)}
           </option>
         ))}
       </select>
@@ -810,6 +863,7 @@ function AddStep({ ops, onAdd, disabled }: { ops: OperationDef[]; onAdd: (id: st
 }
 
 function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: Recipe) => void; disabled: boolean }) {
+  useLanguage();
   const { lib, recipes: saved, persistent } = useLibrary();
   const [note, setNote] = useState<string | null>(null);
   const [naming, setNaming] = useState(false);
@@ -820,9 +874,9 @@ function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: 
     if (!lib) return;
     try {
       await lib.saveRecipe({ name, steps: steps.map(({ opId, params }) => ({ opId, params })) });
-      setNote(persistent ? 'Saved in your library.' : 'Saved for this visit only: this browser is blocking storage.');
+      setNote(persistent ? tm('workspace.savedLibrary', 'Saved in your library.') : tm('workspace.savedVisit', 'Saved for this visit only: this browser is blocking storage.'));
     } catch (err) {
-      setNote(`Could not save: ${err instanceof Error ? err.message : String(err)}`);
+      setNote(tm('workspace.couldNotSave', 'Could not save: {{problem}}', { problem: err instanceof Error ? err.message : String(err) }));
     }
   }
 
@@ -831,18 +885,18 @@ function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: 
       <select
         value=""
         disabled={disabled}
-        aria-label="Load a workflow"
+        aria-label={tm('workspace.loadWorkflow', 'Load a workflow')}
         onChange={(e) => {
           const r = all.find((x) => x.id === e.target.value);
           if (r) onApply(r);
         }}
       >
-        <option value="">Load workflow…</option>
-        <optgroup label="Presets">
-          {PRESET_RECIPES.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+        <option value="">{tm('workspace.loadWorkflowOption', 'Load workflow…')}</option>
+        <optgroup label={tm('workspace.presets', 'Presets')}>
+          {PRESET_RECIPES.map((r) => <option key={r.id} value={r.id}>{recipeName(r)}</option>)}
         </optgroup>
         {saved.length > 0 && (
-          <optgroup label="Saved">
+          <optgroup label={tm('workspace.saved', 'Saved')}>
             {saved.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </optgroup>
         )}
@@ -858,17 +912,17 @@ function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: 
           }}
           disabled={disabled || !lib}
         >
-          Save workflow
+          {tm('workspace.saveWorkflow', 'Save workflow')}
         </button>
       )}
       <a className="btn btn-link" href={withBase('/library')} onClick={onLinkClick}>
-        Library
+        {tm('workspace.library', 'Library')}
       </a>
       {naming && steps.length > 0 && (
         <NameForm
-          label="Workflow name"
-          initial={steps.map((s) => registry.require(s.opId).title).join(' → ')}
-          submitLabel="Save"
+          label={tm('workspace.workflowName', 'Workflow name')}
+          initial={steps.map((s) => opTitle(registry.require(s.opId))).join(' → ')}
+          submitLabel={tm('workspace.save', 'Save')}
           onSubmit={(name) => void save(name)}
           onCancel={() => setNaming(false)}
         />
@@ -879,14 +933,15 @@ function RecipeMenu({ steps, onApply, disabled }: { steps: Step[]; onApply: (r: 
 }
 
 function Progress({ progress }: { progress: RunProgress | null }) {
+  useLanguage();
   if (!progress) return null;
   const doneInStep = progress.total ? Math.min(progress.total, progress.done + (progress.partial ?? 0)) / progress.total : 0;
   const fraction = (progress.step + doneInStep) / progress.stepCount;
   return (
-    <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)} aria-label="Processing">
+    <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)} aria-label={tm('workspace.processing', 'Processing')}>
       <div className="progress-bar" style={{ width: `${fraction * 100}%` }} />
       <span className="progress-label">
-        {progress.stepCount > 1 && `Step ${progress.step + 1} of ${progress.stepCount} · `}
+        {progress.stepCount > 1 && `${tm('workspace.stepOf', 'Step {{n}} of {{total}}', { n: progress.step + 1, total: progress.stepCount })} · `}
         {progress.total > 1 ? `${progress.done}/${progress.total} · ` : ''}
         {Math.floor(fraction * 100)}%
       </span>
@@ -907,6 +962,7 @@ function Results({
   /** A file this component wrote to storage (the ZIP), so it isn't cleaned up while shown. */
   onStored: (file: StudioFile) => void;
 }) {
+  useLanguage();
   const [zipping, setZipping] = useState(false);
   // Results appear below the Run button, often off-screen on phones: bring them into view and
   // move focus to their heading so screen readers announce them and keyboard users continue there.
@@ -932,23 +988,25 @@ function Results({
     try {
       dir = await pickFolder();
     } catch (err) {
-      setFolderStatus({ kind: 'error', text: `Could not open the folder: ${err instanceof Error ? err.message : String(err)}` });
+      setFolderStatus({ kind: 'error', text: tm('workspace.folderOpenFailed', 'Could not open the folder: {{problem}}', { problem: err instanceof Error ? err.message : String(err) }) });
       return;
     }
     if (!dir) return; // cancelled
     const total = result.outputs.length;
-    setFolderStatus({ kind: 'busy', text: `Saving to “${dir.name}”…` });
+    setFolderStatus({ kind: 'busy', text: tm('workspace.savingTo', 'Saving to “{{folder}}”…', { folder: dir.name }) });
     try {
       const { saved, renamed } = await saveToFolder(result.outputs, dir, (n) =>
-        setFolderStatus({ kind: 'busy', text: `Saving to “${dir.name}”… ${n}/${total}` }),
+        setFolderStatus({ kind: 'busy', text: `${tm('workspace.savingTo', 'Saving to “{{folder}}”…', { folder: dir.name })} ${n}/${total}` }),
       );
       onExported();
       setFolderStatus({
         kind: 'ok',
-        text: `Saved ${saved} file${saved === 1 ? '' : 's'} to “${dir.name}”.${renamed ? ` ${renamed} got a new name because a file with that name already existed.` : ''}`,
+        text:
+          tmn('workspace.savedTo', 'Saved {{count}} file to “{{folder}}”.', 'Saved {{count}} files to “{{folder}}”.', saved, { folder: dir.name }) +
+          (renamed ? ` ${tmn('workspace.renamed', '{{count}} got a new name because a file with that name already existed.', '{{count}} got a new name because files with those names already existed.', renamed)}` : ''),
       });
     } catch (err) {
-      setFolderStatus({ kind: 'error', text: `Saving stopped: ${err instanceof Error ? err.message : String(err)}` });
+      setFolderStatus({ kind: 'error', text: tm('workspace.savingStopped', 'Saving stopped: {{problem}}', { problem: err instanceof Error ? err.message : String(err) }) });
     }
   }
   const outBytes = result.outputs.reduce((n, f) => n + f.blob.size, 0);
@@ -976,7 +1034,7 @@ function Results({
       if (zip.stored) onStored(zip);
       download(zip.blob, 'unsent.zip');
     } catch (err) {
-      setFolderStatus({ kind: 'error', text: `Could not build the ZIP: ${err instanceof Error ? err.message : String(err)}` });
+      setFolderStatus({ kind: 'error', text: tm('workspace.zipFailed', 'Could not build the ZIP: {{problem}}', { problem: err instanceof Error ? err.message : String(err) }) });
     } finally {
       setZipping(false);
     }
@@ -986,33 +1044,34 @@ function Results({
     <div className="results" aria-live="polite">
       <div className="results-head">
         <h3 ref={heading} tabIndex={-1} data-testid="results-heading">
-          {result.outputs.length === 0 ? 'Nothing was produced' : `${result.outputs.length} file${result.outputs.length === 1 ? '' : 's'} ready`}
+          {result.outputs.length === 0 ? tm('workspace.nothing', 'Nothing was produced') : tmn('workspace.ready', '{{count}} file ready', '{{count}} files ready', result.outputs.length)}
           {result.outputs.length > 0 && (
             <span className="muted small">
               {' '}· {formatBytes(outBytes)}
-              {Math.abs(saved) >= 0.01 && ` (${saved > 0 ? `${Math.round(saved * 100)}% smaller` : `${Math.round(-saved * 100)}% larger`})`}
+              {Math.abs(saved) >= 0.01 &&
+                ` (${saved > 0 ? tm('workspace.smaller', '{{n}}% smaller', { n: Math.round(saved * 100) }) : tm('workspace.larger', '{{n}}% larger', { n: Math.round(-saved * 100) })})`}
             </span>
           )}
         </h3>
         <div className="results-actions">
           {result.outputs.length > 1 && (
             <button type="button" className="btn btn-primary" onClick={downloadZip} disabled={zipping}>
-              {zipping ? 'Zipping…' : 'Download all (ZIP)'}
+              {zipping ? tm('workspace.zipping', 'Zipping…') : tm('workspace.downloadAll', 'Download all (ZIP)')}
             </button>
           )}
           {result.outputs.length === 1 && (
             <button type="button" className="btn btn-primary" onClick={() => download(result.outputs[0]!.blob, result.outputs[0]!.name)}>
-              Download {result.outputs[0]!.name}
+              {tm('workspace.downloadNamed', 'Download {{name}}', { name: result.outputs[0]!.name })}
             </button>
           )}
           {result.outputs.length > 0 && folderSupported && (
             <button type="button" className="btn" onClick={saveAllToFolder} disabled={folderStatus?.kind === 'busy'}>
-              Save to folder…
+              {tm('workspace.saveToFolder', 'Save to folder…')}
             </button>
           )}
           {result.outputs.length > 0 && (
             <button type="button" className="btn" onClick={onUseAsInput}>
-              Use as new input
+              {tm('workspace.useAsInput', 'Use as new input')}
             </button>
           )}
           {unsaidPage && (
@@ -1024,7 +1083,7 @@ function Results({
                 setUnsaidProblem(handOffProblem(handOff('unsaid', new File([f.blob], f.name, { type: f.blob.type }), unsaidPage.slug), 'unsaid'));
               }}
             >
-              Open in Unsaid
+              {tm('workspace.openInUnsaid', 'Open in Unsaid')}
             </button>
           )}
           {forPlumb && (
@@ -1036,28 +1095,29 @@ function Results({
                 setUnsaidProblem(handOffProblem(handOff('plumb', new File([f.blob], f.name, { type: f.blob.type })), 'plumb'));
               }}
             >
-              Open in Plumb
+              {tm('workspace.openInPlumb', 'Open in Plumb')}
             </button>
           )}
         </div>
       </div>
       {(unsaidPage || forPlumb) && (
         <p className="muted small" data-testid="unsaid-note">
-          {unsaidPage && <>“Open in Unsaid” opens it in Unsaid’s {unsaidPage.title}, in a new tab, to {unsaidPage.does}. </>}
-          {forPlumb && <>“Open in Plumb” opens it in Plumb, the family’s text editor, to change it and save it to a file. </>}
-          Nothing is uploaded.
+          {unsaidPage && `${tm('workspace.unsaidNote', '“Open in Unsaid” opens it in Unsaid’s {{title}}, in a new tab, to {{does}}.', unsaidLinkText(only!.kind, unsaidPage))} `}
+          {forPlumb && `${tm('workspace.plumbNote', '“Open in Plumb” opens it in Plumb, the family’s text editor, to change it and save it to a file.')} `}
+          {tm('workspace.nothingUploaded', 'Nothing is uploaded.')}
         </p>
       )}
       {unsaidProblem && <p className="notice notice-warn" role="status">{unsaidProblem}</p>}
       {onDisk && (
         <p className="muted small" data-testid="results-on-disk">
-          Saved in this browser’s storage on your device, not in memory. Deleted when you clear them, or on your next visit if you close the tab first.
+          {tm('workspace.onDisk', 'Saved in this browser’s storage on your device, not in memory. Deleted when you clear them, or on your next visit if you close the tab first.')}
         </p>
       )}
       {result.outputs.length > 1 && !onDisk && outBytes > currentBudget().bytes * 0.4 && (
         <p className="notice notice-warn" role="status">
-          These results add up to {formatBytes(outBytes)}. A ZIP of them is built in memory and may fail on this device
-          {folderSupported ? '; “Save to folder…” writes them one by one instead.' : '; downloading them one by one is safer.'}
+          {folderSupported
+            ? tm('workspace.bigZipFolder', 'These results add up to {{size}}. A ZIP of them is built in memory and may fail on this device; “Save to folder…” writes them one by one instead.', { size: formatBytes(outBytes) })
+            : tm('workspace.bigZip', 'These results add up to {{size}}. A ZIP of them is built in memory and may fail on this device; downloading them one by one is safer.', { size: formatBytes(outBytes) })}
         </p>
       )}
       {folderStatus && (
@@ -1068,7 +1128,7 @@ function Results({
       {result.warnings.map((w) => <p key={w} className="notice notice-warn">{w}</p>)}
       {result.failures.length > 0 && (
         <div className="notice notice-error">
-          <strong>{result.failures.length} file{result.failures.length === 1 ? '' : 's'} failed:</strong>
+          <strong>{tmn('workspace.failed', '{{count}} file failed:', '{{count}} files failed:', result.failures.length)}</strong>
           <ul>
             {result.failures.map((f, i) => (
               <li key={i}>
@@ -1083,12 +1143,12 @@ function Results({
       {result.outputs.length === 1 && result.outputs[0]!.kind === 'xlsx' && <SheetPreview file={result.outputs[0]!} />}
       {result.outputs.length === 1 && result.outputs[0]!.kind === 'pdf' && <PdfResultPreview file={result.outputs[0]!} />}
       {result.outputs.length > 1 && (
-        <ul className="file-list" aria-label="Output files">
+        <ul className="file-list" aria-label={tm('workspace.outputFiles', 'Output files')}>
           {result.outputs.map((f, i) => (
             <li key={i} className="file-row">
               <span className="file-name" title={f.name}>{f.name}</span>
               <span className="muted small nowrap">{formatBytes(f.blob.size)}</span>
-              <button type="button" className="btn btn-link" onClick={() => download(f.blob, f.name)}>Download</button>
+              <button type="button" className="btn btn-link" onClick={() => download(f.blob, f.name)}>{tm('workspace.download', 'Download')}</button>
             </li>
           ))}
         </ul>
@@ -1104,6 +1164,7 @@ const PREVIEW_BYTES = 64 * 1024;
 
 /** Inline preview of text results (reports, conversions), so small answers need no download. */
 function TextPreview({ file }: { file: StudioFile }) {
+  useLanguage();
   const [text, setText] = useState<string | null>(null);
   useEffect(() => {
     if (!TEXT_KINDS.includes(file.kind)) return;
@@ -1121,10 +1182,13 @@ function TextPreview({ file }: { file: StudioFile }) {
   return (
     <figure className="preview">
       <figcaption className="muted small">
-        Preview of {file.name}
-        {truncated && ` (first ${formatBytes(PREVIEW_BYTES)})`}
+        {truncated
+          ? tm('workspace.previewFirst', 'Preview of {{name}} (first {{size}})', { name: file.name, size: formatBytes(PREVIEW_BYTES) })
+          : tm('workspace.preview', 'Preview of {{name}}', { name: file.name })}
       </figcaption>
-      <pre tabIndex={0} aria-label={`Preview of ${file.name}`}>{text}</pre>
+      <pre tabIndex={0} aria-label={tm('workspace.preview', 'Preview of {{name}}', { name: file.name })} translate="no">
+        {text}
+      </pre>
     </figure>
   );
 }
@@ -1133,6 +1197,7 @@ const SHEET_PREVIEW_MAX_BYTES = 5 * 1024 * 1024;
 
 /** First rows of each sheet of an Excel result, so it can be checked before downloading. */
 function SheetPreview({ file }: { file: StudioFile }) {
+  useLanguage();
   const [sheets, setSheets] = useState<{ name: string; rows: (string | number | boolean | null)[][]; total: number }[] | null>(null);
   useEffect(() => {
     if (file.blob.size > SHEET_PREVIEW_MAX_BYTES) return;
@@ -1156,9 +1221,11 @@ function SheetPreview({ file }: { file: StudioFile }) {
       {sheets.map((sheet) => (
         <figure className="preview" key={sheet.name}>
           <figcaption className="muted small">
-            Preview of sheet “{sheet.name}”{sheet.total > 20 && ` (first 20 of ${sheet.total.toLocaleString('en')} rows)`}
+            {sheet.total > 20
+              ? tm('workspace.sheetPreviewFirst', 'Preview of sheet “{{name}}” (first 20 of {{rows}} rows)', { name: sheet.name, rows: sheet.total })
+              : tm('workspace.sheetPreview', 'Preview of sheet “{{name}}”', { name: sheet.name })}
           </figcaption>
-          <div className="table-scroll" tabIndex={0} role="region" aria-label={`Preview of sheet ${sheet.name}`}>
+          <div className="table-scroll" tabIndex={0} role="region" aria-label={tm('workspace.sheetPreviewLabel', 'Preview of sheet {{name}}', { name: sheet.name })} translate="no">
             <table className="sheet-table">
               <tbody>
                 {sheet.rows.map((row, r) => (
