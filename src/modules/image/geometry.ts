@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 export type FitMode = 'contain' | 'cover' | 'fill';
 
 export interface Size {
@@ -26,7 +27,7 @@ export interface ResizePlan {
  * Unless `enlarge` is set, images smaller than the box are left as they are.
  */
 export function planResize(src: Size, target: Size, fit: FitMode, enlarge: boolean): ResizePlan {
-  if (src.width <= 0 || src.height <= 0) throw new Error('Image has no pixels');
+  if (src.width <= 0 || src.height <= 0) throw new Error(tm('tools.code.geometry.imageHasPixels', 'Image has no pixels'));
   const full = { sx: 0, sy: 0, sw: src.width, sh: src.height };
   let tw = target.width;
   let th = target.height;

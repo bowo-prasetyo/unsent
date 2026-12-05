@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 /**
  * Carry EXIF and ICC metadata across a canvas re-encode.
  *
@@ -25,7 +26,7 @@ const startsWithAscii = (bytes: Uint8Array, offset: number, text: string): boole
 
 /** Walk the header segments of a JPEG, stopping at the start of scan. */
 export function readSegments(jpeg: Uint8Array): JpegSegment[] {
-  if (jpeg[0] !== 0xff || jpeg[1] !== SOI) throw new Error('Not a JPEG file');
+  if (jpeg[0] !== 0xff || jpeg[1] !== SOI) throw new Error(tm('tools.code.jpegMetadata.jpegFile', 'Not a JPEG file'));
   const segments: JpegSegment[] = [];
   let offset = 2;
   while (offset + 4 <= jpeg.length) {

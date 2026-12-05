@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 import { converterToSrgb, profileFromColr } from './colour';
 import { hevcCodecString, planHeic, type HeicPlan, type Transform } from './heif';
 
@@ -121,8 +122,8 @@ export async function decodeHeicWithWebCodecs(bytes: Uint8Array, env: Env | null
   } finally {
     if (decoder.state !== 'closed') decoder.close();
   }
-  if (failure) throw new Error(`the browser’s HEVC decoder failed: ${(failure as Error).message}`);
-  if (drawn !== plan.tiles.length) throw new Error(`the browser’s HEVC decoder returned ${drawn} of ${plan.tiles.length} tiles`);
+  if (failure) throw new Error(tm('tools.code.webcodecsHeic.decoderFailed', 'the browser’s HEVC decoder failed: {{problem}}', { problem: (failure as Error).message }));
+  if (drawn !== plan.tiles.length) throw new Error(tm('tools.code.webcodecsHeic.decoderReturned', 'the browser’s HEVC decoder returned {{drawn}} of {{tiles}} tiles', { drawn, tiles: plan.tiles.length }));
 
   const upright = plan.transforms.reduce((src, t) => transform(src, t, env), canvas);
   // The container's colour profile is the photo's ('colr' overrides the stream). When the stream itself
@@ -144,7 +145,7 @@ export function toSrgb(canvas: CanvasLike, colour: HeicPlan['colour']): void {
 
 function context(canvas: CanvasLike) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Could not create a 2D canvas context');
+  if (!ctx) throw new Error(tm('tools.code.webcodecsHeic.couldCreateD', 'Could not create a 2D canvas context'));
   return ctx;
 }
 

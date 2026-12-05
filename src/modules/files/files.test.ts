@@ -140,7 +140,7 @@ describe('file operations', () => {
     expect(rows[1]).toMatchObject({ file: 'photo.jpg', type: 'png', extension_matches_content: false, width: 1920, height: 1080 });
     expect(rows[2]).toMatchObject({ type: 'text', encoding: 'UTF-8', lines: 2, line_endings: 'CRLF (Windows)' });
     expect(rows[3]).toMatchObject({ type: 'other', mime: null, extension_matches_content: null });
-    expect(warnings[0]).toMatch(/1 file\(s\) have an extension that does not match/);
+    expect(warnings[0]).toMatch(/1 file has an extension that does not match/);
   });
 
   it('flags photos that contain GPS location', async () => {

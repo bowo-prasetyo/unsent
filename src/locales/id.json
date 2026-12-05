@@ -1,0 +1,24 @@
+{
+  "app": {
+    "tagline": "Alat berkas yang tidak pernah mengunggah"
+  },
+  "nav": {
+    "label": "Utama",
+    "library": "Pustaka",
+    "onDevice": "100% di perangkat",
+    "onDeviceTitle": "Semua pemrosesan terjadi di tab peramban ini. Berkas tidak pernah dikirim ke server."
+  },
+  "notFound": {
+    "title": "Halaman tidak ditemukan",
+    "didYouMean": "Maksud Anda {{page}}?",
+    "allTools": "Ke semua alat"
+  },
+  "footer": {
+    "private": "{{app}} memproses berkas secara lokal dengan Web Worker. Tanpa unggahan, tanpa akun, tanpa pelacakan. Berfungsi luring setelah dimuat.",
+    "family": "Perangkat lunak bebas di bawah Mozilla Public License 2.0 · {{source}} · {{licences}}. Untuk teks, angka, dan warna yang ditempel, lihat {{unsaid}}; untuk dokumen Word, {{intact}}; untuk berkas teks, {{plumb}}.",
+    "source": "Kode sumber",
+    "licences": "Lisensi",
+    "language": "Bahasa",
+    "languageAuto": "Sama dengan peramban ({{language}})"
+  }
+}

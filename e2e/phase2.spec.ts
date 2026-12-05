@@ -59,7 +59,7 @@ test.describe('archive module', () => {
     await expect(outputs).toContainText('docs/readme.txt');
     await expect(outputs).toContainText('escape.csv');
     await expect(outputs).not.toContainText('__MACOSX');
-    await expect(page.getByText(/file path\(s\) pointed outside the archive folder and were made safe/)).toBeVisible();
+    await expect(page.getByText(/file paths? pointed outside the archive folder and w(as|ere) made safe/)).toBeVisible();
 
     // Extracted files carry their detected types: feeding them back in offers type-aware tools.
     await page.getByRole('button', { name: 'Use as new input' }).click();

@@ -1,3 +1,4 @@
+import { tm, tmn } from '../../i18n/messages';
 /**
  * Page-range syntax shared by all PDF operations (1-based, as users count):
  *
@@ -22,7 +23,7 @@ type Token = { kind: 'number'; value: number } | { kind: 'last' };
 function parseToken(raw: string): Token {
   const t = raw.trim().toLowerCase();
   if (t === 'last') return { kind: 'last' };
-  if (!/^\d+$/.test(t)) throw new PageRangeError(`"${raw.trim()}" is not a page number`);
+  if (!/^\d+$/.test(t)) throw new PageRangeError(tm('tools.code.pageRanges.pageNumber', '"{{value}}" is not a page number', { value: raw.trim() }));
   return { kind: 'number', value: Number(t) };
 }
 
@@ -33,7 +34,7 @@ function parseGroupSyntax(group: string): [Token | null, Token | null] {
     const t = parseToken(parts[0]!);
     return [t, t];
   }
-  if (parts.length !== 2) throw new PageRangeError(`"${group.trim()}" is not a page number`);
+  if (parts.length !== 2) throw new PageRangeError(tm('tools.code.pageRanges.pageNumber', '"{{value}}" is not a page number', { value: group.trim() }));
   const [a, b] = parts as [string, string];
   return [a.trim() === '' ? null : parseToken(a), b.trim() === '' ? null : parseToken(b)];
 }
@@ -50,7 +51,7 @@ function parseGroup(group: string, pageCount: number): number[] {
   const end = resolveToken(b, pageCount, pageCount);
   for (const n of [start, end]) {
     if (n < 1 || n > pageCount) {
-      throw new PageRangeError(`Page ${n} is out of range (document has ${pageCount} page${pageCount === 1 ? '' : 's'})`);
+      throw new PageRangeError(tmn('tools.code.pageRanges.outOfRange', 'Page {{n}} is out of range (document has {{count}} page)', 'Page {{n}} is out of range (document has {{count}} pages)', pageCount, { n }));
     }
   }
   const step = start <= end ? 1 : -1;
@@ -63,7 +64,7 @@ const groupsOf = (expr: string): string[] => expr.split(',').filter((g) => g.tri
 
 /** Parse a range expression into groups of zero-based indices (one group per comma). */
 export function parsePageGroups(expr: string, pageCount: number): number[][] {
-  if (pageCount < 1) throw new PageRangeError('Document has no pages');
+  if (pageCount < 1) throw new PageRangeError(tm('tools.code.pageRanges.documentHasPages', 'Document has no pages'));
   if (expr.trim() === '') return [Array.from({ length: pageCount }, (_, i) => i)];
   return groupsOf(expr).map((g) => parseGroup(g, pageCount));
 }
@@ -79,7 +80,7 @@ export function validatePageExpr(expr: string): string | null {
     for (const g of groupsOf(expr)) {
       const [a, b] = parseGroupSyntax(g);
       if ((a?.kind === 'number' && a.value < 1) || (b?.kind === 'number' && b.value < 1)) {
-        return 'Pages are numbered from 1';
+        return tm('tools.code.pageRanges.fromOne', 'Pages are numbered from 1');
       }
     }
     return null;

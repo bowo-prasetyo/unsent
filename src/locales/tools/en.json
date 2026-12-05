@@ -1,0 +1,2579 @@
+{
+  "modules": {
+    "pdf": {
+      "title": "PDF"
+    },
+    "image": {
+      "title": "Images"
+    },
+    "archive": {
+      "title": "Archives"
+    },
+    "data": {
+      "title": "Data"
+    },
+    "file": {
+      "title": "Files"
+    }
+  },
+  "ops": {
+    "pdf": {
+      "merge": {
+        "title": "Merge PDFs",
+        "description": "Combine several PDFs into one document, in the order shown.",
+        "params": {
+          "fileName": {
+            "label": "Output file name"
+          }
+        }
+      },
+      "split": {
+        "title": "Split PDF",
+        "description": "Split a PDF into one file per page, or into the page ranges you choose.",
+        "params": {
+          "mode": {
+            "label": "Split into",
+            "options": {
+              "every": "One file per page",
+              "ranges": "Custom ranges"
+            }
+          },
+          "pages": {
+            "label": "Ranges",
+            "help": "Each comma-separated range becomes one file, e.g. \"1-3, 4-6, 7-\".",
+            "placeholder": "e.g. 1-3, 4-6"
+          }
+        }
+      },
+      "rotate": {
+        "title": "Rotate PDF pages",
+        "description": "Rotate all pages, or selected pages, by 90, 180 or 270 degrees.",
+        "params": {
+          "angle": {
+            "label": "Rotate",
+            "options": {
+              "90": "90° clockwise",
+              "180": "180°",
+              "270": "90° counter-clockwise"
+            }
+          },
+          "pages": {
+            "label": "Pages",
+            "help": "Leave empty for all pages, or e.g. \"1, 3-5\".",
+            "placeholder": "All pages"
+          }
+        }
+      },
+      "reorder": {
+        "title": "Reorder or extract pages",
+        "description": "Build a new PDF from the pages you list, in the order you list them.",
+        "params": {
+          "pages": {
+            "label": "New page order",
+            "help": "e.g. \"3, 1, 2\" or \"last-1\" to reverse. Pages not listed are left out.",
+            "placeholder": "e.g. 3, 1, 2"
+          }
+        }
+      },
+      "delete-pages": {
+        "title": "Delete PDF pages",
+        "description": "Remove the pages you list and keep everything else.",
+        "params": {
+          "pages": {
+            "label": "Pages to delete",
+            "help": "e.g. \"2, 5-7\" or \"last\".",
+            "placeholder": "e.g. 2, 5-7"
+          }
+        }
+      },
+      "from-images": {
+        "title": "Images to PDF",
+        "description": "Turn photos, scans and screenshots into one PDF, one page per image, in the order shown.",
+        "params": {
+          "pageSize": {
+            "label": "Page size",
+            "help": "Images are scaled to fit the page and centred.",
+            "options": {
+              "a4": "A4",
+              "letter": "US Letter",
+              "image": "Same as each image"
+            }
+          },
+          "orientation": {
+            "label": "Orientation",
+            "options": {
+              "auto": "Match each image",
+              "portrait": "Portrait",
+              "landscape": "Landscape"
+            }
+          },
+          "margin": {
+            "label": "Margin",
+            "options": {
+              "none": "None",
+              "small": "Small (10 mm)",
+              "large": "Large (20 mm)"
+            }
+          },
+          "fileName": {
+            "label": "Output file name"
+          }
+        }
+      },
+      "combine": {
+        "title": "Combine into one PDF",
+        "description": "Put PDFs and images together in one PDF, in the order shown. PDF pages are kept as they are; each image becomes a page.",
+        "params": {
+          "pageSize": {
+            "label": "Page size",
+            "help": "Images are scaled to fit the page and centred.",
+            "options": {
+              "pdf": "Same as the first PDF",
+              "a4": "A4",
+              "letter": "US Letter",
+              "image": "Same as each image"
+            }
+          },
+          "orientation": {
+            "label": "Orientation",
+            "options": {
+              "auto": "Match each image",
+              "portrait": "Portrait",
+              "landscape": "Landscape"
+            }
+          },
+          "margin": {
+            "label": "Margin",
+            "options": {
+              "none": "None",
+              "small": "Small (10 mm)",
+              "large": "Large (20 mm)"
+            }
+          },
+          "fileName": {
+            "label": "Output file name"
+          }
+        }
+      }
+    },
+    "image": {
+      "resize": {
+        "title": "Resize images",
+        "description": "Scale images to fit, cover or fill a size. Leave a side at 0 to keep the aspect ratio.",
+        "params": {
+          "width": {
+            "label": "Width",
+            "help": "0 = auto",
+            "unit": "px"
+          },
+          "height": {
+            "label": "Height",
+            "help": "0 = auto",
+            "unit": "px"
+          },
+          "fit": {
+            "label": "Fit",
+            "options": {
+              "contain": "Fit inside (keep aspect ratio)",
+              "cover": "Cover and crop centre",
+              "fill": "Stretch to exact size"
+            }
+          },
+          "enlarge": {
+            "label": "Allow enlarging smaller images"
+          },
+          "quality": {
+            "label": "Quality",
+            "help": "Higher is better quality and larger files. Ignored for PNG.",
+            "unit": "%"
+          },
+          "metadata": {
+            "label": "Metadata",
+            "help": "EXIF (camera, date, GPS location) and colour profile. Strip it before sharing photos publicly.",
+            "options": {
+              "keep": "Keep where possible",
+              "strip": "Remove"
+            }
+          },
+          "encoder": {
+            "label": "Encoder",
+            "help": "Smallest uses MozJPEG and OxiPNG: JPEGs about a third smaller, PNGs about 40% smaller, but slower.",
+            "options": {
+              "browser": "Fast",
+              "wasm": "Smallest files"
+            }
+          }
+        }
+      },
+      "convert": {
+        "title": "Convert images",
+        "description": "Convert between PNG, JPEG, WebP and AVIF. Reads GIF and BMP too.",
+        "params": {
+          "format": {
+            "label": "Convert to",
+            "options": {
+              "webp": "WebP",
+              "jpeg": "JPEG",
+              "png": "PNG",
+              "avif": "AVIF (smallest, slower)"
+            }
+          },
+          "quality": {
+            "label": "Quality",
+            "help": "Higher is better quality and larger files. Ignored for PNG.",
+            "unit": "%"
+          },
+          "background": {
+            "label": "Background",
+            "help": "Fills transparent areas when saving as JPEG."
+          },
+          "metadata": {
+            "label": "Metadata",
+            "help": "EXIF (camera, date, GPS location) and colour profile. Strip it before sharing photos publicly.",
+            "options": {
+              "keep": "Keep where possible",
+              "strip": "Remove"
+            }
+          },
+          "encoder": {
+            "label": "Encoder",
+            "help": "Smallest uses MozJPEG and OxiPNG: JPEGs about a third smaller, PNGs about 40% smaller, but slower.",
+            "options": {
+              "browser": "Fast",
+              "wasm": "Smallest files"
+            }
+          }
+        }
+      },
+      "compress": {
+        "title": "Compress images",
+        "description": "Make images smaller by re-encoding at a lower quality. Already well-compressed images are kept as they are, unless their metadata has to be removed.",
+        "params": {
+          "format": {
+            "label": "Output format",
+            "options": {
+              "same": "Same as input",
+              "webp": "WebP",
+              "jpeg": "JPEG",
+              "png": "PNG",
+              "avif": "AVIF (smallest, slower)"
+            }
+          },
+          "quality": {
+            "label": "Quality",
+            "help": "Higher is better quality and larger files. Ignored for PNG.",
+            "unit": "%"
+          },
+          "background": {
+            "label": "Background",
+            "help": "Fills transparent areas when saving as JPEG."
+          },
+          "metadata": {
+            "label": "Metadata",
+            "help": "EXIF (camera, date, GPS location) and colour profile. Strip it before sharing photos publicly.",
+            "options": {
+              "keep": "Keep where possible",
+              "strip": "Remove"
+            }
+          },
+          "encoder": {
+            "label": "Encoder",
+            "help": "Smallest uses MozJPEG and OxiPNG: JPEGs about a third smaller, PNGs about 40% smaller, but slower.",
+            "options": {
+              "browser": "Fast",
+              "wasm": "Smallest files"
+            }
+          }
+        }
+      },
+      "strip-metadata": {
+        "title": "Remove photo metadata",
+        "description": "Remove GPS location, camera details and other hidden data from JPEG, PNG and WebP images without re-compressing them: the picture stays exactly the same.",
+        "params": {
+          "keepOrientation": {
+            "label": "Keep orientation",
+            "help": "Phone photos often rely on it to display upright. Only this one value is kept."
+          },
+          "keepColorProfile": {
+            "label": "Keep colour profile",
+            "help": "Removing it can change how colours look. It contains no personal data."
+          }
+        }
+      }
+    },
+    "archive": {
+      "create": {
+        "title": "Create ZIP",
+        "description": "Put any files into one ZIP archive. Keeps folder paths and modification dates.",
+        "params": {
+          "fileName": {
+            "label": "Archive name"
+          },
+          "level": {
+            "label": "Compression",
+            "help": "Photos and videos are already compressed; \"Automatic\" stores them as-is and compresses everything else.",
+            "options": {
+              "auto": "Automatic (recommended)",
+              "max": "Smallest file (slower)",
+              "store": "No compression (fastest)"
+            }
+          }
+        }
+      },
+      "extract": {
+        "title": "Extract ZIP",
+        "description": "Unpack a ZIP archive. Unsafe paths are neutralised and suspected zip bombs are refused.",
+        "params": {
+          "folders": {
+            "label": "Folders",
+            "options": {
+              "keep": "Keep folder paths",
+              "flatten": "Flatten (file names only)"
+            }
+          },
+          "skipSystem": {
+            "label": "Skip system files (__MACOSX, .DS_Store, Thumbs.db)"
+          }
+        }
+      },
+      "inspect": {
+        "title": "List ZIP contents",
+        "description": "See every file in a ZIP (sizes, dates, compression, checksums) without extracting it.",
+        "params": {
+          "format": {
+            "label": "Report format",
+            "options": {
+              "csv": "CSV (opens in Excel, Sheets)",
+              "json": "JSON"
+            }
+          }
+        }
+      }
+    },
+    "data": {
+      "convert": {
+        "title": "Convert data files",
+        "description": "Convert between Excel (XLSX), CSV, JSON, XML and YAML, or reformat a file. Keeps ZIP codes, IDs and prices exactly as written.",
+        "params": {
+          "to": {
+            "label": "Convert to",
+            "options": {
+              "json": "JSON",
+              "csv": "CSV",
+              "xml": "XML",
+              "yaml": "YAML",
+              "xlsx": "Excel (XLSX)"
+            }
+          },
+          "sheet": {
+            "label": "Sheet",
+            "help": "Sheet name or number. Leave empty for the first visible sheet.",
+            "placeholder": "First sheet"
+          },
+          "header": {
+            "label": "First row is a header",
+            "help": "Header names become JSON keys, or the bold, frozen first row in Excel."
+          },
+          "detectTypes": {
+            "label": "Detect numbers and true/false",
+            "help": "Only values that read back identically are converted, so \"00123\" stays text."
+          },
+          "nest": {
+            "label": "Turn dotted columns into nested objects",
+            "help": "\"address.city\" becomes {\"address\": {\"city\": …}}."
+          },
+          "indent": {
+            "label": "Indentation",
+            "options": {
+              "2": "2 spaces",
+              "4": "4 spaces",
+              "tab": "Tabs",
+              "min": "Minified (one line)"
+            }
+          },
+          "delimiter": {
+            "label": "CSV delimiter",
+            "options": {
+              "_2c": "Comma (,)",
+              "_3b": "Semicolon (;) — Excel in many European locales",
+              "tab": "Tab",
+              "_7c": "Pipe (|)"
+            }
+          },
+          "excelBom": {
+            "label": "Excel-friendly encoding (UTF-8 BOM)"
+          },
+          "xmlRoot": {
+            "label": "Root element name"
+          }
+        }
+      },
+      "split-sheets": {
+        "title": "Excel sheets to CSV",
+        "description": "Save every sheet of an Excel workbook as its own CSV or JSON file. Dates come out as ISO dates and values keep Excel’s precision.",
+        "params": {
+          "format": {
+            "label": "Save each sheet as",
+            "options": {
+              "csv": "CSV",
+              "json": "JSON"
+            }
+          },
+          "delimiter": {
+            "label": "CSV delimiter",
+            "options": {
+              "_2c": "Comma (,)",
+              "_3b": "Semicolon (;)",
+              "tab": "Tab"
+            }
+          },
+          "header": {
+            "label": "First row is a header"
+          },
+          "hidden": {
+            "label": "Include hidden sheets"
+          }
+        }
+      },
+      "combine-workbook": {
+        "title": "Combine into one Excel workbook",
+        "description": "Put several CSV, JSON, XML, YAML or Excel files into one Excel workbook, one sheet per file, with bold, frozen headers.",
+        "params": {
+          "fileName": {
+            "label": "Workbook name"
+          },
+          "header": {
+            "label": "First row is a header"
+          },
+          "detectTypes": {
+            "label": "Detect numbers and true/false",
+            "help": "Numbers become real Excel numbers; \"00123\" stays text."
+          }
+        }
+      }
+    },
+    "file": {
+      "rename": {
+        "title": "Batch rename",
+        "description": "Rename many files at once with a pattern, numbering, dates, find-and-replace and case changes.",
+        "params": {
+          "pattern": {
+            "label": "New name pattern",
+            "help": "Tokens: {name} {ext} {n} {n:3} {date} {time} {type}",
+            "placeholder": "e.g. holiday-{n:3}.{ext}"
+          },
+          "find": {
+            "label": "Find (in {name})",
+            "placeholder": "Optional"
+          },
+          "replace": {
+            "label": "Replace with"
+          },
+          "regex": {
+            "label": "Find is a regular expression"
+          },
+          "caseMode": {
+            "label": "Letter case",
+            "options": {
+              "keep": "Keep as is",
+              "lower": "lowercase",
+              "upper": "UPPERCASE",
+              "slug": "web-safe-slug"
+            }
+          },
+          "start": {
+            "label": "Start number"
+          }
+        }
+      },
+      "hash": {
+        "title": "Checksums (hash)",
+        "description": "Compute SHA-256, SHA-1, MD5 or CRC-32 checksums, or check a download against the published value.",
+        "params": {
+          "algorithm": {
+            "label": "Algorithm",
+            "options": {
+              "sha256": "SHA-256",
+              "sha512": "SHA-512",
+              "sha384": "SHA-384",
+              "sha1": "SHA-1",
+              "md5": "MD5 (legacy, for checking downloads)",
+              "crc32": "CRC-32"
+            }
+          },
+          "format": {
+            "label": "Output",
+            "options": {
+              "sums": "Checksum file (works with sha256sum -c)",
+              "csv": "CSV (opens in Excel, Sheets)",
+              "json": "JSON"
+            }
+          },
+          "expected": {
+            "label": "Expected checksum (optional)",
+            "placeholder": "Paste to verify a download"
+          }
+        }
+      },
+      "info": {
+        "title": "File info",
+        "description": "See what files really are: true type, size, dates, image dimensions, PDF details, camera data and whether photos reveal GPS location.",
+        "params": {
+          "format": {
+            "label": "Report format",
+            "options": {
+              "csv": "CSV (opens in Excel, Sheets)",
+              "json": "JSON"
+            }
+          }
+        }
+      }
+    }
+  },
+  "landings": {
+    "merge-pdf": {
+      "title": "Merge PDF files",
+      "description": "Combine PDFs into one document in your browser. Free, private and without uploading: set the order with the arrows, and keep the first document’s title and author.",
+      "inputLabel": "PDF files",
+      "highlights": {
+        "0": "Put files in any order with the arrows before merging.",
+        "1": "Keeps the first document’s title, author, keywords and dates.",
+        "2": "Tells you if bookmarks or form fields will not be carried over."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I merge password-protected PDFs?",
+          "a": "Not yet. Remove the password first; the tool tells you which file is protected."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "split-pdf": {
+      "title": "Split PDF",
+      "description": "Split a PDF into single pages or custom ranges in your browser: see every page and click where to split. Free, no upload, no watermark. Split many PDFs at once.",
+      "inputLabel": "PDF files",
+      "highlights": {
+        "0": "See every page and click between two pages to split there.",
+        "1": "One file per page, or ranges like \"1-3, 4-6, 7-\".",
+        "2": "Each part keeps the original title and author.",
+        "3": "Download all parts as one ZIP."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "How do I write page ranges?",
+          "a": "Separate ranges with commas: \"1-3, 7\" or \"5-\" for page 5 to the end. \"last\" means the final page."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "rotate-pdf": {
+      "title": "Rotate PDF pages",
+      "description": "Rotate all or selected PDF pages by 90°, 180° or 270° in your browser. Free and private. Forms and bookmarks are kept because the file is edited in place.",
+      "inputLabel": "PDF files",
+      "highlights": {
+        "0": "Rotate every page, or click the pages to rotate and see the result before you save.",
+        "1": "Edits the file in place, so forms, bookmarks and links survive."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "reorder-pdf-pages": {
+      "title": "Reorder or extract PDF pages",
+      "description": "Rearrange PDF pages or extract the ones you need, in your browser: drag the page thumbnails, or type an order like \"3, 1, 2\". Free, private, no upload.",
+      "inputLabel": "PDF files",
+      "highlights": {
+        "0": "Drag pages into order, or move them with the arrows.",
+        "1": "Leave pages out to extract just the ones you need, and add them back any time.",
+        "2": "Or type the order: \"last-1\" reverses the whole document."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "How do I extract a few pages?",
+          "a": "Leave out the pages you don’t want (× under a page), or type only the pages you want, for example \"2, 5-7\". The new PDF contains just those pages."
+        }
+      }
+    },
+    "delete-pdf-pages": {
+      "title": "Delete pages from a PDF",
+      "description": "Remove pages from a PDF in your browser: click the pages to delete and keep everything else, including forms and bookmarks. Free, private, no upload.",
+      "inputLabel": "PDF files",
+      "highlights": {
+        "0": "Click the pages to remove, or type them, e.g. \"2, 5-7\" or \"last\".",
+        "1": "Edits the file in place, so everything else stays as it was."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "images-to-pdf": {
+      "title": "Images to PDF",
+      "description": "Turn photos, scans and screenshots into one PDF in your browser: JPG, PNG, iPhone HEIC, WebP, AVIF, GIF or BMP. Free, private, no upload. A4, Letter or image size.",
+      "inputLabel": "images",
+      "highlights": {
+        "0": "One page per image, in the order shown. Set the order with the arrows.",
+        "1": "JPG and PNG files go in unchanged, so photos keep their full quality.",
+        "2": "Phone photos taken sideways come out upright.",
+        "3": "A4, US Letter or pages the size of each image, with optional margins."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Are my photos compressed?",
+          "a": "JPG and PNG files are copied into the PDF exactly as they are. HEIC, WebP, AVIF, GIF and BMP must be converted, because PDF can’t hold them: to PNG when they have transparency, otherwise to high-quality JPG."
+        },
+        "2": {
+          "q": "Can I make one PDF per image?",
+          "a": "This tool makes one PDF from all the images. To get separate files, run it on one image at a time, or split the PDF afterwards with Split PDF."
+        },
+        "3": {
+          "q": "What about animated GIFs?",
+          "a": "Only the first frame is used."
+        }
+      }
+    },
+    "jpg-to-pdf": {
+      "title": "JPG to PDF",
+      "description": "Convert JPG photos and scans to a PDF in your browser, without uploading them. Photos are embedded unchanged at full quality, and sideways phone photos come out upright.",
+      "inputLabel": "JPG images",
+      "highlights": {
+        "0": "Your JPGs are embedded byte for byte: no re-compression, no quality loss.",
+        "1": "Combine many photos into one PDF, one page each.",
+        "2": "Pages fit A4 or US Letter, or match each photo."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will the PDF be much bigger than my photos?",
+          "a": "No. Because the JPGs are copied in as they are, the PDF is about as large as the photos together. To make it smaller, compress or resize the photos first and add “Images to PDF” as the next step."
+        }
+      }
+    },
+    "png-to-pdf": {
+      "title": "PNG to PDF",
+      "description": "Convert PNG screenshots and graphics to a PDF in your browser. Free, private, no upload. Transparency is kept, and many PNGs become one PDF, one page each.",
+      "inputLabel": "PNG images",
+      "highlights": {
+        "0": "PNGs are embedded losslessly, with their transparency.",
+        "1": "Choose A4, US Letter or pages the size of each screenshot."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "heic-to-pdf": {
+      "title": "HEIC to PDF",
+      "description": "Turn iPhone HEIC photos into a PDF in your browser, without uploading them. Photos come out upright, one per page, on A4, Letter or pages the size of each photo.",
+      "inputLabel": "HEIC photos",
+      "highlights": {
+        "0": "Reads iPhone photos (HEIC/HEIF) with your browser’s own decoder: Safari, and Chrome or Edge on most Mac, Windows and Android devices.",
+        "1": "One page per photo, in the order shown, upright.",
+        "2": "Camera details and GPS location are not carried into the PDF."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Which browsers can open HEIC photos?",
+          "a": "HEIC photos are decoded by your browser’s own decoder, on your device: Safari, and Chrome or Edge on most Mac, Windows and Android devices. Firefox can’t yet. If yours can’t, the page says so as soon as you add a photo. On an iPhone you can also take photos as JPEG: Settings → Camera → Formats → Most Compatible."
+        },
+        "2": {
+          "q": "Why are my photos converted?",
+          "a": "PDF can’t hold HEIC images, so each photo is embedded as a high-quality JPG."
+        }
+      }
+    },
+    "combine-pdf-and-images": {
+      "title": "Combine PDFs and images into one PDF",
+      "description": "Put PDFs, scans and photos together in one PDF, in the order you choose, right in your browser. Free and private: nothing is uploaded. PDF pages stay as they are.",
+      "inputLabel": "PDFs and images",
+      "highlights": {
+        "0": "Mix PDFs with JPG, PNG, iPhone HEIC and other images; set the order with the arrows.",
+        "1": "PDF pages are copied unchanged. Each image becomes a page, upright.",
+        "2": "Image pages match the size of the first PDF, or choose A4, US Letter or the image size.",
+        "3": "Keeps the first PDF’s title and author."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "How do I add a scanned page to a PDF?",
+          "a": "Drop the PDF and the scan (a photo or image) together, put them in order with the arrows, and press Process."
+        },
+        "2": {
+          "q": "Are images compressed?",
+          "a": "JPG and PNG images are embedded exactly as they are. HEIC, WebP, AVIF, GIF and BMP are converted, because PDF can’t hold them."
+        }
+      }
+    },
+    "resize-images": {
+      "title": "Resize images",
+      "description": "Resize JPG, PNG and WebP images to any size in your browser: fit, crop or stretch. Free and private. Resize hundreds of photos at once.",
+      "inputLabel": "images",
+      "highlights": {
+        "0": "Fit inside a box, cover and crop the centre, or stretch to an exact size.",
+        "1": "Set one side to 0 to keep the aspect ratio.",
+        "2": "Small images are never enlarged unless you ask. JPEG EXIF and colour profiles are kept."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "compress-images": {
+      "title": "Compress images",
+      "description": "Make JPG, PNG and WebP images smaller in your browser with MozJPEG, OxiPNG and libwebp. No upload. Optionally switch to WebP or AVIF and strip location.",
+      "inputLabel": "images",
+      "highlights": {
+        "0": "Already well-compressed images are kept as they are instead of growing (unless you remove metadata, which requires re-encoding).",
+        "1": "Uses open-source encoders (MozJPEG, OxiPNG, libwebp) that make smaller files than the browser’s own.",
+        "2": "Switch to WebP or AVIF for the smallest files.",
+        "3": "Remove EXIF metadata, including GPS location, while you compress."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "convert-images": {
+      "title": "Convert images",
+      "description": "Convert images between PNG, JPG, WebP and AVIF in your browser. Reads GIF and BMP too. Free, private, and fast for hundreds of files at once.",
+      "inputLabel": "images",
+      "highlights": {
+        "0": "Write PNG, JPG, WebP or AVIF; read GIF and BMP as well.",
+        "1": "Pick the quality and a background colour for transparency."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "remove-photo-metadata": {
+      "title": "Remove EXIF and GPS location from photos",
+      "description": "Strip GPS location, camera details and other hidden data from JPEG, PNG and WebP images without re-compressing them. In your browser; nothing is uploaded.",
+      "inputLabel": "photos",
+      "highlights": {
+        "0": "Lossless: the picture data is copied byte for byte, so quality is exactly the same.",
+        "1": "Removes EXIF (GPS, camera, dates, thumbnails), XMP, IPTC and comments.",
+        "2": "Keeps the orientation so photos stay upright, and the colour profile so colours stay right; both can be removed too."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "How is this different from compressing with “Metadata: Remove”?",
+          "a": "Compressing re-encodes the image, which changes the pixels. This tool only removes the metadata, so the image itself is untouched."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "png-to-jpg": {
+      "title": "PNG to JPG converter",
+      "description": "Convert PNG images to JPG in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "PNG images",
+      "highlights": {
+        "0": "JPG has no transparency, so transparent areas are filled with a background colour (white by default).",
+        "1": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting PNG to JPG reduce quality?",
+          "a": "JPG is a lossy format. At the default quality of 80% the difference is rarely visible; raise it for maximum fidelity."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "png-to-avif": {
+      "title": "PNG to AVIF converter",
+      "description": "Convert PNG images to AVIF in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "PNG images",
+      "highlights": {
+        "0": "AVIF is usually the smallest of all at similar quality, and keeps transparency. Encoding takes a few seconds per photo.",
+        "1": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting PNG to AVIF reduce quality?",
+          "a": "AVIF is a lossy format. At the default quality of 80% the difference is rarely visible; raise it for maximum fidelity."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "jpg-to-avif": {
+      "title": "JPG to AVIF converter",
+      "description": "Convert JPG images to AVIF in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "JPG images",
+      "highlights": {
+        "0": "AVIF is usually the smallest of all at similar quality, and keeps transparency. Encoding takes a few seconds per photo.",
+        "1": "Photos are turned upright using their EXIF orientation. Camera metadata is not carried into the new format.",
+        "2": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting JPG to AVIF reduce quality?",
+          "a": "AVIF is a lossy format. At the default quality of 80% the difference is rarely visible; raise it for maximum fidelity."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "jpg-to-png": {
+      "title": "JPG to PNG converter",
+      "description": "Convert JPG images to PNG in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "JPG images",
+      "highlights": {
+        "0": "PNG is lossless: no further quality is lost, but files are usually larger than JPG or WebP.",
+        "1": "Photos are turned upright using their EXIF orientation. Camera metadata is not carried into the new format.",
+        "2": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting JPG to PNG reduce quality?",
+          "a": "Converting to PNG adds no further loss. Any quality already lost in the original stays lost."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "png-to-webp": {
+      "title": "PNG to WebP converter",
+      "description": "Convert PNG images to WebP in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "PNG images",
+      "highlights": {
+        "0": "WebP is typically 25–35% smaller than JPG at similar quality, and keeps transparency.",
+        "1": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting PNG to WebP reduce quality?",
+          "a": "WebP is a lossy format. At the default quality of 80% the difference is rarely visible; raise it for maximum fidelity."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "jpg-to-webp": {
+      "title": "JPG to WebP converter",
+      "description": "Convert JPG images to WebP in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "JPG images",
+      "highlights": {
+        "0": "WebP is typically 25–35% smaller than JPG at similar quality, and keeps transparency.",
+        "1": "Photos are turned upright using their EXIF orientation. Camera metadata is not carried into the new format.",
+        "2": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting JPG to WebP reduce quality?",
+          "a": "WebP is a lossy format. At the default quality of 80% the difference is rarely visible; raise it for maximum fidelity."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "webp-to-png": {
+      "title": "WebP to PNG converter",
+      "description": "Convert WebP images to PNG in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "WebP images",
+      "highlights": {
+        "0": "PNG is lossless: no further quality is lost, but files are usually larger than JPG or WebP.",
+        "1": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting WebP to PNG reduce quality?",
+          "a": "Converting to PNG adds no further loss. Any quality already lost in the original stays lost."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "webp-to-jpg": {
+      "title": "WebP to JPG converter",
+      "description": "Convert WebP images to JPG in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "WebP images",
+      "highlights": {
+        "0": "JPG has no transparency, so transparent areas are filled with a background colour (white by default).",
+        "1": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting WebP to JPG reduce quality?",
+          "a": "JPG is a lossy format. At the default quality of 80% the difference is rarely visible; raise it for maximum fidelity."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "avif-to-jpg": {
+      "title": "AVIF to JPG converter",
+      "description": "Convert AVIF images to JPG in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "AVIF images",
+      "highlights": {
+        "0": "JPG has no transparency, so transparent areas are filled with a background colour (white by default).",
+        "1": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting AVIF to JPG reduce quality?",
+          "a": "JPG is a lossy format. At the default quality of 80% the difference is rarely visible; raise it for maximum fidelity."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "avif-to-png": {
+      "title": "AVIF to PNG converter",
+      "description": "Convert AVIF images to PNG in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "AVIF images",
+      "highlights": {
+        "0": "PNG is lossless: no further quality is lost, but files are usually larger than JPG or WebP.",
+        "1": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting AVIF to PNG reduce quality?",
+          "a": "Converting to PNG adds no further loss. Any quality already lost in the original stays lost."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "gif-to-png": {
+      "title": "GIF to PNG converter",
+      "description": "Convert GIF images to PNG in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "GIF images",
+      "highlights": {
+        "0": "PNG is lossless: no further quality is lost, but files are usually larger than JPG or WebP.",
+        "1": "Animated GIFs are converted using their first frame.",
+        "2": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting GIF to PNG reduce quality?",
+          "a": "Converting to PNG adds no further loss. Any quality already lost in the original stays lost."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "bmp-to-png": {
+      "title": "BMP to PNG converter",
+      "description": "Convert BMP images to PNG in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "BMP images",
+      "highlights": {
+        "0": "PNG is lossless: no further quality is lost, but files are usually larger than JPG or WebP.",
+        "1": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting BMP to PNG reduce quality?",
+          "a": "Converting to PNG adds no further loss. Any quality already lost in the original stays lost."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "heic-to-jpg": {
+      "title": "HEIC to JPG converter",
+      "description": "Convert HEIC images to JPG in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "HEIC images",
+      "highlights": {
+        "0": "JPG has no transparency, so transparent areas are filled with a background colour (white by default).",
+        "1": "Reads iPhone photos (HEIC/HEIF) with your browser’s own decoder: Safari, and Chrome or Edge on most Mac, Windows and Android devices.",
+        "2": "Photos come out upright. Camera details and GPS location are not carried over.",
+        "3": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting HEIC to JPG reduce quality?",
+          "a": "JPG is a lossy format. At the default quality of 80% the difference is rarely visible; raise it for maximum fidelity."
+        },
+        "2": {
+          "q": "Which browsers can open HEIC photos?",
+          "a": "HEIC photos are decoded by your browser’s own decoder, on your device: Safari, and Chrome or Edge on most Mac, Windows and Android devices. Firefox can’t yet. If yours can’t, the page says so as soon as you add a photo. On an iPhone you can also take photos as JPEG: Settings → Camera → Formats → Most Compatible."
+        },
+        "3": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "heic-to-png": {
+      "title": "HEIC to PNG converter",
+      "description": "Convert HEIC images to PNG in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "HEIC images",
+      "highlights": {
+        "0": "PNG is lossless: no further quality is lost, but files are usually larger than JPG or WebP.",
+        "1": "Reads iPhone photos (HEIC/HEIF) with your browser’s own decoder: Safari, and Chrome or Edge on most Mac, Windows and Android devices.",
+        "2": "Photos come out upright. Camera details and GPS location are not carried over.",
+        "3": "Choose the quality, or remove metadata such as GPS location before sharing."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting HEIC to PNG reduce quality?",
+          "a": "Converting to PNG adds no further loss. Any quality already lost in the original stays lost."
+        },
+        "2": {
+          "q": "Which browsers can open HEIC photos?",
+          "a": "HEIC photos are decoded by your browser’s own decoder, on your device: Safari, and Chrome or Edge on most Mac, Windows and Android devices. Firefox can’t yet. If yours can’t, the page says so as soon as you add a photo. On an iPhone you can also take photos as JPEG: Settings → Camera → Formats → Most Compatible."
+        },
+        "3": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "zip-files": {
+      "title": "Create a ZIP file",
+      "description": "Put files into one ZIP archive in your browser without uploading them. Keeps modification dates, and skips re-compressing photos so it stays fast.",
+      "inputLabel": "files",
+      "highlights": {
+        "0": "Any number and type of files.",
+        "1": "Photos and archives are stored as-is; everything else is compressed.",
+        "2": "Keeps modification dates, and folder paths of files extracted here."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "unzip-files": {
+      "title": "Unzip files online",
+      "description": "Extract ZIP archives in your browser with no upload and no software to install. Blocks unsafe paths and zip bombs, and skips __MACOSX junk.",
+      "inputLabel": "ZIP files",
+      "highlights": {
+        "0": "Paths that try to escape the folder (\"zip slip\") are made safe.",
+        "1": "Suspected zip bombs are refused before anything is unpacked.",
+        "2": "Each extracted file’s type is detected, so you can keep working on it here."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can it open password-protected ZIPs?",
+          "a": "Not yet. Encrypted archives are detected and reported instead of failing silently."
+        }
+      }
+    },
+    "view-zip-contents": {
+      "title": "View ZIP contents",
+      "description": "See what is inside a ZIP without extracting it: names, sizes, dates, compression and CRC-32. Runs in your browser; nothing is uploaded.",
+      "inputLabel": "ZIP files",
+      "highlights": {
+        "0": "Nothing is decompressed, so it is instant even for large archives.",
+        "1": "Flags encrypted entries and unsafe paths.",
+        "2": "Download the listing as CSV or JSON."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        }
+      }
+    },
+    "data-converter": {
+      "title": "Excel, CSV, JSON, XML and YAML converter",
+      "description": "Convert data between Excel, CSV, JSON, XML and YAML in any direction, in your browser. Keeps leading zeros and IDs exact. Free and private.",
+      "inputLabel": "Excel, CSV, JSON, XML or YAML files",
+      "highlights": {
+        "0": "Any direction between five formats, or reformat a file.",
+        "1": "Values like 00123, 1.50 and long IDs are never altered."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "excel-to-csv": {
+      "title": "Excel to CSV converter",
+      "description": "Convert Excel files to CSV in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "Excel workbooks",
+      "highlights": {
+        "0": "Values come out as Excel shows them: 0.1+0.2 is 0.3, dates are ISO dates like 2024-03-01.",
+        "1": "Text cells keep leading zeros. Formulas give their last calculated result.",
+        "2": "Pick a sheet by name or number; for every sheet at once, use “Excel sheets to CSV”."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Does it work with old .xls files?",
+          "a": "It reads .xlsx and .xlsm workbooks (Excel 2007 and later, LibreOffice, Google Sheets downloads). Older .xls files must be re-saved as .xlsx first. Macros are never run."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "csv-to-excel": {
+      "title": "CSV to Excel converter",
+      "description": "Convert CSV files to Excel in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "CSV files",
+      "highlights": {
+        "0": "Numbers become real Excel numbers; values like 00123 are stored as text, so Excel keeps the zeros.",
+        "1": "The header row is bold, frozen and has filter buttons; columns are sized to fit.",
+        "2": "Text is always stored as text, so a cell like =HYPERLINK(…) can never run as a formula."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What happens if my CSV file is invalid?",
+          "a": "The converter stops and tells you what is wrong, instead of producing a half-converted file."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "excel-to-json": {
+      "title": "Excel to JSON converter",
+      "description": "Convert Excel files to JSON in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "Excel workbooks",
+      "highlights": {
+        "0": "Each row becomes a JSON object keyed by the header row, with real numbers and true/false.",
+        "1": "Dates become ISO dates like 2024-03-01, honouring workbooks saved with the 1904 date system."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Does it work with old .xls files?",
+          "a": "It reads .xlsx and .xlsm workbooks (Excel 2007 and later, LibreOffice, Google Sheets downloads). Older .xls files must be re-saved as .xlsx first. Macros are never run."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "json-to-excel": {
+      "title": "JSON to Excel converter",
+      "description": "Convert JSON files to Excel in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "JSON files",
+      "highlights": {
+        "0": "Arrays of objects become rows; nested values are flattened into dotted columns such as address.city.",
+        "1": "The header row is bold, frozen and filterable; strings stay text, numbers stay numbers."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What happens if my JSON file is invalid?",
+          "a": "The converter stops and tells you what is wrong, instead of producing a half-converted file."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "excel-sheets-to-csv": {
+      "title": "Export all Excel sheets to CSV",
+      "description": "Save every sheet of an Excel workbook as a separate CSV (or JSON) file in one go, in your browser. Free and private: your workbook is never uploaded.",
+      "inputLabel": "Excel workbooks",
+      "highlights": {
+        "0": "One file per sheet, named after the workbook and the sheet.",
+        "1": "Hidden sheets are skipped unless you include them.",
+        "2": "Dates become ISO dates; numbers keep Excel’s 15-digit precision."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Does it work with old .xls files?",
+          "a": "It reads .xlsx and .xlsm workbooks. Older .xls files must be re-saved as .xlsx first. Macros are never run."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "merge-csv-into-excel": {
+      "title": "Combine CSV files into one Excel workbook",
+      "description": "Merge several CSV, JSON or Excel files into one Excel workbook with a sheet per file, in your browser. Bold, frozen headers. Free, private, no upload.",
+      "inputLabel": "CSV, JSON or Excel files",
+      "highlights": {
+        "0": "One sheet per file, named after the file.",
+        "1": "Numbers become real Excel numbers; values like 00123 stay text.",
+        "2": "Every header row is bold, frozen and has filter buttons."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "csv-to-json": {
+      "title": "CSV to JSON converter",
+      "description": "Convert CSV files to JSON in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "CSV files",
+      "highlights": {
+        "0": "Each row becomes a JSON object keyed by the header row.",
+        "1": "Numbers and true/false are detected per column, so ZIP codes like 00123 and long IDs stay exactly as written.",
+        "2": "Optionally turn dotted columns such as address.city into nested objects."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What happens if my CSV file is invalid?",
+          "a": "The converter stops and tells you what is wrong, instead of producing a half-converted file."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "json-to-csv": {
+      "title": "JSON to CSV converter",
+      "description": "Convert JSON files to CSV in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "JSON files",
+      "highlights": {
+        "0": "Arrays of objects become rows; columns are the union of all keys, in first-seen order.",
+        "1": "Nested objects and arrays are flattened into dotted columns such as address.city.",
+        "2": "Choose comma, semicolon (European Excel) or tab, and an Excel-friendly UTF-8 BOM."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What happens if my JSON file is invalid?",
+          "a": "The converter stops and tells you what is wrong, instead of producing a half-converted file."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "xml-to-json": {
+      "title": "XML to JSON converter",
+      "description": "Convert XML files to JSON in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "XML files",
+      "highlights": {
+        "0": "Attributes become \"@name\" keys and repeated elements become arrays.",
+        "1": "Numbers and true/false are detected only when they read back identically, so 0441013597 stays text."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What happens if my XML file is invalid?",
+          "a": "The converter stops and tells you what is wrong, including the line number, instead of producing a half-converted file."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "json-to-xml": {
+      "title": "JSON to XML converter",
+      "description": "Convert JSON files to XML in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "JSON files",
+      "highlights": {
+        "0": "Produces a single-rooted document; arrays become repeated elements.",
+        "1": "Keys starting with \"@\" become attributes; names that are not valid XML are adjusted and reported."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What happens if my JSON file is invalid?",
+          "a": "The converter stops and tells you what is wrong, instead of producing a half-converted file."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "yaml-to-json": {
+      "title": "YAML to JSON converter",
+      "description": "Convert YAML files to JSON in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "YAML files",
+      "highlights": {
+        "0": "Multi-document YAML files become a JSON list.",
+        "1": "Anchors and aliases are resolved."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What happens if my YAML file is invalid?",
+          "a": "The converter stops and tells you what is wrong, instead of producing a half-converted file."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "json-to-yaml": {
+      "title": "JSON to YAML converter",
+      "description": "Convert JSON files to YAML in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "JSON files",
+      "highlights": {
+        "0": "Strings that would otherwise read as numbers or booleans in YAML (like \"00123\" or \"true\") are quoted.",
+        "1": "Long lines are never wrapped."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What happens if my JSON file is invalid?",
+          "a": "The converter stops and tells you what is wrong, instead of producing a half-converted file."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "csv-to-xml": {
+      "title": "CSV to XML converter",
+      "description": "Convert CSV files to XML in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "CSV files",
+      "highlights": {
+        "0": "Each row becomes an <item> element under a root you can name.",
+        "1": "Header names that are not valid XML element names are adjusted and reported."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What happens if my CSV file is invalid?",
+          "a": "The converter stops and tells you what is wrong, instead of producing a half-converted file."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "xml-to-csv": {
+      "title": "XML to CSV converter",
+      "description": "Convert XML files to CSV in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "XML files",
+      "highlights": {
+        "0": "The repeated element is found automatically (e.g. catalog → book) and each becomes a row.",
+        "1": "Attributes become \"@name\" columns."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What happens if my XML file is invalid?",
+          "a": "The converter stops and tells you what is wrong, including the line number, instead of producing a half-converted file."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "csv-to-yaml": {
+      "title": "CSV to YAML converter",
+      "description": "Convert CSV files to YAML in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "CSV files",
+      "highlights": {
+        "0": "Each row becomes a YAML mapping keyed by the header row.",
+        "1": "Values are typed per column, so ZIP codes keep their leading zeros."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What happens if my CSV file is invalid?",
+          "a": "The converter stops and tells you what is wrong, instead of producing a half-converted file."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "yaml-to-csv": {
+      "title": "YAML to CSV converter",
+      "description": "Convert YAML files to CSV in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "YAML files",
+      "highlights": {
+        "0": "Lists of mappings become rows; nested values are flattened into dotted columns."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What happens if my YAML file is invalid?",
+          "a": "The converter stops and tells you what is wrong, instead of producing a half-converted file."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "xml-to-yaml": {
+      "title": "XML to YAML converter",
+      "description": "Convert XML files to YAML in your browser. Free, no upload, no sign-up, and values like 00123 stay exactly as written. Converts many files at once.",
+      "inputLabel": "XML files",
+      "highlights": {
+        "0": "Attributes become \"@name\" keys and repeated elements become lists.",
+        "1": "Codes with leading zeros, such as ZIP codes and ISBNs, are quoted, so they stay text."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What happens if my XML file is invalid?",
+          "a": "The converter stops and tells you what is wrong, including the line number, instead of producing a half-converted file."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "json-formatter": {
+      "title": "JSON formatter and validator",
+      "description": "Pretty-print and validate JSON files in your browser. Invalid JSON is reported with the reason. Free, private, no upload, any file size your device can hold.",
+      "inputLabel": "JSON files",
+      "highlights": {
+        "0": "Formats with 2 spaces; switch to 4 spaces or tabs.",
+        "1": "Invalid JSON stops with a clear error instead of a broken file."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "json-minifier": {
+      "title": "JSON minifier",
+      "description": "Minify JSON files to a single line in your browser, removing all whitespace. Validates as it goes. Free and private: files are never uploaded.",
+      "inputLabel": "JSON files",
+      "highlights": {
+        "0": "Removes all insignificant whitespace.",
+        "1": "Invalid JSON is reported instead of being minified."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "bulk-rename-files": {
+      "title": "Bulk rename files",
+      "description": "Rename many files at once with patterns, numbering, dates, find and replace, and case changes. In your browser, with no upload. Download as a ZIP.",
+      "inputLabel": "files",
+      "highlights": {
+        "0": "Patterns like \"holiday-{n:3}.{ext}\" give holiday-001.jpg, holiday-002.jpg…",
+        "1": "Use {date} and {time} from each file, find and replace with plain text or regex.",
+        "2": "Characters that are invalid on Windows or macOS are replaced automatically."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Does renaming change the files?",
+          "a": "No. Only the names change; the contents are byte-for-byte identical."
+        }
+      }
+    },
+    "checksum-calculator": {
+      "title": "File checksum calculator",
+      "description": "Calculate SHA-256, SHA-1, SHA-512, MD5 or CRC-32 checksums of files in your browser, or verify a download against its published checksum. No upload.",
+      "inputLabel": "files",
+      "highlights": {
+        "0": "Output works with sha256sum -c.",
+        "1": "Paste an expected checksum to verify a download."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "sha256-checksum": {
+      "title": "SHA-256 checksum calculator",
+      "description": "Get the SHA-256 hash of any file in your browser, or check a download against its published SHA-256. Free, instant, and files are never uploaded.",
+      "inputLabel": "files",
+      "highlights": {
+        "0": "Produces a SHA256SUMS.txt that sha256sum -c accepts.",
+        "1": "Choose CSV output and paste the expected value to verify a download."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "md5-checksum": {
+      "title": "MD5 checksum calculator",
+      "description": "Get the MD5 hash of any file in your browser to check a download. Free and private: files are never uploaded. For security, prefer SHA-256.",
+      "inputLabel": "files",
+      "highlights": {
+        "0": "Produces an MD5SUMS.txt that md5sum -c accepts.",
+        "1": "MD5 is fine for spotting corrupted downloads but not for security; use SHA-256 for that."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "file-type-checker": {
+      "title": "What type of file is this?",
+      "description": "Find out what a file really is, whatever its extension says, plus size, dates, image dimensions and PDF details. Runs in your browser; nothing is uploaded.",
+      "inputLabel": "files",
+      "highlights": {
+        "0": "Identifies files by their content and flags extensions that lie.",
+        "1": "Shows image dimensions, PDF page counts and authors, and ZIP entry counts.",
+        "2": "Reveals whether photos contain GPS location."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "check-photo-location": {
+      "title": "Check if a photo reveals your location",
+      "description": "See whether your photos contain GPS location and camera details before you share them. Checked in your browser: the photos never leave your device.",
+      "inputLabel": "photos",
+      "highlights": {
+        "0": "Shows camera model, date taken and whether GPS location is embedded, for JPG photos and iPhone HEIC photos.",
+        "1": "Then remove it without touching the picture with “Remove EXIF and GPS location from photos”.",
+        "2": "For HEIC photos, converting them to JPG leaves the location and camera details out."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Do social networks remove location?",
+          "a": "Many do, but messaging apps, email and file sharing often keep it. Checking before you send is the safe default."
+        }
+      }
+    }
+  },
+  "recipes": {
+    "web-photos": {
+      "name": "Web-ready photos (1920×1080 WebP)"
+    },
+    "share-photos": {
+      "name": "Share photos privately (strip location, 2048px JPEG)"
+    },
+    "merge-reverse": {
+      "name": "Merge PDFs, then reverse page order"
+    }
+  },
+  "unsaidLinks": {
+    "csv": {
+      "title": "CSV viewer",
+      "does": "filter, sort and copy it as a table"
+    },
+    "json": {
+      "title": "JSON formatter",
+      "does": "format it and check it as you type"
+    },
+    "xml": {
+      "title": "XML to JSON",
+      "does": "turn it into JSON and query it"
+    },
+    "yaml": {
+      "title": "YAML to JSON",
+      "does": "turn it into JSON and query it"
+    }
+  },
+  "sisterLinks": {
+    "csv-to-json": {
+      "title": "CSV to JSON"
+    },
+    "json-to-csv": {
+      "title": "JSON to CSV"
+    },
+    "xml-to-csv": {
+      "title": "XML to CSV"
+    },
+    "yaml-to-csv": {
+      "title": "YAML to CSV"
+    },
+    "xml-to-json": {
+      "title": "XML to JSON"
+    },
+    "json-to-xml": {
+      "title": "JSON to XML"
+    },
+    "yaml-to-json": {
+      "title": "YAML to JSON"
+    },
+    "json-to-yaml": {
+      "title": "JSON to YAML"
+    },
+    "csv-to-xml": {
+      "title": "CSV to XML"
+    },
+    "csv-to-yaml": {
+      "title": "CSV to YAML"
+    },
+    "xml-to-yaml": {
+      "title": "XML to YAML"
+    },
+    "csv-to-excel": {
+      "title": "CSV viewer",
+      "does": "shows it as a table you can copy straight into a spreadsheet"
+    },
+    "json-to-excel": {
+      "title": "JSON to table",
+      "does": "turns it into a table you can copy straight into a spreadsheet"
+    },
+    "json-formatter": {
+      "title": "JSON formatter",
+      "does": "formats it as you type"
+    },
+    "json-minifier": {
+      "title": "JSON formatter",
+      "does": "minifies it as you type"
+    },
+    "checksum-calculator": {
+      "title": "hash generator",
+      "does": "hashes it as you type"
+    },
+    "sha256-checksum": {
+      "title": "hash generator",
+      "does": "hashes it as you type"
+    },
+    "md5-checksum": {
+      "title": "hash generator",
+      "does": "hashes it as you type"
+    }
+  },
+  "licenceList": {
+    "React": {
+      "usedFor": "User interface"
+    },
+    "React_20DOM": {
+      "usedFor": "User interface"
+    },
+    "Scheduler": {
+      "usedFor": "User interface"
+    },
+    "pdf-lib": {
+      "usedFor": "Editing and creating PDFs"
+    },
+    "_40pdf-lib_2fstandard-fonts": {
+      "usedFor": "Editing and creating PDFs"
+    },
+    "_40pdf-lib_2fupng": {
+      "usedFor": "Editing and creating PDFs"
+    },
+    "pako": {
+      "usedFor": "Editing and creating PDFs"
+    },
+    "tslib": {
+      "usedFor": "Editing and creating PDFs"
+    },
+    "PDF_2ejs": {
+      "usedFor": "PDF page previews"
+    },
+    "OpenJPEG_20_28in_20PDF_2ejs_29": {
+      "usedFor": "PDF page previews (JPEG 2000 images)"
+    },
+    "PDFium_20JBIG2_20decoder_20_28in_20PDF_2ejs_29": {
+      "usedFor": "PDF page previews (JBIG2 images)"
+    },
+    "qcms_20_28in_20PDF_2ejs_29": {
+      "usedFor": "PDF page previews (colour management)"
+    },
+    "Foxit_20standard_20fonts_20_28in_20PDF_2ejs_29": {
+      "usedFor": "PDF page previews (fonts a PDF names but does not embed)"
+    },
+    "Liberation_20fonts_20_28in_20PDF_2ejs_29": {
+      "usedFor": "PDF page previews (fonts a PDF names but does not embed)"
+    },
+    "Adobe_20CMaps_20_28in_20PDF_2ejs_29": {
+      "usedFor": "PDF page previews (Chinese, Japanese and Korean text)"
+    },
+    "CGATS001Compat_20ICC_20profile_20_28in_20PDF_2ejs_29": {
+      "usedFor": "PDF page previews (CMYK colours)"
+    },
+    "jSquash_20AVIF": {
+      "usedFor": "AVIF encoding"
+    },
+    "libavif": {
+      "usedFor": "AVIF encoding"
+    },
+    "libaom_20_28AV1_20encoder_29": {
+      "usedFor": "AVIF encoding"
+    },
+    "jSquash_20JPEG": {
+      "usedFor": "JPEG encoding"
+    },
+    "MozJPEG_20_28libjpeg-turbo_29": {
+      "usedFor": "JPEG encoding"
+    },
+    "jSquash_20WebP": {
+      "usedFor": "WebP encoding"
+    },
+    "libwebp": {
+      "usedFor": "WebP encoding"
+    },
+    "jSquash_20OxiPNG": {
+      "usedFor": "PNG compression"
+    },
+    "OxiPNG": {
+      "usedFor": "PNG compression"
+    },
+    "wasm-feature-detect": {
+      "usedFor": "Choosing image encoders"
+    },
+    "libheif-js": {
+      "usedFor": "Reading HEIC photos (see “HEIC decoder” below)"
+    },
+    "libheif": {
+      "usedFor": "Reading HEIC photos"
+    },
+    "libde265": {
+      "usedFor": "Reading HEIC photos (HEVC decoding)"
+    },
+    "fflate": {
+      "usedFor": "ZIP archives"
+    },
+    "hash-wasm": {
+      "usedFor": "Checksums"
+    },
+    "Papa_20Parse": {
+      "usedFor": "CSV"
+    },
+    "YAML": {
+      "usedFor": "YAML"
+    },
+    "fast-xml-parser": {
+      "usedFor": "XML and Excel"
+    },
+    "fast-xml-builder": {
+      "usedFor": "XML"
+    },
+    "strnum": {
+      "usedFor": "XML and Excel"
+    },
+    "anynum": {
+      "usedFor": "XML and Excel"
+    },
+    "is-unsafe": {
+      "usedFor": "XML and Excel"
+    },
+    "path-expression-matcher": {
+      "usedFor": "XML and Excel"
+    },
+    "xml-naming": {
+      "usedFor": "XML and Excel"
+    },
+    "_40nodable_2fentities": {
+      "usedFor": "XML and Excel"
+    }
+  },
+  "tools": {
+    "code": {
+      "executor": {
+        "process": "{{title}} cannot process \"{{name}}\" ({{kind}})",
+        "needsFiles_one": "{{title}} needs at least {{count}} file",
+        "needsFiles_other": "{{title}} needs at least {{count}} files"
+      },
+      "memory": {
+        "together_one": "{{count}} file together",
+        "together_other": "{{count}} files together"
+      },
+      "spill": {
+        "full": "This device’s storage is full or unavailable, so some results were kept in memory instead.",
+        "enoughStorageSpace": "Not enough storage space",
+        "browserWriteDevice": "This browser cannot write to on-device storage"
+      },
+      "pool": {
+        "crashed": "The worker stopped unexpectedly",
+        "fileMayToo": "{{message}}. The file may be too large for this device."
+      },
+      "archive": {
+        "passwordProtected": "\"{{name}}\" contains password-protected files, which cannot be extracted yet.",
+        "tooLarge": "\"{{name}}\" would expand to {{size}} GB, more than this browser can hold.",
+        "zipBomb": "\"{{name}}\" expands {{ratio}}× and looks like a \"zip bomb\"; it was not extracted.",
+        "unsafePaths_one": "{{count}} file path pointed outside the archive folder and was made safe.",
+        "unsafePaths_other": "{{count}} file paths pointed outside the archive folder and were made safe.",
+        "couldExtracted": "\"{{name}}\" could not be extracted: {{problem}}",
+        "empty": "\"{{name}}\" has no files to extract."
+      },
+      "enterFileName": "Enter a file name",
+      "zip": {
+        "validZipArchive": "This is not a valid ZIP archive (no central directory found). It may be truncated.",
+        "zipArchivesOver": "ZIP64 archives (over 4 GB or 65,535 entries) are not supported yet.",
+        "zipCentralDirectory": "The ZIP central directory is damaged."
+      },
+      "data": {
+        "invalidJson": "Invalid JSON: {{problem}}",
+        "invalidYaml": "Invalid YAML: {{problem}}",
+        "yamlFileHas": "The YAML file has several documents; they were combined into a list.",
+        "invalidXmlLine": "Invalid XML (line {{line}}): {{problem}}",
+        "invalidCsvRow": "Invalid CSV (row {{row}}): {{problem}}",
+        "someRowsHave": "Some rows have a different number of cells than the header.",
+        "rowsWereTaken": "Rows were taken from \"{{path}}\".",
+        "nestedDataWas": "Nested data was flattened into dotted column names (e.g. \"address.city\").",
+        "someNamesWere": "Some names were not valid XML element names and were adjusted (e.g. spaces became \"_\").",
+        "convertedSheetWorkbook": "Converted the sheet \"{{name}}\"; this workbook has {{sheets}} sheets. Choose one with \"Sheet\", or use “Excel sheets to CSV” for all of them.",
+        "hiddenSheets_one": "{{count}} hidden sheet was skipped.",
+        "hiddenSheets_other": "{{count}} hidden sheets were skipped."
+      },
+      "xmlName": "Use letters, digits, \"-\" or \"_\"; start with a letter",
+      "xlsx": {
+        "validExcelFile": "Not a valid Excel file: {{problem}}",
+        "passwordProtectedWorkbooks": "Password-protected workbooks are not supported.",
+        "workbookTooLarge": "This workbook is too large to open in the browser.",
+        "workbookCouldUnpacked": "The workbook could not be unpacked: {{problem}}",
+        "workbookContainsDocument": "This workbook contains a document type declaration, which is not allowed.",
+        "excelWorkbookWorkbook": "Not an Excel workbook (no workbook part found).",
+        "workbookHasWorksheets": "This workbook has no worksheets.",
+        "missingResults_one": "{{count}} formula cell had no saved result (the file was not recalculated before saving) and is empty.",
+        "missingResults_other": "{{count}} formula cells had no saved result (the file was not recalculated before saving) and are empty.",
+        "errors_one": "{{count}} cell contains an Excel error such as #N/A or #DIV/0!; it is kept as text.",
+        "errors_other": "{{count}} cells contain Excel errors such as #N/A or #DIV/0!; they are kept as text.",
+        "hiddenByMerge_one": "{{count}} value hidden under merged cells was left out, as Excel shows only the first cell of a merged range.",
+        "hiddenByMerge_other": "{{count}} values hidden under merged cells were left out, as Excel shows only the first cell of a merged range.",
+        "noSheetNamed": "No sheet named \"{{name}}\". Sheets: {{sheets}}",
+        "tooManyRows": "\"{{name}}\" has {{rows}} rows; Excel allows at most {{max}}.",
+        "tooManyColumns": "\"{{name}}\" has {{width}} columns; Excel allows at most {{max}}.",
+        "nothingWrite": "Nothing to write.",
+        "sheetNames": "Some sheet names were adjusted to fit Excel’s rules (31 characters, no []:*?/\\, unique).",
+        "controlCharacters": "Invisible control characters that Excel cannot store were removed.",
+        "truncated": "Some cells were longer than Excel’s limit of {{max}} characters and were cut off."
+      },
+      "filesImpl": {
+        "extensionMismatch_one": "{{count}} file has an extension that does not match its content (see extension_matches_content).",
+        "extensionMismatch_other": "{{count}} files have an extension that does not match their content (see extension_matches_content).",
+        "gps_one": "{{count}} photo contains GPS location. Use Compress or Convert with \"Metadata: Remove\" before sharing it.",
+        "gps_other": "{{count}} photos contain GPS location. Use Compress or Convert with \"Metadata: Remove\" before sharing them."
+      },
+      "files": {
+        "find": "Find: {{error}}"
+      },
+      "checksumDigits": "A checksum contains only 0-9 and a-f",
+      "rename": {
+        "enterPattern": "Enter a pattern, e.g. {name}.{ext}",
+        "unknownToken": "Unknown token {{token}}",
+        "invalidRegex": "Invalid regular expression"
+      },
+      "canvas": {
+        "browserWriteItself": "This browser cannot write {{format}} itself, so the WebAssembly encoder was used.",
+        "couldCreateD": "Could not create a 2D canvas context",
+        "imageProcessingNeeds": "Image processing needs a browser (OffscreenCanvas is unavailable)",
+        "exifColourProfile": "EXIF and colour-profile metadata cannot be carried into {{format}} yet; it was removed.",
+        "metadataFilesPreserved": "Metadata from {{format}} files is not preserved yet."
+      },
+      "decode": {
+        "couldDecodedImage": "\"{{name}}\" could not be decoded as an image",
+        "couldReadHeic": "\"{{name}}\" could not be read as a HEIC photo: {{problem}}"
+      },
+      "geometry": {
+        "imageHasPixels": "Image has no pixels"
+      },
+      "heic": {
+        "browserTRead": "this browser can’t read HEIC photos, and the HEIC decoder could not be loaded (it may not be included in this copy of Unsent, or you may be offline)",
+        "containsImage": "it contains no image",
+        "couldDecoded": "it could not be decoded",
+        "couldReadHeic": "\"{{name}}\" could not be read as a HEIC photo: {{problem}}",
+        "unsupported": "This browser can’t open HEIC photos. Safari can, and so can Chrome and Edge on most Mac, Windows and Android devices. On an iPhone you can also take photos as JPEG: Settings → Camera → Formats → Most Compatible."
+      },
+      "heif": {
+        "fileCutShort": "the file is cut short or damaged",
+        "unsupportedFieldSize": "unsupported field size {{size}}",
+        "hasHeifMeta": "it has no HEIF \"meta\" box",
+        "hasPrimaryImage": "it has no primary image",
+        "itemStoredWay": "item {{id}} is stored in a way this reader does not support",
+        "primaryImageMissing": "its primary image is missing",
+        "avif": "it is an AVIF image",
+        "notHevc": "its pictures are coded as \"{{type}}\", not HEVC",
+        "pictureMissingDecoder": "a picture is missing its decoder configuration or size",
+        "mainImageItem": "its main image is a \"{{type}}\" item, which is not supported",
+        "gridNeedsTiles": "its grid needs {{needed}} tiles but has {{has}}",
+        "tileMissing": "tile {{id}} is missing",
+        "gridTilesDiffer": "its grid tiles differ in size",
+        "hevcConfigurationToo": "its HEVC configuration is too short"
+      },
+      "jpegMetadata": {
+        "jpegFile": "Not a JPEG file"
+      },
+      "hexColour": "Use a hex colour such as #ffffff",
+      "image": {
+        "someFilesWere": "Some files were already well compressed and were kept as they were.",
+        "someFilesGot": "Some files got slightly larger because their metadata had to be removed by re-encoding them.",
+        "couldRead": "\"{{name}}\" could not be read: {{problem}}",
+        "someImagesHad": "Some images had no metadata to remove and are unchanged.",
+        "removed": "Removed {{what}}."
+      },
+      "stripMetadata": {
+        "pngFile": "Not a PNG file",
+        "webpFile": "Not a WebP file",
+        "gps": "GPS location",
+        "camera": "camera details",
+        "dateTaken": "date taken",
+        "thumbnail": "embedded thumbnail",
+        "exif": "EXIF data",
+        "xmp": "XMP metadata",
+        "colourProfile": "colour profile",
+        "iptc": "IPTC/Photoshop data",
+        "comments": "comments",
+        "otherApp": "other application data",
+        "textComments": "text comments",
+        "modified": "modification time",
+        "otherChunks": "other metadata chunks"
+      },
+      "webcodecsHeic": {
+        "decoderFailed": "the browser’s HEVC decoder failed: {{problem}}",
+        "decoderReturned": "the browser’s HEVC decoder returned {{drawn}} of {{tiles}} tiles",
+        "couldCreateD": "Could not create a 2D canvas context"
+      },
+      "fromImages": {
+        "reencoded_one": "{{count}} image was converted to embed it (PDF cannot hold HEIC, WebP, AVIF, GIF or BMP directly). JPEG and PNG files are embedded unchanged.",
+        "reencoded_other": "{{count}} images were converted to embed them (PDF cannot hold HEIC, WebP, AVIF, GIF or BMP directly). JPEG and PNG files are embedded unchanged.",
+        "needsBrowserConvert": "\"{{name}}\" needs a browser to convert (OffscreenCanvas is unavailable)",
+        "couldCreateD": "Could not create a 2D canvas context"
+      },
+      "imageLayout": {
+        "imageHasSize": "The image has no size"
+      },
+      "pdf": {
+        "deleteEveryPage": "Cannot delete every page of a document"
+      },
+      "pagesToKeep": "List the pages to keep",
+      "pagesToDelete": "List the pages to delete",
+      "pageRanges": {
+        "pageNumber": "\"{{value}}\" is not a page number",
+        "outOfRange_one": "Page {{n}} is out of range (document has {{count}} page)",
+        "outOfRange_other": "Page {{n}} is out of range (document has {{count}} pages)",
+        "documentHasPages": "Document has no pages",
+        "fromOne": "Pages are numbered from 1"
+      },
+      "pdfDoc": {
+        "hasPages": "it has no pages",
+        "passwordProtectedRemove": "\"{{name}}\" is password-protected. Remove the password first, then try again.",
+        "couldReadPdf": "\"{{name}}\" could not be read as a PDF: {{problem}}",
+        "bookmarks": "bookmarks",
+        "formFields": "form fields",
+        "tags": "accessibility tags",
+        "notCarried": "\"{{fileName}}\" has {{features}}, which are not carried over by this operation yet."
+      },
+      "pdfPreview": {
+        "couldDrawPage": "Could not draw the page"
+      },
+      "recipesFile": {
+        "fileTooLarge": "This file is too large to be a workflows file.",
+        "workflowsFileValid": "This is not a workflows file (it is not valid JSON).",
+        "unsentWorkflowsFile": "This is not an Unsent workflows file.",
+        "unnamed": "(unnamed)",
+        "missingNameSteps": "missing name or steps",
+        "unknownOperation": "unknown operation \"{{op}}\""
+      }
+    },
+    "params": {
+      "number": "{{label}} must be a number",
+      "whole": "{{label}} must be a whole number",
+      "min": "{{label}} must be at least {{min}}",
+      "max": "{{label}} must be at most {{max}}",
+      "oneOf": "{{label}} must be one of {{values}}",
+      "onOff": "{{label}} must be true or false",
+      "text": "{{label}} must be text"
+    },
+    "pipeline": {
+      "previousError": "A previous step has an error",
+      "unknownOp": "Unknown operation \"{{op}}\"",
+      "anyType": "The previous step produces files of any type, so only operations that accept any file can follow. Use “Use as new input” to work on them by type.",
+      "notAccepted": "{{title}} does not accept {{kinds}} files",
+      "needsFiles_one": "{{title}} needs at least {{count}} file",
+      "needsFiles_other": "{{title}} needs at least {{count}} files",
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} files"
+    }
+  },
+  "sister": {
+    "convertsAsYouType": "converts it as you type",
+    "label": "For pasted text",
+    "question": "Pasted text, not a file?",
+    "note": "{{link}} {{does}}, and never sends it anywhere either. Unsaid is the sister app for text.",
+    "link": "Unsaid’s {{title}}"
+  },
+  "home": {
+    "title": "Every file task.",
+    "titleAccent": "Nothing sent.",
+    "lead": "Drop any files to see what you can do: PDFs, images, ZIPs, Excel/CSV/JSON/XML/YAML and more. Process one file or hundreds, chain steps into reusable workflows, and download the results. Your files stay on your device, always."
+  },
+  "landing": {
+    "breadcrumb": "Breadcrumb",
+    "allTools": "All tools",
+    "whatYouGet": "What you get",
+    "howItWorks": "How it works",
+    "how": {
+      "drop": "Drop your {{files}} above, or choose them from your device.",
+      "checkPreset": "Check the settings; the essentials are already set for you.",
+      "check": "Check the settings.",
+      "process": "Press Process and download the result, or all results as one ZIP."
+    },
+    "howPrivate": "Everything happens in this browser tab. Your files are never uploaded.",
+    "questions": "Questions",
+    "related": "Related tools"
+  },
+  "directory": {
+    "more": "More tools",
+    "all": "All tools",
+    "popular": "Popular conversions"
+  },
+  "dropZone": {
+    "addMore": "+ Add more files",
+    "title": "Drop files here",
+    "hint": "Any files: PDFs, images, ZIPs, CSV, JSON and more. We’ll show what you can do.",
+    "choose": "Choose files"
+  },
+  "common": {
+    "cancel": "Cancel"
+  },
+  "leave": {
+    "running": {
+      "title": "Stop processing and leave?",
+      "body": "Your files are still being processed. Leaving this page stops the run, and nothing is kept."
+    },
+    "unsaved": {
+      "title": "Leave without your results?",
+      "body": "The files you made haven’t been downloaded or saved yet. They will be lost if you leave this page."
+    },
+    "stay": "Stay on this page",
+    "leave": "Leave"
+  },
+  "library": {
+    "duration": {
+      "ms": "{{ms}} ms",
+      "seconds": "{{s}} s",
+      "minutes": "{{min}} min {{s}} s"
+    },
+    "status": {
+      "done": "Done",
+      "partial": "Partly done",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "renamed": "Renamed to “{{name}}”.",
+    "couldNotRename": "Could not rename: {{problem}}",
+    "deleted": "Deleted “{{name}}”.",
+    "couldNotDelete": "Could not delete: {{problem}}",
+    "imported_one": "Imported 1 workflow.",
+    "imported_other": "Imported {{count}} workflows.",
+    "skippedItem": "“{{name}}” ({{reason}})",
+    "skippedSeparator": "; ",
+    "skipped_one": "Skipped 1: {{list}}.",
+    "skipped_other": "Skipped {{count}}: {{list}}.",
+    "crumb": "Library",
+    "title": "Your library",
+    "lead": "Saved workflows and recent runs. Everything here is stored in this browser only: nothing is uploaded or synced.",
+    "sharedSite": "On bowo-prasetyo.github.io, Unsent shares its web address with Unsaid, Intact and Plumb, so clearing that site’s data in your browser removes what all four keep there, these workflows and runs included. Export keeps a copy of your workflows.",
+    "loading": "Loading your library…",
+    "noStorage": "This browser is blocking storage (for example in a private window), so workflows and history last only until this page is closed.",
+    "saved": "Saved workflows",
+    "export": "Export",
+    "import": "Import…",
+    "noWorkflows": "No saved workflows yet. Set up steps in the studio and choose “Save workflow”.",
+    "use": "Use",
+    "renameNamed": "Rename {{name}}",
+    "rename": "Rename",
+    "deleteNamed": "Delete {{name}}",
+    "delete": "Delete",
+    "newName": "New name",
+    "yesDelete": "Yes, delete",
+    "confirmDelete": "Delete “{{name}}”? This can’t be undone.",
+    "large": {
+      "title": "Large batches",
+      "label": "Save results in this browser’s storage",
+      "auto": "When a batch is large (recommended)",
+      "always": "Always",
+      "never": "Never",
+      "help": "Long batches keep their results on your device’s disk instead of in memory, so the tab doesn’t run out of memory. Nothing leaves your device, and results are deleted when you clear them."
+    },
+    "recent": "Recent runs",
+    "keepHistory": "Keep a history of runs",
+    "clearHistory": "Clear history",
+    "yesClear": "Yes, clear",
+    "confirmClear_one": "Clear the 1 run from the history?",
+    "confirmClear_other": "Clear all {{count}} runs from the history?",
+    "historyKeeps": "History keeps the settings, file counts and sizes, and up to five file names per run, never the files themselves. The newest {{max}} runs are kept.",
+    "noRuns": "No runs yet.",
+    "historyOff": "History is off. Runs are not recorded.",
+    "runInputs_one": "1 file ({{kinds}}, {{size}})",
+    "runInputs_other": "{{count}} files ({{kinds}}, {{size}})",
+    "runOutputs_one": "1 file ({{size}})",
+    "runOutputs_other": "{{count}} files ({{size}})",
+    "runFailures_one": "1 failed",
+    "runFailures_other": "{{count}} failed",
+    "namesMore_one": "{{names}} and 1 more",
+    "namesMore_other": "{{names}} and {{count}} more",
+    "useSettings": "Use these settings",
+    "deleteRun": "Delete run from {{when}}",
+    "olderVersion": "The library is open in an older version of this page; close other tabs and reload."
+  },
+  "licences": {
+    "title": "Licences",
+    "lead": "Unsent is free software under the {{licence}}. You can read, change and share its {{source}}. It is built on the open-source software below.",
+    "sourceCode": "source code",
+    "included": "Software included in Unsent",
+    "fullTexts": "The full licence texts are in {{notices}} (also {{markdown}} in the source code).",
+    "software": "Software",
+    "version": "Version",
+    "licence": "Licence",
+    "usedFor": "Used for",
+    "partOf": "in {{name}}",
+    "ijg": "This software is based in part on the work of the Independent JPEG Group.",
+    "heic": {
+      "title": "HEIC photos",
+      "browser": "iPhone photos (HEIC) are decoded by your browser: by Safari itself, or by the HEVC video decoder of your device, which Chrome and Edge use on most Mac, Windows and Android devices.",
+      "own": "Where neither is available, this copy of Unsent uses a HEIC decoder of its own:",
+      "none": "This copy of Unsent includes no HEIC decoder of its own.",
+      "libraries": "{{libheif}} and {{libde265}}, compiled to WebAssembly by {{libheifJs}}. They are licensed under the GNU Lesser General Public License 3.0; the links lead to their source code at these versions.",
+      "unmodified": "The decoder is not mixed into Unsent’s code: libheif-js’s file is served unmodified, with its licences, from {{folder}}. To use a modified version, replace <code>libheif-bundle.js</code> there with your own build of libheif-js.",
+      "patents": "HEIC photos use HEVC compression, which may be covered by patents in some countries. The decoder runs only on your device."
+    }
+  },
+  "paramForm": {
+    "none": "No settings needed."
+  },
+  "pages": {
+    "loadError": "{{problem}} Type page numbers above instead.",
+    "loading": "Loading pages…",
+    "of": "Pages of {{name}}",
+    "clear": "Clear",
+    "delete": {
+      "none_one": "Click the pages to delete. 1 page.",
+      "none_other": "Click the pages to delete. {{count}} pages.",
+      "all": "Every page is selected, but at least one page must stay.",
+      "deleting_one": "Deleting 1 page;",
+      "deleting_other": "Deleting {{count}} pages;",
+      "stay_one": "1 page will stay.",
+      "stay_other": "{{count}} pages will stay.",
+      "page": "Delete page {{n}}"
+    },
+    "pages": "Pages",
+    "rotate": {
+      "allPages": "All pages",
+      "all_one": "Rotating the 1 page.",
+      "all_other": "Rotating all {{count}} pages. Click pages to rotate only those.",
+      "some_one": "Rotating 1 page of {{total}}.",
+      "some_other": "Rotating {{count}} pages of {{total}}.",
+      "page": "Rotate page {{n}}"
+    },
+    "reorder": {
+      "reverse": "Reverse",
+      "reset": "Reset",
+      "none": "Every page is left out. Add pages back below.",
+      "how": "Drag pages or use the arrows to change the order.",
+      "allKept_one": "The 1 page is kept.",
+      "allKept_other": "All {{count}} pages kept.",
+      "someKept_one": "1 of {{total}} pages kept.",
+      "someKept_other": "{{count}} of {{total}} pages kept.",
+      "order": "New page order",
+      "earlier": "Move page {{n}} earlier",
+      "leaveOut": "Leave out page {{n}}",
+      "later": "Move page {{n}} later",
+      "leftOut": "Left out",
+      "leftOutLabel": "Pages left out",
+      "addBackPage": "Add page {{n}} back",
+      "addBack": "+ Add back"
+    },
+    "split": {
+      "everyPage": "Every page",
+      "notCuts": "These ranges skip, repeat or reorder pages, so they can’t be shown as cuts. Click between two pages to start over.",
+      "every_one": "One file per page: 1 file. Click between pages to join them instead.",
+      "every_other": "One file per page: {{count}} files. Click between pages to join them instead.",
+      "how": "Click between two pages to split there.",
+      "files_one": "1 file: {{ranges}}.",
+      "files_other": "{{count}} files: {{ranges}}.",
+      "after": "Split after page {{n}}"
+    },
+    "preview": {
+      "some_one": "Preview of {{name}}: 1 page",
+      "some_other": "Preview of {{name}}: {{count}} pages, first {{shown}} shown",
+      "all_one": "Preview of {{name}}: 1 page",
+      "all_other": "Preview of {{name}}: {{count}} pages"
+    },
+    "passwordProtected": "This PDF is password-protected, so its pages can’t be shown.",
+    "notPdf": "This file could not be read as a PDF.",
+    "noPreview": "Page previews are not available for this file."
+  },
+  "workspace": {
+    "popupBlocked": "Your browser blocked the new tab. Allow pop-ups for this site, or download the file and open it in {{app}}.",
+    "cantHandOff": "This copy of Unsent can’t hand files to {{app}}: download the file and open it there.",
+    "receiveFailed": "The file couldn’t be brought over from the other app (its tab may have been closed). Add it here instead.",
+    "cancelled": "Cancelled.",
+    "filesHeading": "1. Files",
+    "clearAll": "Clear all",
+    "dropLabel": "Drop {{what}} here",
+    "dropHint": "Or choose them from your device. They are processed right here and never uploaded.",
+    "selectedFiles": "Selected files",
+    "skipped_one": "Skipped {{count}} unsupported file: {{names}}",
+    "skipped_other": "Skipped {{count}} unsupported files: {{names}}",
+    "receiving": "Bringing the file over from the other app…",
+    "wordOne": "{{name}} is a Word document.",
+    "wordMany_one": "{{count}} of these is a Word document.",
+    "wordMany_other": "{{count}} of these are Word documents.",
+    "wordIntact": "To change its text, open it in {{intact}}, the private .docx editor from the same family: nothing you didn’t touch changes, and it never leaves this device either.",
+    "editInIntact": "Edit in Intact",
+    "editNamedInIntact": "Edit {{name}} in Intact",
+    "workflowHeading": "2. Workflow",
+    "operationHeading": "2. Operation",
+    "changeLabel": "Change operation: {{title}}",
+    "change": "Change",
+    "removeStep": "Remove step {{title}}",
+    "samePages": "The same page numbers are used for each of the {{n}} files. To pick pages by clicking them, work on one PDF at a time.",
+    "runHeading": "3. Run",
+    "cancel": "Cancel",
+    "processN": "Process {{n}} files",
+    "process": "Process",
+    "runsHere": "Runs on this device. Nothing is uploaded.",
+    "spillNotice": "Results will be saved in this browser’s storage on your device as they are made, instead of being held in memory, so a long batch doesn’t run out of memory. They are deleted when you clear them, or on your next visit if you close the tab first.",
+    "dropToAdd": "Drop to add files",
+    "blockedLabel": "Add {{what}} in step 1 to start.",
+    "blockedFiles": "Add files in step 1 to start.",
+    "blockedStart": "Add files in step 1, then choose what to do with them in step 2.",
+    "blockedChoose": "Choose what to do with these files in step 2.",
+    "blockedStepNamed": "Step {{n}} ({{title}}) needs attention: {{problem}}",
+    "blockedStep": "Step {{n}} needs attention: {{problem}}",
+    "replaceWith": "Replace with",
+    "memoryAssumed": "This browser doesn’t report memory, so about {{budget}} is assumed.",
+    "memoryProbable": "This browser can probably use about {{budget}} on this device.",
+    "oneAtATime": "To stay within memory, files will be processed one at a time instead of {{requested}}.",
+    "fewerAtOnce": "To stay within memory, at most {{n}} files will be processed at once instead of {{requested}}.",
+    "megapixels": "{{n}} MP",
+    "canvasTooLargeMany_one": "“{{name}}” and {{count}} more are {{width}}×{{height}} pixels ({{size}}), more than this browser can draw ({{max}}), so resizing or converting them will fail here. Try a desktop browser, or remove photo metadata, which doesn’t need to draw the image.",
+    "canvasTooLargeMany_other": "“{{name}}” and {{count}} more are {{width}}×{{height}} pixels ({{size}}), more than this browser can draw ({{max}}), so resizing or converting them will fail here. Try a desktop browser, or remove photo metadata, which doesn’t need to draw the image.",
+    "canvasTooLarge": "“{{name}}” is {{width}}×{{height}} pixels ({{size}}), more than this browser can draw ({{max}}), so resizing or converting it will fail here. Try a desktop browser, or remove photo metadata, which doesn’t need to draw the image.",
+    "memoryHighFor": "This job may need about {{peak}} of memory (mostly for “{{name}}”).",
+    "memoryHigh": "This job may need about {{peak}} of memory.",
+    "memoryHighAdvice": "It may fail or the tab may reload. Try fewer or smaller files, or resize large images first.",
+    "memoryCaution": "This job may use about {{peak}} of memory.",
+    "memoryCautionAdvice": "It should work but may be slow.",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "removeFile": "Remove {{name}}",
+    "addToSee": "Add files to see what you can do with them.",
+    "suggested": "Suggested operations",
+    "whatToDo": "What would you like to do?",
+    "mixed": "These files are a mix of {{kinds}}. Tools for a specific type appear when all files are that type.",
+    "anyFile": "For any file",
+    "then": "Then…",
+    "addStep": "Add a step",
+    "savedLibrary": "Saved in your library.",
+    "savedVisit": "Saved for this visit only: this browser is blocking storage.",
+    "couldNotSave": "Could not save: {{problem}}",
+    "loadWorkflow": "Load a workflow",
+    "loadWorkflowOption": "Load workflow…",
+    "presets": "Presets",
+    "saved": "Saved",
+    "saveWorkflow": "Save workflow",
+    "library": "Library",
+    "workflowName": "Workflow name",
+    "save": "Save",
+    "processing": "Processing",
+    "stepOf": "Step {{n}} of {{total}}",
+    "folderOpenFailed": "Could not open the folder: {{problem}}",
+    "savingTo": "Saving to “{{folder}}”…",
+    "savedTo_one": "Saved {{count}} file to “{{folder}}”.",
+    "savedTo_other": "Saved {{count}} files to “{{folder}}”.",
+    "renamed_one": "{{count}} got a new name because a file with that name already existed.",
+    "renamed_other": "{{count}} got a new name because files with those names already existed.",
+    "savingStopped": "Saving stopped: {{problem}}",
+    "zipFailed": "Could not build the ZIP: {{problem}}",
+    "nothing": "Nothing was produced",
+    "ready_one": "{{count}} file ready",
+    "ready_other": "{{count}} files ready",
+    "smaller": "{{n}}% smaller",
+    "larger": "{{n}}% larger",
+    "zipping": "Zipping…",
+    "downloadAll": "Download all (ZIP)",
+    "downloadNamed": "Download {{name}}",
+    "saveToFolder": "Save to folder…",
+    "useAsInput": "Use as new input",
+    "openInUnsaid": "Open in Unsaid",
+    "openInPlumb": "Open in Plumb",
+    "unsaidNote": "“Open in Unsaid” opens it in Unsaid’s {{title}}, in a new tab, to {{does}}.",
+    "plumbNote": "“Open in Plumb” opens it in Plumb, the family’s text editor, to change it and save it to a file.",
+    "nothingUploaded": "Nothing is uploaded.",
+    "onDisk": "Saved in this browser’s storage on your device, not in memory. Deleted when you clear them, or on your next visit if you close the tab first.",
+    "bigZipFolder": "These results add up to {{size}}. A ZIP of them is built in memory and may fail on this device; “Save to folder…” writes them one by one instead.",
+    "bigZip": "These results add up to {{size}}. A ZIP of them is built in memory and may fail on this device; downloading them one by one is safer.",
+    "failed_one": "{{count}} file failed:",
+    "failed_other": "{{count}} files failed:",
+    "outputFiles": "Output files",
+    "download": "Download",
+    "previewFirst": "Preview of {{name}} (first {{size}})",
+    "preview": "Preview of {{name}}",
+    "sheetPreviewFirst": "Preview of sheet “{{name}}” (first 20 of {{rows}} rows)",
+    "sheetPreview": "Preview of sheet “{{name}}”",
+    "sheetPreviewLabel": "Preview of sheet {{name}}"
+  },
+  "format": {
+    "bytes": "{{n}} B",
+    "file": "File",
+    "anyType": "Any type",
+    "text": "Text"
+  },
+  "meta": {
+    "homeDescription": "Private PDF, image, ZIP, CSV/JSON/XML/YAML and file tools that run in your browser. Free, no upload, no sign-up, works offline.",
+    "landingTitle": "{{title}} — free, private, no upload | {{app}}",
+    "allTools": "All tools",
+    "tools": "Tools",
+    "homeTitle": "{{app}} — file tools that never upload",
+    "libraryTitle": "Your library | {{app}}",
+    "libraryDescription": "Your saved workflows and recent runs, stored in this browser only.",
+    "licencesTitle": "Licences and open source | {{app}}",
+    "licencesDescription": "{{app}} is free software under the Mozilla Public License 2.0. The open-source libraries it includes, their versions, licences and source code.",
+    "notFoundTitle": "Page not found | {{app}}"
+  }
+}

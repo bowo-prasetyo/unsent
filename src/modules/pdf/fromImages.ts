@@ -1,3 +1,4 @@
+import { tm, tmn } from '../../i18n/messages';
 import { concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState, type PDFDocument, type PDFImage } from 'pdf-lib';
 import { throwIfAborted } from '../../core/executor';
 import type { ParamValues, RunContext, StudioFile } from '../../core/types';
@@ -92,7 +93,12 @@ function pdfName(value: unknown, fallback: string): string {
 function warnReencoded(count: number, ctx: RunContext) {
   if (count === 0) return;
   ctx.warn(
-    `${count} image${count === 1 ? ' was' : 's were'} converted to embed ${count === 1 ? 'it' : 'them'} (PDF cannot hold HEIC, WebP, AVIF, GIF or BMP directly). JPEG and PNG files are embedded unchanged.`,
+    tmn(
+      'tools.code.fromImages.reencoded',
+      '{{count}} image was converted to embed it (PDF cannot hold HEIC, WebP, AVIF, GIF or BMP directly). JPEG and PNG files are embedded unchanged.',
+      '{{count}} images were converted to embed them (PDF cannot hold HEIC, WebP, AVIF, GIF or BMP directly). JPEG and PNG files are embedded unchanged.',
+      count,
+    ),
   );
 }
 
@@ -146,14 +152,14 @@ function jpegOrientation(bytes: Uint8Array): number {
 /** Decode with the browser (applying Exif orientation) and embed as PNG or JPEG. */
 async function embedDecoded(doc: PDFDocument, input: StudioFile): Promise<Omit<Embedded, 'reencoded'>> {
   if (typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined') {
-    throw new Error(`"${input.name}" needs a browser to convert (OffscreenCanvas is unavailable)`);
+    throw new Error(tm('tools.code.fromImages.needsBrowserConvert', '"{{name}}" needs a browser to convert (OffscreenCanvas is unavailable)', { name: input.name }));
   }
   const bitmap = await decodeImage(input, { imageOrientation: 'from-image' });
   try {
     const { width, height } = bitmap;
     const canvas = new OffscreenCanvas(width, height);
     const c = canvas.getContext('2d');
-    if (!c) throw new Error('Could not create a 2D canvas context');
+    if (!c) throw new Error(tm('tools.code.fromImages.couldCreateD', 'Could not create a 2D canvas context'));
     c.drawImage(bitmap, 0, 0);
     const alpha = hasTransparency(c.getImageData(0, 0, width, height).data);
     const blob = await canvas.convertToBlob(alpha ? { type: 'image/png' } : { type: 'image/jpeg', quality: 0.92 });

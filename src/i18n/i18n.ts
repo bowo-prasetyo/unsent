@@ -24,12 +24,11 @@
 import { useSyncExternalStore } from 'react';
 import en from '../locales/en.json';
 import { LANGUAGE_NAMES, PSEUDO, SOURCE, bestLanguage as familyBest, onLanguageChanged, resolveLanguage, saveLanguage, savedLanguage } from './familyLanguage';
-import { formatNumber, setLocale } from './locale';
+import { setLocale } from './locale';
+import { find, interpolate, lookup, setCodeLanguage, type Messages, type Params } from './messages';
 
 export { PSEUDO, SOURCE };
-
-type Messages = { [key: string]: string | Messages };
-type Params = Record<string, unknown>;
+export { tm, tmn } from './messages';
 
 const catalogs: Record<string, Messages> = { [SOURCE]: en as Messages };
 const loaders: Record<string, () => Promise<Messages | { default: Messages }>> = {};
@@ -75,43 +74,6 @@ export function languageName(lang: string): string {
 }
 
 // --- Looking messages up ------------------------------------------------------------
-
-const lookup = (messages: Messages | undefined, path: string): string | Messages | undefined =>
-  path.split('.').reduce<string | Messages | undefined>((node, part) => (node == null || typeof node === 'string' ? undefined : node[part]), messages);
-
-const pluralRules = new Map<string, Intl.PluralRules>();
-function pluralCategory(lang: string, count: number): string {
-  let rules = pluralRules.get(lang);
-  if (!rules) {
-    try {
-      rules = new Intl.PluralRules(lang === PSEUDO ? SOURCE : lang);
-    } catch {
-      rules = new Intl.PluralRules(SOURCE);
-    }
-    pluralRules.set(lang, rules);
-  }
-  return rules.select(count);
-}
-
-function find(messages: Messages | undefined, lang: string, key: string, params: Params): string | null {
-  if (typeof params.count === 'number') {
-    const forms = [params.count === 0 && `${key}_zero`, `${key}_${pluralCategory(lang, params.count)}`, `${key}_other`];
-    for (const k of forms) {
-      const msg = k ? lookup(messages, k) : undefined;
-      if (typeof msg === 'string') return msg;
-    }
-  }
-  const msg = lookup(messages, key);
-  return typeof msg === 'string' ? msg : null;
-}
-
-function interpolate(msg: string, params: Params): string {
-  return msg.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (whole, name: string) => {
-    const value = params[name];
-    if (value == null) return whole;
-    return typeof value === 'number' ? formatNumber(value) : String(value);
-  });
-}
 
 const missing = new Set<string>();
 
@@ -161,7 +123,11 @@ function subscribe(listener: () => void): () => void {
 export type Run = { text: string; tag: 'strong' | 'em' | 'kbd' | 'code' | null };
 const TAGS = /<(strong|em|kbd|code)>(.*?)<\/\1>/gs;
 export function richText(key: string, params: Params = {}): Run[] {
-  const raw = find(catalogs[current] ?? catalogs[SOURCE], current, key, params) ?? find(catalogs[SOURCE], SOURCE, key, params) ?? key;
+  return richRuns(find(catalogs[current] ?? catalogs[SOURCE], current, key, params) ?? find(catalogs[SOURCE], SOURCE, key, params) ?? key, params);
+}
+
+/** richText for a message already looked up, such as tm's (its placeholders still to fill). */
+export function richRuns(raw: string, params: Params = {}): Run[] {
   const runs: Run[] = [];
   let at = 0;
   for (const m of raw.matchAll(TAGS)) {
@@ -180,7 +146,10 @@ const base = (tag: string) => tag.split('-')[0]!.toLowerCase();
 async function load(lang: string): Promise<Messages> {
   if (catalogs[lang]) return catalogs[lang]!;
   // The pseudo-language is for testing: its code loads only when it is asked for.
-  if (lang === PSEUDO) return (catalogs[lang] = (await import('./pseudo')).pseudoCatalog(catalogs[SOURCE]!));
+  if (lang === PSEUDO) {
+    const { pseudoCatalog } = await import('./pseudo');
+    return (catalogs[lang] = pseudoCatalog(catalogs[SOURCE]!));
+  }
   try {
     const messages = await loaders[lang]?.();
     if (messages) catalogs[lang] = ('default' in messages ? messages.default : messages) as Messages;
@@ -202,6 +171,8 @@ export async function applyLanguage(choiceNow = '', browser: readonly string[] =
   const formatLang = lang === PSEUDO ? SOURCE : lang;
   setLocale(base(runtime) === base(formatLang) ? runtime : formatLang);
   if (globalThis.document) document.documentElement.lang = lang;
+  if (lang === PSEUDO) setCodeLanguage(lang, undefined, (await import('./pseudo')).pseudo);
+  else setCodeLanguage(lang, catalogs[lang]);
   if (lang !== current) {
     current = lang;
     changed();

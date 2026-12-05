@@ -1,3 +1,4 @@
+import { tm, tmn } from '../../i18n/messages';
 import { XMLBuilder, XMLParser, XMLValidator } from 'fast-xml-parser';
 import Papa from 'papaparse';
 import YAML from 'yaml';
@@ -32,22 +33,22 @@ export function parseData(kind: TextDataKind, text: string, opts: ParseOptions, 
       try {
         return JSON.parse(text) as Json;
       } catch (err) {
-        throw new Error(`Invalid JSON: ${err instanceof Error ? err.message : String(err)}`);
+        throw new Error(tm('tools.code.data.invalidJson', 'Invalid JSON: {{problem}}', { problem: err instanceof Error ? err.message : String(err) }));
       }
     case 'yaml': {
       const docs = YAML.parseAllDocuments(text);
       if (!Array.isArray(docs)) return null; // empty stream
       const error = docs.flatMap((d) => d.errors)[0];
-      if (error) throw new Error(`Invalid YAML: ${error.message}`);
+      if (error) throw new Error(tm('tools.code.data.invalidYaml', 'Invalid YAML: {{problem}}', { problem: error.message }));
       if (docs.length > 1) {
-        warn('The YAML file has several documents; they were combined into a list.');
+        warn(tm('tools.code.data.yamlFileHas', 'The YAML file has several documents; they were combined into a list.'));
         return docs.map((d) => d.toJS() as Json);
       }
       return (docs[0]?.toJS() ?? null) as Json;
     }
     case 'xml': {
       const valid = XMLValidator.validate(text);
-      if (valid !== true) throw new Error(`Invalid XML (line ${valid.err.line}): ${valid.err.msg}`);
+      if (valid !== true) throw new Error(tm('tools.code.data.invalidXmlLine', 'Invalid XML (line {{line}}): {{problem}}', { line: valid.err.line, problem: valid.err.msg }));
       const parser = new XMLParser({
         ignoreAttributes: false,
         attributeNamePrefix: ATTR_PREFIX,
@@ -64,12 +65,12 @@ export function parseData(kind: TextDataKind, text: string, opts: ParseOptions, 
     case 'csv': {
       const result = Papa.parse<string[]>(text.replace(/^﻿/, ''), { skipEmptyLines: true, delimiter: '' });
       const fatal = result.errors.find((e) => e.type === 'Quotes');
-      if (fatal) throw new Error(`Invalid CSV (row ${(fatal.row ?? 0) + 1}): ${fatal.message}`);
+      if (fatal) throw new Error(tm('tools.code.data.invalidCsvRow', 'Invalid CSV (row {{row}}): {{problem}}', { row: (fatal.row ?? 0) + 1, problem: fatal.message }));
       const rows = result.data;
       const [head = [], ...rest] = rows;
       const body = opts.header ? rest : rows;
       const width = Math.max(head.length, ...body.map((r) => r.length));
-      if (opts.header && body.some((r) => r.length !== head.length)) warn('Some rows have a different number of cells than the header.');
+      if (opts.header && body.some((r) => r.length !== head.length)) warn(tm('tools.code.data.someRowsHave', 'Some rows have a different number of cells than the header.'));
       // Type column by column so a column never mixes numbers and text.
       const columnsTyped = Array.from({ length: width }, (_, c) => {
         const cells = body.map((r) => r[c] ?? '');
@@ -103,9 +104,9 @@ function uniqueColumns(head: string[]): string[] {
  */
 export function tableFor(value: Json, header: boolean, warn: (m: string) => void): { rows: Cell[][]; hasHeader: boolean } {
   const { rows, path } = findRows(value);
-  if (path) warn(`Rows were taken from "${path}".`);
+  if (path) warn(tm('tools.code.data.rowsWereTaken', 'Rows were taken from "{{path}}".', { path }));
   const { columns, body, flattened } = toTable(rows);
-  if (flattened) warn('Nested data was flattened into dotted column names (e.g. "address.city").');
+  if (flattened) warn(tm('tools.code.data.nestedDataWas', 'Nested data was flattened into dotted column names (e.g. "address.city").'));
   const isPositional = columns.every((c, i) => c === `column${i + 1}`) && rows.every(Array.isArray);
   const hasHeader = header && !isPositional;
   return { rows: hasHeader ? [columns, ...body] : body, hasHeader };
@@ -129,7 +130,7 @@ export function serializeData(kind: TextDataKind, value: Json, opts: SerializeOp
       return YAML.stringify(value, { lineWidth: 0 });
     case 'xml': {
       const { value: safe, renamed } = sanitizeXmlNames(toXmlDocument(value, opts.xmlRoot));
-      if (renamed) warn('Some names were not valid XML element names and were adjusted (e.g. spaces became "_").');
+      if (renamed) warn(tm('tools.code.data.someNamesWere', 'Some names were not valid XML element names and were adjusted (e.g. spaces became "_").'));
       const builder = new XMLBuilder({
         ignoreAttributes: false,
         attributeNamePrefix: ATTR_PREFIX,
@@ -174,7 +175,7 @@ async function readSheet(file: StudioFile, params: ParamValues, warn: (m: string
     warnings.forEach(warn);
     const sheet = pickSheet(sheets, String(params.sheet ?? ''));
     if (sheets.length > 1 && !String(params.sheet ?? '').trim()) {
-      warn(`Converted the sheet "${sheet.name}"; this workbook has ${sheets.length} sheets. Choose one with "Sheet", or use “Excel sheets to CSV” for all of them.`);
+      warn(tm('tools.code.data.convertedSheetWorkbook', 'Converted the sheet "{{name}}"; this workbook has {{sheets}} sheets. Choose one with "Sheet", or use “Excel sheets to CSV” for all of them.', { name: sheet.name, sheets: sheets.length }));
     }
     return sheet.rows;
   } catch (err) {
@@ -245,7 +246,7 @@ export async function splitSheets([input]: StudioFile[], params: ParamValues, ct
   read.warnings.forEach(ctx.warn);
   const sheets = read.sheets.filter((s) => params.hidden || !s.hidden);
   const skipped = read.sheets.length - sheets.length;
-  if (skipped) ctx.warn(`${skipped} hidden sheet(s) were skipped.`);
+  if (skipped) ctx.warn(tmn('tools.code.data.hiddenSheets', '{{count}} hidden sheet was skipped.', '{{count}} hidden sheets were skipped.', skipped));
   const format = params.format === 'json' ? 'json' : 'csv';
   const base = baseName(input!.name);
   return sheets.map((sheet) => {

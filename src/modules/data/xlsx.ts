@@ -13,6 +13,7 @@
  * filterable header row and sensible column widths. Strings are always stored
  * as text, so "00123" and "=cmd()" stay literal text in Excel.
  */
+import { tm, tmn } from '../../i18n/messages';
 import { unzipSync, zipSync, strToU8 } from 'fflate';
 import { XMLParser } from 'fast-xml-parser';
 import { readZipDirectory } from '../archive/zipReader';
@@ -175,17 +176,17 @@ export function readWorkbook(bytes: Uint8Array): ReadResult {
   try {
     entries = readZipDirectory(bytes).entries;
   } catch (err) {
-    throw new XlsxError(`Not a valid Excel file: ${err instanceof Error ? err.message : String(err)}`);
+    throw new XlsxError(tm('tools.code.xlsx.validExcelFile', 'Not a valid Excel file: {{problem}}', { problem: err instanceof Error ? err.message : String(err) }));
   }
-  if (entries.some((e) => e.encrypted)) throw new XlsxError('Password-protected workbooks are not supported.');
-  if (entries.reduce((n, e) => n + e.size, 0) > MAX_UNCOMPRESSED) throw new XlsxError('This workbook is too large to open in the browser.');
+  if (entries.some((e) => e.encrypted)) throw new XlsxError(tm('tools.code.xlsx.passwordProtectedWorkbooks', 'Password-protected workbooks are not supported.'));
+  if (entries.reduce((n, e) => n + e.size, 0) > MAX_UNCOMPRESSED) throw new XlsxError(tm('tools.code.xlsx.workbookTooLarge', 'This workbook is too large to open in the browser.'));
 
   const wanted = (name: string) => name.endsWith('.xml') || name.endsWith('.rels');
   let files: Record<string, Uint8Array>;
   try {
     files = unzipSync(bytes, { filter: (f) => wanted(f.name) });
   } catch (err) {
-    throw new XlsxError(`The workbook could not be unpacked: ${err instanceof Error ? err.message : String(err)}`);
+    throw new XlsxError(tm('tools.code.xlsx.workbookCouldUnpacked', 'The workbook could not be unpacked: {{problem}}', { problem: err instanceof Error ? err.message : String(err) }));
   }
   const decoder = new TextDecoder();
   const xml = (path: string): Node | null => {
@@ -193,7 +194,7 @@ export function readWorkbook(bytes: Uint8Array): ReadResult {
     if (!data) return null;
     const source = decoder.decode(data);
     // No legitimate spreadsheet part has a DTD; refusing them rules out entity-expansion attacks.
-    if (/<!DOCTYPE/i.test(source)) throw new XlsxError('This workbook contains a document type declaration, which is not allowed.');
+    if (/<!DOCTYPE/i.test(source)) throw new XlsxError(tm('tools.code.xlsx.workbookContainsDocument', 'This workbook contains a document type declaration, which is not allowed.'));
     return parser.parse(source) as Node;
   };
 
@@ -202,7 +203,7 @@ export function readWorkbook(bytes: Uint8Array): ReadResult {
   const officeDoc = rootRels.find((r) => String(r['@Type']).endsWith('/officeDocument'));
   const workbookPath = officeDoc ? resolvePath('', String(officeDoc['@Target'])) : 'xl/workbook.xml';
   const workbook = xml(workbookPath)?.workbook as Node | undefined;
-  if (!workbook) throw new XlsxError('Not an Excel workbook (no workbook part found).');
+  if (!workbook) throw new XlsxError(tm('tools.code.xlsx.excelWorkbookWorkbook', 'Not an Excel workbook (no workbook part found).'));
 
   const date1904 = ['1', 'true'].includes(String((workbook.workbookPr as Node | undefined)?.['@date1904'] ?? ''));
   const wbRels = asArray((xml(relsPath(workbookPath))?.Relationships as Node | undefined)?.Relationship as Node[] | undefined);
@@ -289,12 +290,12 @@ export function readWorkbook(bytes: Uint8Array): ReadResult {
     }
     sheets.push({ name, hidden, rows: trim(Array.from({ length: rows.length }, (_, i) => rows[i] ?? [])) });
   }
-  if (sheets.length === 0) throw new XlsxError('This workbook has no worksheets.');
+  if (sheets.length === 0) throw new XlsxError(tm('tools.code.xlsx.workbookHasWorksheets', 'This workbook has no worksheets.'));
 
   const warnings: string[] = [];
-  if (missingResults) warnings.push(`${missingResults} formula cell(s) had no saved result (the file was not recalculated before saving) and are empty.`);
-  if (errors) warnings.push(`${errors} cell(s) contain Excel errors such as #N/A or #DIV/0!; they are kept as text.`);
-  if (hiddenByMerge) warnings.push(`${hiddenByMerge} value(s) hidden under merged cells were left out, as Excel shows only the first cell of a merged range.`);
+  if (missingResults) warnings.push(tmn('tools.code.xlsx.missingResults', '{{count}} formula cell had no saved result (the file was not recalculated before saving) and is empty.', '{{count}} formula cells had no saved result (the file was not recalculated before saving) and are empty.', missingResults));
+  if (errors) warnings.push(tmn('tools.code.xlsx.errors', '{{count}} cell contains an Excel error such as #N/A or #DIV/0!; it is kept as text.', '{{count}} cells contain Excel errors such as #N/A or #DIV/0!; they are kept as text.', errors));
+  if (hiddenByMerge) warnings.push(tmn('tools.code.xlsx.hiddenByMerge', '{{count}} value hidden under merged cells was left out, as Excel shows only the first cell of a merged range.', '{{count}} values hidden under merged cells were left out, as Excel shows only the first cell of a merged range.', hiddenByMerge));
   return { sheets, warnings };
 }
 
@@ -321,7 +322,7 @@ export function pickSheet(sheets: Sheet[], selector: string): Sheet {
     if (sheet) return sheet;
   }
   const sheet = sheets.find((x) => x.name.toLowerCase() === s.toLowerCase());
-  if (!sheet) throw new XlsxError(`No sheet named "${s}". Sheets: ${sheets.map((x) => x.name).join(', ')}`);
+  if (!sheet) throw new XlsxError(tm('tools.code.xlsx.noSheetNamed', 'No sheet named "{{name}}". Sheets: {{sheets}}', { name: s, sheets: sheets.map((x) => x.name).join(', ') }));
   return sheet;
 }
 
@@ -378,9 +379,9 @@ function cellXml(value: Cell, ref: string, style: number, report: { cleaned: boo
 
 function sheetXml(sheet: SheetInput, report: { cleaned: boolean; truncated: boolean }): string {
   const rows = sheet.rows;
-  if (rows.length > MAX_ROWS) throw new XlsxError(`"${sheet.name}" has ${rows.length.toLocaleString('en')} rows; Excel allows at most ${MAX_ROWS.toLocaleString('en')}.`);
+  if (rows.length > MAX_ROWS) throw new XlsxError(tm('tools.code.xlsx.tooManyRows', '"{{name}}" has {{rows}} rows; Excel allows at most {{max}}.', { name: sheet.name, rows: rows.length, max: MAX_ROWS }));
   const width = Math.max(0, ...rows.map((r) => r.length));
-  if (width > MAX_COLS) throw new XlsxError(`"${sheet.name}" has ${width} columns; Excel allows at most ${MAX_COLS}.`);
+  if (width > MAX_COLS) throw new XlsxError(tm('tools.code.xlsx.tooManyColumns', '"{{name}}" has {{width}} columns; Excel allows at most {{max}}.', { name: sheet.name, width, max: MAX_COLS }));
 
   // Column widths from content (in characters), sampled from the first 1,000 rows.
   const widths = Array.from({ length: width }, (_, c) =>
@@ -410,7 +411,7 @@ export interface WriteResult {
 }
 
 export function writeWorkbook(input: SheetInput[]): WriteResult {
-  if (input.length === 0) throw new XlsxError('Nothing to write.');
+  if (input.length === 0) throw new XlsxError(tm('tools.code.xlsx.nothingWrite', 'Nothing to write.'));
   const names = sheetNames(input.map((s) => s.name));
   const report = { cleaned: false, truncated: false };
   const sheets = input.map((s, i) => ({ ...s, name: names[i]! }));
@@ -471,8 +472,8 @@ export function writeWorkbook(input: SheetInput[]): WriteResult {
   sheets.forEach((s, i) => put(`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s, report)));
 
   const warnings: string[] = [];
-  if (names.some((n, i) => n !== input[i]!.name)) warnings.push('Some sheet names were adjusted to fit Excel’s rules (31 characters, no []:*?/\\, unique).');
-  if (report.cleaned) warnings.push('Invisible control characters that Excel cannot store were removed.');
-  if (report.truncated) warnings.push(`Some cells were longer than Excel’s limit of ${MAX_CELL_CHARS.toLocaleString('en')} characters and were cut off.`);
+  if (names.some((n, i) => n !== input[i]!.name)) warnings.push(tm('tools.code.xlsx.sheetNames', 'Some sheet names were adjusted to fit Excel’s rules (31 characters, no []:*?/\\, unique).'));
+  if (report.cleaned) warnings.push(tm('tools.code.xlsx.controlCharacters', 'Invisible control characters that Excel cannot store were removed.'));
+  if (report.truncated) warnings.push(tm('tools.code.xlsx.truncated', 'Some cells were longer than Excel’s limit of {{max}} characters and were cut off.', { max: MAX_CELL_CHARS }));
   return { bytes: zipSync(files, { level: 6 }), warnings };
 }

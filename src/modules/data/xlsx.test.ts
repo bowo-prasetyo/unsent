@@ -74,10 +74,10 @@ describe('reading real workbooks', () => {
     if (totals) {
       expect([rows[1]![8], rows[2]![8]]).toEqual(totals);
       // LibreOffice turned the text "#N/A" into a real error cell when re-saving; we keep it as text and say so.
-      expect(warnings).toEqual(['1 cell(s) contain Excel errors such as #N/A or #DIV/0!; they are kept as text.']);
+      expect(warnings).toEqual(['1 cell contains an Excel error such as #N/A or #DIV/0!; it is kept as text.']);
     } else {
       expect([rows[1]![8], rows[2]![8]]).toEqual([null, null]);
-      expect(warnings[0]).toMatch(/2 formula cell\(s\) had no saved result/);
+      expect(warnings[0]).toMatch(/2 formula cells had no saved result/);
     }
     expect(sheets[1]!.rows).toEqual([['note'], ['first line\nsecond line']]);
   });

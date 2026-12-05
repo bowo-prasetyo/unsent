@@ -1,0 +1,24 @@
+{
+  "app": {
+    "tagline": "アップロードしないファイルツール"
+  },
+  "nav": {
+    "label": "メイン",
+    "library": "ライブラリ",
+    "onDevice": "100% デバイス上で処理",
+    "onDeviceTitle": "すべての処理はこのブラウザーのタブ内で行われます。ファイルがサーバーに送信されることはありません。"
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "didYouMean": "{{page}}をお探しですか？",
+    "allTools": "すべてのツールへ"
+  },
+  "footer": {
+    "private": "{{app}} は Web Worker でファイルをローカルに処理します。アップロードもアカウントもトラッキングもありません。一度読み込めばオフラインでも使えます。",
+    "family": "Mozilla Public License 2.0 のフリーソフトウェア · {{source}} · {{licences}}。貼り付けたテキスト・数値・色には {{unsaid}}、Word 文書には {{intact}}、テキストファイルには {{plumb}} をどうぞ。",
+    "source": "ソースコード",
+    "licences": "ライセンス",
+    "language": "言語",
+    "languageAuto": "ブラウザーと同じ（{{language}}）"
+  }
+}

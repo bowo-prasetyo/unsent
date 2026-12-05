@@ -11,6 +11,7 @@
  * colours look) and the orientation (removing it turns phone photos
  * sideways), which is rewritten as a minimal EXIF block holding nothing else.
  */
+import { tm } from '../../i18n/messages';
 import { hasExifThumbnail, isExif, isIcc, readExifSummary, readOrientation, readSegments } from './jpegMetadata';
 
 export interface StripOptions {
@@ -169,7 +170,7 @@ export function pngChunk(type: string, data: Uint8Array): Uint8Array {
 }
 
 export function stripPng(png: Uint8Array, opts: StripOptions): StripResult {
-  if (!PNG_SIGNATURE.every((b, i) => png[i] === b)) throw new Error('Not a PNG file');
+  if (!PNG_SIGNATURE.every((b, i) => png[i] === b)) throw new Error(tm('tools.code.stripMetadata.pngFile', 'Not a PNG file'));
   const v = new DataView(png.buffer, png.byteOffset, png.byteLength);
   const removed = new Set<string>();
   const kept: Uint8Array[] = [png.subarray(0, 8)];
@@ -218,7 +219,7 @@ function riffChunk(fourcc: string, data: Uint8Array): Uint8Array {
 }
 
 export function stripWebp(webp: Uint8Array, opts: StripOptions): StripResult {
-  if (ascii(webp, 0, 4) !== 'RIFF' || ascii(webp, 8, 4) !== 'WEBP') throw new Error('Not a WebP file');
+  if (ascii(webp, 0, 4) !== 'RIFF' || ascii(webp, 8, 4) !== 'WEBP') throw new Error(tm('tools.code.stripMetadata.webpFile', 'Not a WebP file'));
   const v = new DataView(webp.buffer, webp.byteOffset, webp.byteLength);
   const removed = new Set<string>();
   const chunks: { fourcc: string; bytes: Uint8Array }[] = [];
@@ -264,4 +265,38 @@ export function stripMetadata(kind: 'jpeg' | 'png' | 'webp', bytes: Uint8Array, 
   if (kind === 'jpeg') return stripJpeg(bytes, opts);
   if (kind === 'png') return stripPng(bytes, opts);
   return stripWebp(bytes, opts);
+}
+
+/** A category in `removed` ("GPS location"), in the reader's language. */
+export function removedName(category: string): string {
+  switch (category) {
+    case 'GPS location':
+      return tm('tools.code.stripMetadata.gps', 'GPS location');
+    case 'camera details':
+      return tm('tools.code.stripMetadata.camera', 'camera details');
+    case 'date taken':
+      return tm('tools.code.stripMetadata.dateTaken', 'date taken');
+    case 'embedded thumbnail':
+      return tm('tools.code.stripMetadata.thumbnail', 'embedded thumbnail');
+    case 'EXIF data':
+      return tm('tools.code.stripMetadata.exif', 'EXIF data');
+    case 'XMP metadata':
+      return tm('tools.code.stripMetadata.xmp', 'XMP metadata');
+    case 'colour profile':
+      return tm('tools.code.stripMetadata.colourProfile', 'colour profile');
+    case 'IPTC/Photoshop data':
+      return tm('tools.code.stripMetadata.iptc', 'IPTC/Photoshop data');
+    case 'comments':
+      return tm('tools.code.stripMetadata.comments', 'comments');
+    case 'other application data':
+      return tm('tools.code.stripMetadata.otherApp', 'other application data');
+    case 'text comments':
+      return tm('tools.code.stripMetadata.textComments', 'text comments');
+    case 'modification time':
+      return tm('tools.code.stripMetadata.modified', 'modification time');
+    case 'other metadata chunks':
+      return tm('tools.code.stripMetadata.otherChunks', 'other metadata chunks');
+    default:
+      return category;
+  }
 }

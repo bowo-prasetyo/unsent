@@ -162,7 +162,7 @@ test.describe('save to folder', () => {
     expect(listing).toEqual({ readme: 'hello', csv: 'a,b\n1,2\n' });
 
     await page.getByRole('button', { name: 'Save to folder…' }).click();
-    await expect(page.getByText('Saved 2 files to “picked”. 2 got a new name because a file with that name already existed.')).toBeVisible();
+    await expect(page.getByText('Saved 2 files to “picked”. 2 got a new name because files with those names already existed.')).toBeVisible();
     const names = await page.evaluate(async () => {
       const root = await (await navigator.storage.getDirectory()).getDirectoryHandle('picked');
       const out: string[] = [];

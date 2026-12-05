@@ -8,6 +8,7 @@
  * Layout: <SPILL_DIR>/<session>/<random id>. The page that owns a session
  * deletes its files when nothing refers to them (ui/spillStore.ts).
  */
+import { tm } from '../../i18n/messages';
 import type { SpillTarget, StoredWriter } from '../spill';
 import { SPILL_DIR } from '../spillLayout';
 
@@ -38,14 +39,14 @@ async function hasRoom(bytes: number): Promise<boolean> {
 export function opfsSpillTarget(session: string): SpillTarget {
   return {
     async open(sizeHint = 0): Promise<StoredWriter> {
-      if (!(await hasRoom(sizeHint))) throw new Error('Not enough storage space');
+      if (!(await hasRoom(sizeHint))) throw new Error(tm('tools.code.spill.enoughStorageSpace', 'Not enough storage space'));
       const dir = await sessionDir(session);
       const id = crypto.randomUUID();
       const fileHandle = await dir.getFileHandle(id, { create: true });
       const createSync = (fileHandle as FileSystemFileHandle & { createSyncAccessHandle?: () => Promise<SyncHandle> }).createSyncAccessHandle;
       if (!createSync) {
         await dir.removeEntry(id).catch(() => undefined);
-        throw new Error('This browser cannot write to on-device storage');
+        throw new Error(tm('tools.code.spill.browserWriteDevice', 'This browser cannot write to on-device storage'));
       }
       const handle = await createSync.call(fileHandle);
       let at = 0;
@@ -57,7 +58,7 @@ export function opfsSpillTarget(session: string): SpillTarget {
       return {
         write(chunk) {
           const written = handle.write(chunk as Uint8Array<ArrayBuffer>, { at });
-          if (written !== chunk.byteLength) throw new Error('Not enough storage space');
+          if (written !== chunk.byteLength) throw new Error(tm('tools.code.spill.enoughStorageSpace', 'Not enough storage space'));
           at += written;
         },
         async close(type) {

@@ -1,3 +1,4 @@
+import { tm } from '../../i18n/messages';
 import type { InputInfo } from '../../core/memory';
 import { IMAGE_KINDS, type OperationDef, type ParamDef, type ParamValues } from '../../core/types';
 import type { ImageJob } from './canvas';
@@ -54,7 +55,7 @@ const backgroundParam: ParamDef = {
   label: 'Background',
   help: 'Fills transparent areas when saving as JPEG.',
   default: '#ffffff',
-  validate: (v) => (/^#[0-9a-f]{6}$/i.test(v) ? null : 'Use a hex colour such as #ffffff'),
+  validate: (v) => (/^#[0-9a-f]{6}$/i.test(v) ? null : tm('tools.code.hexColour', 'Use a hex colour such as #ffffff')),
   visibleWhen: (v) => v.format === 'jpeg',
 };
 
@@ -185,10 +186,10 @@ export const compressImage: OperationDef = {
     // Never when metadata must be removed: the original still carries it (e.g. GPS location).
     if (format === input!.kind && out.blob.size >= input!.blob.size) {
       if (params.metadata !== 'strip') {
-        ctx.warn('Some files were already well compressed and were kept as they were.');
+        ctx.warn(tm('tools.code.image.someFilesWere', 'Some files were already well compressed and were kept as they were.'));
         return [input!];
       }
-      ctx.warn('Some files got slightly larger because their metadata had to be removed by re-encoding them.');
+      ctx.warn(tm('tools.code.image.someFilesGot', 'Some files got slightly larger because their metadata had to be removed by re-encoding them.'));
     }
     return [out];
   },
@@ -222,7 +223,7 @@ export const stripImageMetadata: OperationDef = {
   memory: ([i]) => (i?.size ?? 0) * 3,
   outputKind: (input) => input,
   async run([input], params, ctx) {
-    const { stripMetadata } = await import('./stripMetadata');
+    const { stripMetadata, removedName } = await import('./stripMetadata');
     const bytes = new Uint8Array(await input!.blob.arrayBuffer());
     let result;
     try {
@@ -231,14 +232,14 @@ export const stripImageMetadata: OperationDef = {
         keepColorProfile: Boolean(params.keepColorProfile),
       });
     } catch (err) {
-      throw new Error(`"${input!.name}" could not be read: ${err instanceof Error ? err.message : String(err)}`);
+      throw new Error(tm('tools.code.image.couldRead', '"{{name}}" could not be read: {{problem}}', { name: input!.name, problem: err instanceof Error ? err.message : String(err) }));
     }
     if (result.removed.length === 0) {
-      ctx.warn('Some images had no metadata to remove and are unchanged.');
+      ctx.warn(tm('tools.code.image.someImagesHad', 'Some images had no metadata to remove and are unchanged.'));
       return [input!];
     }
     // One message per kind of data, so a batch summary reads "Removed GPS location", not 200 lines.
-    for (const r of result.removed) ctx.warn(`Removed ${r}.`);
+    for (const r of result.removed) ctx.warn(tm('tools.code.image.removed', 'Removed {{what}}.', { what: removedName(r) }));
     return [{ ...input!, blob: new Blob([result.bytes as Uint8Array<ArrayBuffer>], { type: input!.blob.type }) }];
   },
 };
