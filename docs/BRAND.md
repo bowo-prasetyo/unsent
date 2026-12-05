@@ -29,12 +29,24 @@ A sealed envelope on an ink tile. The letter is ready, but it stays with you. Th
 | `public/favicon.svg`, `favicon.ico` | Favicons: a bolder version for 16–32 px (thicker flap, larger seal, no ring) |
 | `public/icon-192.png`, `icon-512.png` | App icons (web app manifest) |
 | `public/icon-maskable-512.png`, `apple-touch-icon.png` | Full-bleed versions for Android adaptive icons and iOS, which crop the corners themselves |
-| `public/og-image.png` | The social preview (1200 × 630) |
+| `public/og-image.png` | The website's social preview (1200 × 630), for links to the site |
+| `docs/brand/github-social-preview.png` | The repository's social preview on GitHub (1280 × 640), for links to the source code |
 
 Rules:
 - Leave clear space around the mark of at least a quarter of its height. Don't use it smaller than 16 px.
 - Don't recolour the tile or the seal, add a paper plane or arrow, or show the envelope open or in motion. The mark is about staying put.
 - Use the small version below 48 px and the standard one above.
+
+## Social previews
+
+Two images, for two audiences. Both are drawn by `scripts/make-brand-assets.ts` from the brand source.
+
+- **The website** (`public/og-image.png`, 1200 × 630): the lockup and the hero line, for people who will use the tools. Pages point to it in their Open Graph and X tags.
+- **The repository** (`docs/brand/github-social-preview.png`, 1280 × 640, GitHub's recommended size): what the project is, for people looking at the source. The wordmark and the hero line on the left; on the right, the mark with a fan of file cards (PDF, HEIC, XLSX, ZIP) tucked behind it; along the bottom, the repository address, "Open source · MPL-2.0" and the "100% on-device" badge. The files are held, not flying anywhere: nothing opens or moves.
+
+Both are often shown at half size, so their text is never smaller than 24 px, and nothing important comes within 80 px of an edge (some apps crop to 1.91:1).
+
+**To set the repository's preview:** on GitHub, open the repository's **Settings → General → Social preview → Edit → Upload an image…** and choose `docs/brand/github-social-preview.png`. GitHub has no API for it, so after the image changes, upload it again.
 
 ## The wordmark
 

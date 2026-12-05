@@ -1,3 +1,4 @@
+import { REPOSITORY_URL } from '../brand/brand';
 import thirdParty from '../legal/thirdParty.json';
 import { homePath, onLinkClick, withBase } from './router';
 import { tm } from '../i18n/messages';
@@ -6,7 +7,7 @@ import { usedFor } from '../i18n/opText';
 import { T } from './T';
 
 /** The repository; Unsent's own source code. */
-export const SOURCE_URL = 'https://github.com/bowo-prasetyo/unsent';
+export const SOURCE_URL = REPOSITORY_URL;
 
 interface Component {
   name: string;

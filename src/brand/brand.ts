@@ -7,6 +7,8 @@
 
 export const BRAND_NAME = 'Unsent';
 export const TAGLINE = 'File tools that never upload';
+/** The source code: shown on the repository's social preview and the Licences page. */
+export const REPOSITORY_URL = 'https://github.com/bowo-prasetyo/unsent';
 
 /** Fixed brand colours, for artwork. The UI's light and dark themes live in src/ui/styles.css. */
 export const COLORS = {

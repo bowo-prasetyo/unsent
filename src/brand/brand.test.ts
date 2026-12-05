@@ -19,6 +19,19 @@ describe('brand assets', () => {
     expect(manifest.icons.some((i: { purpose?: string }) => i.purpose === 'maskable')).toBe(true);
   });
 
+  it('the social previews are PNGs of the sizes the sites expect, under GitHub’s 1 MB limit', () => {
+    for (const [path, width, height] of [
+      ['public/og-image.png', 1200, 630],
+      ['docs/brand/github-social-preview.png', 1280, 640],
+    ] as const) {
+      const png = readFileSync(new URL(`../../${path}`, import.meta.url));
+      expect(png.subarray(1, 4).toString('latin1'), path).toBe('PNG');
+      // IHDR: width and height, big-endian, right after the signature and chunk header.
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], path).toEqual([width, height]);
+      expect(png.length, path).toBeLessThan(1024 * 1024);
+    }
+  });
+
   it('the wordmark fits inside the lockup', () => {
     const [, ty, s] = LOCKUP.wordmarkTransform.match(/translate\([\d.]+ ([\d.]+)\) scale\(([\d.]+)\)/)!.map(Number);
     expect(ty).toBeGreaterThan(0);
