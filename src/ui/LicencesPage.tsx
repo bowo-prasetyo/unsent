@@ -52,7 +52,7 @@ export function LicencesPage() {
             text={tm('licences.lead', 'Unsent is free software under the {{licence}}. You can read, change and share its {{source}}. It is built on the open-source software below.')}
             p={{
               licence: (
-                <a href="https://www.mozilla.org/MPL/2.0/" rel="noopener">
+                <a href="https://www.mozilla.org/MPL/2.0/" rel="noopener" translate="no">
                   Mozilla Public License 2.0
                 </a>
               ),
@@ -73,9 +73,9 @@ export function LicencesPage() {
             <T
               text={tm('licences.fullTexts', 'The full licence texts are in {{notices}} (also {{markdown}} in the source code).')}
               p={{
-                notices: <a href={withBase('/third-party-notices.txt')}>third-party-notices.txt</a>,
+                notices: <a href={withBase('/third-party-notices.txt')} translate="no">third-party-notices.txt</a>,
                 markdown: (
-                  <a href={`${SOURCE_URL}/blob/main/THIRD_PARTY_NOTICES.md`} rel="noopener">
+                  <a href={`${SOURCE_URL}/blob/main/THIRD_PARTY_NOTICES.md`} rel="noopener" translate="no">
                     THIRD_PARTY_NOTICES.md
                   </a>
                 ),

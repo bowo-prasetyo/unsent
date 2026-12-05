@@ -82,7 +82,7 @@ test.describe('Excel', () => {
     await expect(outputs).toContainText('people - People.csv');
     await expect(outputs).toContainText('people - Notes 2024.csv');
     await expect(outputs).not.toContainText('Secret');
-    await expect(page.getByText('1 hidden sheet(s) were skipped.')).toBeVisible();
+    await expect(page.getByText('1 hidden sheet was skipped.')).toBeVisible();
   });
 
   test('file info describes a workbook', async ({ page }) => {

@@ -1,0 +1,2540 @@
+{
+  "modules": {
+    "pdf": {
+      "title": "PDF"
+    },
+    "image": {
+      "title": "Gambar"
+    },
+    "archive": {
+      "title": "Arsip"
+    },
+    "data": {
+      "title": "Data"
+    },
+    "file": {
+      "title": "Berkas"
+    }
+  },
+  "ops": {
+    "pdf": {
+      "merge": {
+        "title": "Gabungkan PDF",
+        "description": "Gabungkan beberapa PDF menjadi satu dokumen, sesuai urutan yang ditampilkan.",
+        "params": {
+          "fileName": {
+            "label": "Nama berkas keluaran"
+          }
+        }
+      },
+      "split": {
+        "title": "Pisahkan PDF",
+        "description": "Pisahkan PDF menjadi satu berkas per halaman, atau menjadi rentang halaman yang Anda pilih.",
+        "params": {
+          "mode": {
+            "label": "Pisahkan menjadi",
+            "options": {
+              "every": "Satu berkas per halaman",
+              "ranges": "Rentang khusus"
+            }
+          },
+          "pages": {
+            "label": "Rentang",
+            "help": "Setiap rentang yang dipisahkan koma menjadi satu berkas, mis. \"1-3, 4-6, 7-\".",
+            "placeholder": "mis. 1-3, 4-6"
+          }
+        }
+      },
+      "rotate": {
+        "title": "Putar halaman PDF",
+        "description": "Putar semua halaman, atau halaman terpilih, sebesar 90, 180, atau 270 derajat.",
+        "params": {
+          "angle": {
+            "label": "Putar",
+            "options": {
+              "90": "90° searah jarum jam",
+              "180": "180°",
+              "270": "90° berlawanan arah jarum jam"
+            }
+          },
+          "pages": {
+            "label": "Halaman",
+            "help": "Biarkan kosong untuk semua halaman, atau mis. \"1, 3-5\".",
+            "placeholder": "Semua halaman"
+          }
+        }
+      },
+      "reorder": {
+        "title": "Atur ulang atau ambil halaman",
+        "description": "Buat PDF baru dari halaman yang Anda cantumkan, sesuai urutan yang Anda cantumkan.",
+        "params": {
+          "pages": {
+            "label": "Urutan halaman baru",
+            "help": "mis. \"3, 1, 2\" atau \"last-1\" untuk membalik. Halaman yang tidak dicantumkan ditinggalkan.",
+            "placeholder": "mis. 3, 1, 2"
+          }
+        }
+      },
+      "delete-pages": {
+        "title": "Hapus halaman PDF",
+        "description": "Hapus halaman yang Anda cantumkan dan pertahankan sisanya.",
+        "params": {
+          "pages": {
+            "label": "Halaman yang dihapus",
+            "help": "mis. \"2, 5-7\" atau \"last\".",
+            "placeholder": "mis. 2, 5-7"
+          }
+        }
+      },
+      "from-images": {
+        "title": "Gambar ke PDF",
+        "description": "Ubah foto, pindaian, dan tangkapan layar menjadi satu PDF, satu halaman per gambar, sesuai urutan yang ditampilkan.",
+        "params": {
+          "pageSize": {
+            "label": "Ukuran halaman",
+            "help": "Gambar diskalakan agar muat di halaman dan diletakkan di tengah.",
+            "options": {
+              "a4": "A4",
+              "letter": "US Letter",
+              "image": "Sama dengan setiap gambar"
+            }
+          },
+          "orientation": {
+            "label": "Orientasi",
+            "options": {
+              "auto": "Sesuai setiap gambar",
+              "portrait": "Potret",
+              "landscape": "Lanskap"
+            }
+          },
+          "margin": {
+            "label": "Margin",
+            "options": {
+              "none": "Tidak ada",
+              "small": "Kecil (10 mm)",
+              "large": "Besar (20 mm)"
+            }
+          },
+          "fileName": {
+            "label": "Nama berkas keluaran"
+          }
+        }
+      },
+      "combine": {
+        "title": "Satukan menjadi satu PDF",
+        "description": "Satukan PDF dan gambar dalam satu PDF, sesuai urutan yang ditampilkan. Halaman PDF dipertahankan apa adanya; setiap gambar menjadi satu halaman.",
+        "params": {
+          "pageSize": {
+            "label": "Ukuran halaman",
+            "help": "Gambar diskalakan agar muat di halaman dan diletakkan di tengah.",
+            "options": {
+              "pdf": "Sama dengan PDF pertama",
+              "a4": "A4",
+              "letter": "US Letter",
+              "image": "Sama dengan setiap gambar"
+            }
+          },
+          "orientation": {
+            "label": "Orientasi",
+            "options": {
+              "auto": "Sesuai setiap gambar",
+              "portrait": "Potret",
+              "landscape": "Lanskap"
+            }
+          },
+          "margin": {
+            "label": "Margin",
+            "options": {
+              "none": "Tidak ada",
+              "small": "Kecil (10 mm)",
+              "large": "Besar (20 mm)"
+            }
+          },
+          "fileName": {
+            "label": "Nama berkas keluaran"
+          }
+        }
+      }
+    },
+    "image": {
+      "resize": {
+        "title": "Ubah ukuran gambar",
+        "description": "Skalakan gambar agar muat, menutupi, atau mengisi suatu ukuran. Biarkan satu sisi 0 untuk mempertahankan rasio aspek.",
+        "params": {
+          "width": {
+            "label": "Lebar",
+            "help": "0 = otomatis",
+            "unit": "px"
+          },
+          "height": {
+            "label": "Tinggi",
+            "help": "0 = otomatis",
+            "unit": "px"
+          },
+          "fit": {
+            "label": "Penyesuaian",
+            "options": {
+              "contain": "Muat di dalam (pertahankan rasio aspek)",
+              "cover": "Tutupi dan pangkas bagian tengah",
+              "fill": "Regangkan ke ukuran persis"
+            }
+          },
+          "enlarge": {
+            "label": "Izinkan memperbesar gambar yang lebih kecil"
+          },
+          "quality": {
+            "label": "Kualitas",
+            "help": "Semakin tinggi, semakin baik kualitasnya dan semakin besar berkasnya. Diabaikan untuk PNG.",
+            "unit": "%"
+          },
+          "metadata": {
+            "label": "Metadata",
+            "help": "EXIF (kamera, tanggal, lokasi GPS) dan profil warna. Hapus sebelum membagikan foto secara publik.",
+            "options": {
+              "keep": "Pertahankan jika memungkinkan",
+              "strip": "Hapus"
+            }
+          },
+          "encoder": {
+            "label": "Encoder",
+            "help": "Terkecil memakai MozJPEG dan OxiPNG: JPEG sekitar sepertiga lebih kecil, PNG sekitar 40% lebih kecil, tetapi lebih lambat.",
+            "options": {
+              "browser": "Cepat",
+              "wasm": "Berkas terkecil"
+            }
+          }
+        }
+      },
+      "convert": {
+        "title": "Konversi gambar",
+        "description": "Konversi antara PNG, JPEG, WebP, dan AVIF. Juga membaca GIF dan BMP.",
+        "params": {
+          "format": {
+            "label": "Ubah menjadi",
+            "options": {
+              "webp": "WebP",
+              "jpeg": "JPEG",
+              "png": "PNG",
+              "avif": "AVIF (terkecil, lebih lambat)"
+            }
+          },
+          "quality": {
+            "label": "Kualitas",
+            "help": "Semakin tinggi, semakin baik kualitasnya dan semakin besar berkasnya. Diabaikan untuk PNG.",
+            "unit": "%"
+          },
+          "background": {
+            "label": "Latar belakang",
+            "help": "Mengisi area transparan saat menyimpan sebagai JPEG."
+          },
+          "metadata": {
+            "label": "Metadata",
+            "help": "EXIF (kamera, tanggal, lokasi GPS) dan profil warna. Hapus sebelum membagikan foto secara publik.",
+            "options": {
+              "keep": "Pertahankan jika memungkinkan",
+              "strip": "Hapus"
+            }
+          },
+          "encoder": {
+            "label": "Encoder",
+            "help": "Terkecil memakai MozJPEG dan OxiPNG: JPEG sekitar sepertiga lebih kecil, PNG sekitar 40% lebih kecil, tetapi lebih lambat.",
+            "options": {
+              "browser": "Cepat",
+              "wasm": "Berkas terkecil"
+            }
+          }
+        }
+      },
+      "compress": {
+        "title": "Kompres gambar",
+        "description": "Perkecil gambar dengan mengodekan ulang pada kualitas lebih rendah. Gambar yang sudah terkompresi dengan baik dipertahankan apa adanya, kecuali metadatanya harus dihapus.",
+        "params": {
+          "format": {
+            "label": "Format keluaran",
+            "options": {
+              "same": "Sama dengan masukan",
+              "webp": "WebP",
+              "jpeg": "JPEG",
+              "png": "PNG",
+              "avif": "AVIF (terkecil, lebih lambat)"
+            }
+          },
+          "quality": {
+            "label": "Kualitas",
+            "help": "Semakin tinggi, semakin baik kualitasnya dan semakin besar berkasnya. Diabaikan untuk PNG.",
+            "unit": "%"
+          },
+          "background": {
+            "label": "Latar belakang",
+            "help": "Mengisi area transparan saat menyimpan sebagai JPEG."
+          },
+          "metadata": {
+            "label": "Metadata",
+            "help": "EXIF (kamera, tanggal, lokasi GPS) dan profil warna. Hapus sebelum membagikan foto secara publik.",
+            "options": {
+              "keep": "Pertahankan jika memungkinkan",
+              "strip": "Hapus"
+            }
+          },
+          "encoder": {
+            "label": "Encoder",
+            "help": "Terkecil memakai MozJPEG dan OxiPNG: JPEG sekitar sepertiga lebih kecil, PNG sekitar 40% lebih kecil, tetapi lebih lambat.",
+            "options": {
+              "browser": "Cepat",
+              "wasm": "Berkas terkecil"
+            }
+          }
+        }
+      },
+      "strip-metadata": {
+        "title": "Hapus metadata foto",
+        "description": "Hapus lokasi GPS, detail kamera, dan data tersembunyi lainnya dari gambar JPEG, PNG, dan WebP tanpa mengompres ulang: gambarnya tetap sama persis.",
+        "params": {
+          "keepOrientation": {
+            "label": "Pertahankan orientasi",
+            "help": "Foto ponsel sering bergantung padanya agar tampil tegak. Hanya nilai ini yang dipertahankan."
+          },
+          "keepColorProfile": {
+            "label": "Pertahankan profil warna",
+            "help": "Menghapusnya dapat mengubah tampilan warna. Profil ini tidak berisi data pribadi."
+          }
+        }
+      }
+    },
+    "archive": {
+      "create": {
+        "title": "Buat ZIP",
+        "description": "Masukkan berkas apa pun ke dalam satu arsip ZIP. Mempertahankan jalur folder dan tanggal modifikasi.",
+        "params": {
+          "fileName": {
+            "label": "Nama arsip"
+          },
+          "level": {
+            "label": "Kompresi",
+            "help": "Foto dan video sudah terkompresi; \"Otomatis\" menyimpannya apa adanya dan mengompres sisanya.",
+            "options": {
+              "auto": "Otomatis (disarankan)",
+              "max": "Berkas terkecil (lebih lambat)",
+              "store": "Tanpa kompresi (tercepat)"
+            }
+          }
+        }
+      },
+      "extract": {
+        "title": "Ekstrak ZIP",
+        "description": "Buka arsip ZIP. Jalur yang tidak aman dinetralkan dan dugaan bom zip ditolak.",
+        "params": {
+          "folders": {
+            "label": "Folder",
+            "options": {
+              "keep": "Pertahankan jalur folder",
+              "flatten": "Ratakan (hanya nama berkas)"
+            }
+          },
+          "skipSystem": {
+            "label": "Lewati berkas sistem (__MACOSX, .DS_Store, Thumbs.db)"
+          }
+        }
+      },
+      "inspect": {
+        "title": "Daftar isi ZIP",
+        "description": "Lihat setiap berkas dalam ZIP (ukuran, tanggal, kompresi, checksum) tanpa mengekstraknya.",
+        "params": {
+          "format": {
+            "label": "Format laporan",
+            "options": {
+              "csv": "CSV (terbuka di Excel, Sheets)",
+              "json": "JSON"
+            }
+          }
+        }
+      }
+    },
+    "data": {
+      "convert": {
+        "title": "Konversi berkas data",
+        "description": "Konversi antara Excel (XLSX), CSV, JSON, XML, dan YAML, atau format ulang berkas. Mempertahankan kode pos, ID, dan harga persis seperti tertulis.",
+        "params": {
+          "to": {
+            "label": "Ubah menjadi",
+            "options": {
+              "json": "JSON",
+              "csv": "CSV",
+              "xml": "XML",
+              "yaml": "YAML",
+              "xlsx": "Excel (XLSX)"
+            }
+          },
+          "sheet": {
+            "label": "Lembar",
+            "help": "Nama atau nomor lembar. Biarkan kosong untuk lembar pertama yang terlihat.",
+            "placeholder": "Lembar pertama"
+          },
+          "header": {
+            "label": "Baris pertama adalah header",
+            "help": "Nama header menjadi kunci JSON, atau baris pertama yang tebal dan dibekukan di Excel."
+          },
+          "detectTypes": {
+            "label": "Deteksi angka dan true/false",
+            "help": "Hanya nilai yang terbaca kembali sama persis yang dikonversi, jadi \"00123\" tetap teks."
+          },
+          "nest": {
+            "label": "Ubah kolom bertitik menjadi objek bersarang",
+            "help": "\"address.city\" menjadi {\"address\": {\"city\": …}}."
+          },
+          "indent": {
+            "label": "Indentasi",
+            "options": {
+              "2": "2 spasi",
+              "4": "4 spasi",
+              "tab": "Tab",
+              "min": "Diperkecil (satu baris)"
+            }
+          },
+          "delimiter": {
+            "label": "Pemisah CSV",
+            "options": {
+              "_2c": "Koma (,)",
+              "_3b": "Titik koma (;) — Excel di banyak lokal Eropa",
+              "tab": "Tab",
+              "_7c": "Pipa (|)"
+            }
+          },
+          "excelBom": {
+            "label": "Pengodean ramah Excel (UTF-8 BOM)"
+          },
+          "xmlRoot": {
+            "label": "Nama elemen akar"
+          }
+        }
+      },
+      "split-sheets": {
+        "title": "Lembar Excel ke CSV",
+        "description": "Simpan setiap lembar buku kerja Excel sebagai berkas CSV atau JSON tersendiri. Tanggal keluar sebagai tanggal ISO dan nilai mempertahankan presisi Excel.",
+        "params": {
+          "format": {
+            "label": "Simpan setiap lembar sebagai",
+            "options": {
+              "csv": "CSV",
+              "json": "JSON"
+            }
+          },
+          "delimiter": {
+            "label": "Pemisah CSV",
+            "options": {
+              "_2c": "Koma (,)",
+              "_3b": "Titik koma (;)",
+              "tab": "Tab"
+            }
+          },
+          "header": {
+            "label": "Baris pertama adalah header"
+          },
+          "hidden": {
+            "label": "Sertakan lembar tersembunyi"
+          }
+        }
+      },
+      "combine-workbook": {
+        "title": "Satukan menjadi satu buku kerja Excel",
+        "description": "Satukan beberapa berkas CSV, JSON, XML, YAML, atau Excel ke dalam satu buku kerja Excel, satu lembar per berkas, dengan header tebal dan dibekukan.",
+        "params": {
+          "fileName": {
+            "label": "Nama buku kerja"
+          },
+          "header": {
+            "label": "Baris pertama adalah header"
+          },
+          "detectTypes": {
+            "label": "Deteksi angka dan true/false",
+            "help": "Angka menjadi angka Excel sungguhan; \"00123\" tetap teks."
+          }
+        }
+      }
+    },
+    "file": {
+      "rename": {
+        "title": "Ganti nama massal",
+        "description": "Ganti nama banyak berkas sekaligus dengan pola, penomoran, tanggal, cari-dan-ganti, serta perubahan huruf besar/kecil.",
+        "params": {
+          "pattern": {
+            "label": "Pola nama baru",
+            "help": "Token: {name} {ext} {n} {n:3} {date} {time} {type}",
+            "placeholder": "mis. liburan-{n:3}.{ext}"
+          },
+          "find": {
+            "label": "Cari (di {name})",
+            "placeholder": "Opsional"
+          },
+          "replace": {
+            "label": "Ganti dengan"
+          },
+          "regex": {
+            "label": "Pencarian berupa ekspresi reguler"
+          },
+          "caseMode": {
+            "label": "Huruf besar/kecil",
+            "options": {
+              "keep": "Biarkan apa adanya",
+              "lower": "huruf kecil",
+              "upper": "HURUF BESAR",
+              "slug": "slug-aman-web"
+            }
+          },
+          "start": {
+            "label": "Nomor awal"
+          }
+        }
+      },
+      "hash": {
+        "title": "Checksum (hash)",
+        "description": "Hitung checksum SHA-256, SHA-1, MD5, atau CRC-32, atau periksa unduhan terhadap nilai yang dipublikasikan.",
+        "params": {
+          "algorithm": {
+            "label": "Algoritme",
+            "options": {
+              "sha256": "SHA-256",
+              "sha512": "SHA-512",
+              "sha384": "SHA-384",
+              "sha1": "SHA-1",
+              "md5": "MD5 (lama, untuk memeriksa unduhan)",
+              "crc32": "CRC-32"
+            }
+          },
+          "format": {
+            "label": "Keluaran",
+            "options": {
+              "sums": "Berkas checksum (berfungsi dengan sha256sum -c)",
+              "csv": "CSV (terbuka di Excel, Sheets)",
+              "json": "JSON"
+            }
+          },
+          "expected": {
+            "label": "Checksum yang diharapkan (opsional)",
+            "placeholder": "Tempel untuk memverifikasi unduhan"
+          }
+        }
+      },
+      "info": {
+        "title": "Info berkas",
+        "description": "Lihat berkas yang sebenarnya: jenis asli, ukuran, tanggal, dimensi gambar, detail PDF, data kamera, dan apakah foto mengungkap lokasi GPS.",
+        "params": {
+          "format": {
+            "label": "Format laporan",
+            "options": {
+              "csv": "CSV (terbuka di Excel, Sheets)",
+              "json": "JSON"
+            }
+          }
+        }
+      }
+    }
+  },
+  "landings": {
+    "merge-pdf": {
+      "title": "Gabungkan berkas PDF",
+      "description": "Gabungkan PDF menjadi satu dokumen di peramban Anda. Gratis, privat, dan tanpa mengunggah: atur urutan dengan tanda panah, dan pertahankan judul serta penulis dokumen pertama.",
+      "inputLabel": "berkas PDF",
+      "highlights": {
+        "0": "Atur berkas dalam urutan apa pun dengan tanda panah sebelum digabungkan.",
+        "1": "Mempertahankan judul, penulis, kata kunci, dan tanggal dokumen pertama.",
+        "2": "Memberi tahu Anda jika bookmark atau kolom formulir tidak akan terbawa."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya menggabungkan PDF yang dilindungi kata sandi?",
+          "a": "Belum. Hapus kata sandinya terlebih dahulu; alat ini memberi tahu berkas mana yang dilindungi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "split-pdf": {
+      "title": "Pisahkan PDF",
+      "description": "Pisahkan PDF menjadi halaman tunggal atau rentang khusus di peramban Anda: lihat setiap halaman dan klik tempat memisahkannya. Gratis, tanpa unggahan, tanpa tanda air. Pisahkan banyak PDF sekaligus.",
+      "inputLabel": "berkas PDF",
+      "highlights": {
+        "0": "Lihat setiap halaman dan klik di antara dua halaman untuk memisahkan di sana.",
+        "1": "Satu berkas per halaman, atau rentang seperti \"1-3, 4-6, 7-\".",
+        "2": "Setiap bagian mempertahankan judul dan penulis aslinya.",
+        "3": "Unduh semua bagian sebagai satu ZIP."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bagaimana cara menulis rentang halaman?",
+          "a": "Pisahkan rentang dengan koma: \"1-3, 7\" atau \"5-\" untuk halaman 5 sampai akhir. \"last\" berarti halaman terakhir."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "rotate-pdf": {
+      "title": "Putar halaman PDF",
+      "description": "Putar semua atau sebagian halaman PDF sebesar 90°, 180°, atau 270° di peramban Anda. Gratis dan privat. Formulir dan bookmark dipertahankan karena berkas diedit langsung.",
+      "inputLabel": "berkas PDF",
+      "highlights": {
+        "0": "Putar setiap halaman, atau klik halaman yang ingin diputar dan lihat hasilnya sebelum menyimpan.",
+        "1": "Mengedit berkas secara langsung, sehingga formulir, bookmark, dan tautan tetap utuh."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "reorder-pdf-pages": {
+      "title": "Atur ulang atau ambil halaman PDF",
+      "description": "Susun ulang halaman PDF atau ambil yang Anda perlukan, di peramban Anda: seret gambar mini halaman, atau ketik urutan seperti \"3, 1, 2\". Gratis, privat, tanpa unggahan.",
+      "inputLabel": "berkas PDF",
+      "highlights": {
+        "0": "Seret halaman ke urutannya, atau pindahkan dengan tanda panah.",
+        "1": "Tinggalkan halaman untuk mengambil yang Anda perlukan saja, dan tambahkan kembali kapan saja.",
+        "2": "Atau ketik urutannya: \"last-1\" membalik seluruh dokumen."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bagaimana cara mengambil beberapa halaman?",
+          "a": "Tinggalkan halaman yang tidak Anda inginkan (× di bawah halaman), atau ketik hanya halaman yang Anda inginkan, misalnya \"2, 5-7\". PDF baru hanya berisi halaman tersebut."
+        }
+      }
+    },
+    "delete-pdf-pages": {
+      "title": "Hapus halaman dari PDF",
+      "description": "Hapus halaman dari PDF di peramban Anda: klik halaman yang ingin dihapus dan pertahankan sisanya, termasuk formulir dan bookmark. Gratis, privat, tanpa unggahan.",
+      "inputLabel": "berkas PDF",
+      "highlights": {
+        "0": "Klik halaman yang ingin dihapus, atau ketik, mis. \"2, 5-7\" atau \"last\".",
+        "1": "Mengedit berkas secara langsung, sehingga semua yang lain tetap seperti semula."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "images-to-pdf": {
+      "title": "Gambar ke PDF",
+      "description": "Ubah foto, pindaian, dan tangkapan layar menjadi satu PDF di peramban Anda: JPG, PNG, HEIC iPhone, WebP, AVIF, GIF, atau BMP. Gratis, privat, tanpa unggahan. Ukuran A4, Letter, atau ukuran gambar.",
+      "inputLabel": "gambar",
+      "highlights": {
+        "0": "Satu halaman per gambar, sesuai urutan yang ditampilkan. Atur urutan dengan tanda panah.",
+        "1": "Berkas JPG dan PNG dimasukkan tanpa diubah, sehingga foto mempertahankan kualitas penuhnya.",
+        "2": "Foto ponsel yang diambil menyamping keluar dalam posisi tegak.",
+        "3": "A4, US Letter, atau halaman seukuran setiap gambar, dengan margin opsional."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah foto saya dikompresi?",
+          "a": "Berkas JPG dan PNG disalin ke dalam PDF persis apa adanya. HEIC, WebP, AVIF, GIF, dan BMP harus dikonversi karena PDF tidak dapat memuatnya: menjadi PNG jika memiliki transparansi, selain itu menjadi JPG berkualitas tinggi."
+        },
+        "2": {
+          "q": "Bisakah saya membuat satu PDF per gambar?",
+          "a": "Alat ini membuat satu PDF dari semua gambar. Untuk mendapatkan berkas terpisah, jalankan pada satu gambar setiap kali, atau pisahkan PDF-nya setelah itu dengan Pisahkan PDF."
+        },
+        "3": {
+          "q": "Bagaimana dengan GIF animasi?",
+          "a": "Hanya bingkai pertama yang digunakan."
+        }
+      }
+    },
+    "jpg-to-pdf": {
+      "title": "JPG ke PDF",
+      "description": "Konversi foto dan pindaian JPG ke PDF di peramban Anda, tanpa mengunggahnya. Foto disematkan tanpa diubah dengan kualitas penuh, dan foto ponsel yang menyamping keluar tegak.",
+      "inputLabel": "gambar JPG",
+      "highlights": {
+        "0": "JPG Anda disematkan byte demi byte: tanpa kompresi ulang, tanpa penurunan kualitas.",
+        "1": "Satukan banyak foto menjadi satu PDF, satu halaman per foto.",
+        "2": "Halaman menyesuaikan A4 atau US Letter, atau mengikuti setiap foto."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah PDF-nya akan jauh lebih besar daripada foto saya?",
+          "a": "Tidak. Karena JPG disalin apa adanya, PDF-nya kira-kira sebesar gabungan foto-foto tersebut. Untuk memperkecilnya, kompres atau ubah ukuran foto terlebih dahulu dan tambahkan “Gambar ke PDF” sebagai langkah berikutnya."
+        }
+      }
+    },
+    "png-to-pdf": {
+      "title": "PNG ke PDF",
+      "description": "Konversi tangkapan layar dan grafik PNG ke PDF di peramban Anda. Gratis, privat, tanpa unggahan. Transparansi dipertahankan, dan banyak PNG menjadi satu PDF, satu halaman per berkas.",
+      "inputLabel": "gambar PNG",
+      "highlights": {
+        "0": "PNG disematkan tanpa kehilangan kualitas, beserta transparansinya.",
+        "1": "Pilih A4, US Letter, atau halaman seukuran setiap tangkapan layar."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "heic-to-pdf": {
+      "title": "HEIC ke PDF",
+      "description": "Ubah foto HEIC iPhone menjadi PDF di peramban Anda, tanpa mengunggahnya. Foto keluar tegak, satu per halaman, pada A4, Letter, atau halaman seukuran setiap foto.",
+      "inputLabel": "foto HEIC",
+      "highlights": {
+        "0": "Membaca foto iPhone (HEIC/HEIF) dengan dekoder bawaan peramban Anda: Safari, serta Chrome atau Edge di sebagian besar perangkat Mac, Windows, dan Android.",
+        "1": "Satu halaman per foto, sesuai urutan yang ditampilkan, dalam posisi tegak.",
+        "2": "Detail kamera dan lokasi GPS tidak terbawa ke dalam PDF."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Peramban mana yang dapat membuka foto HEIC?",
+          "a": "Foto HEIC didekode oleh dekoder bawaan peramban Anda, di perangkat Anda: Safari, serta Chrome atau Edge di sebagian besar perangkat Mac, Windows, dan Android. Firefox belum bisa. Jika peramban Anda tidak bisa, halaman ini memberi tahu begitu Anda menambahkan foto. Di iPhone Anda juga dapat mengambil foto sebagai JPEG: Pengaturan → Kamera → Format → Paling Kompatibel."
+        },
+        "2": {
+          "q": "Mengapa foto saya dikonversi?",
+          "a": "PDF tidak dapat memuat gambar HEIC, sehingga setiap foto disematkan sebagai JPG berkualitas tinggi."
+        }
+      }
+    },
+    "combine-pdf-and-images": {
+      "title": "Satukan PDF dan gambar menjadi satu PDF",
+      "description": "Satukan PDF, pindaian, dan foto dalam satu PDF, sesuai urutan pilihan Anda, langsung di peramban Anda. Gratis dan privat: tidak ada yang diunggah. Halaman PDF tetap apa adanya.",
+      "inputLabel": "PDF dan gambar",
+      "highlights": {
+        "0": "Campurkan PDF dengan JPG, PNG, HEIC iPhone, dan gambar lain; atur urutan dengan tanda panah.",
+        "1": "Halaman PDF disalin tanpa diubah. Setiap gambar menjadi satu halaman, dalam posisi tegak.",
+        "2": "Halaman gambar mengikuti ukuran PDF pertama, atau pilih A4, US Letter, atau ukuran gambar.",
+        "3": "Mempertahankan judul dan penulis PDF pertama."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bagaimana cara menambahkan halaman pindaian ke PDF?",
+          "a": "Letakkan PDF dan pindaiannya (foto atau gambar) bersamaan, atur urutannya dengan tanda panah, lalu tekan Proses."
+        },
+        "2": {
+          "q": "Apakah gambar dikompresi?",
+          "a": "Gambar JPG dan PNG disematkan persis apa adanya. HEIC, WebP, AVIF, GIF, dan BMP dikonversi karena PDF tidak dapat memuatnya."
+        }
+      }
+    },
+    "resize-images": {
+      "title": "Ubah ukuran gambar",
+      "description": "Ubah ukuran gambar JPG, PNG, dan WebP ke ukuran apa pun di peramban Anda: muat, pangkas, atau regangkan. Gratis dan privat. Ubah ukuran ratusan foto sekaligus.",
+      "inputLabel": "gambar",
+      "highlights": {
+        "0": "Muat di dalam kotak, tutupi dan pangkas bagian tengah, atau regangkan ke ukuran persis.",
+        "1": "Atur satu sisi ke 0 untuk mempertahankan rasio aspek.",
+        "2": "Gambar kecil tidak pernah diperbesar kecuali Anda memintanya. EXIF JPEG dan profil warna dipertahankan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "compress-images": {
+      "title": "Kompres gambar",
+      "description": "Perkecil gambar JPG, PNG, dan WebP di peramban Anda dengan MozJPEG, OxiPNG, dan libwebp. Tanpa unggahan. Jika mau, beralih ke WebP atau AVIF dan hapus lokasi.",
+      "inputLabel": "gambar",
+      "highlights": {
+        "0": "Gambar yang sudah terkompresi dengan baik dipertahankan apa adanya alih-alih membesar (kecuali Anda menghapus metadata, yang memerlukan pengodean ulang).",
+        "1": "Memakai encoder sumber terbuka (MozJPEG, OxiPNG, libwebp) yang menghasilkan berkas lebih kecil daripada encoder bawaan peramban.",
+        "2": "Beralih ke WebP atau AVIF untuk berkas terkecil.",
+        "3": "Hapus metadata EXIF, termasuk lokasi GPS, sambil mengompres."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "convert-images": {
+      "title": "Konversi gambar",
+      "description": "Konversi gambar antara PNG, JPG, WebP, dan AVIF di peramban Anda. Juga membaca GIF dan BMP. Gratis, privat, dan cepat untuk ratusan berkas sekaligus.",
+      "inputLabel": "gambar",
+      "highlights": {
+        "0": "Tulis PNG, JPG, WebP, atau AVIF; baca juga GIF dan BMP.",
+        "1": "Pilih kualitas dan warna latar belakang untuk transparansi."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "remove-photo-metadata": {
+      "title": "Hapus EXIF dan lokasi GPS dari foto",
+      "description": "Hapus lokasi GPS, detail kamera, dan data tersembunyi lainnya dari gambar JPEG, PNG, dan WebP tanpa mengompres ulang. Di peramban Anda; tidak ada yang diunggah.",
+      "inputLabel": "foto",
+      "highlights": {
+        "0": "Tanpa kehilangan kualitas: data gambar disalin byte demi byte, sehingga kualitasnya sama persis.",
+        "1": "Menghapus EXIF (GPS, kamera, tanggal, gambar mini), XMP, IPTC, dan komentar.",
+        "2": "Mempertahankan orientasi agar foto tetap tegak, dan profil warna agar warna tetap tepat; keduanya juga dapat dihapus."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa bedanya dengan mengompres menggunakan “Metadata: Hapus”?",
+          "a": "Mengompres akan mengodekan ulang gambar, yang mengubah pikselnya. Alat ini hanya menghapus metadata, sehingga gambarnya sendiri tidak tersentuh."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "png-to-jpg": {
+      "title": "Konverter PNG ke JPG",
+      "description": "Konversi gambar PNG ke JPG di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar PNG",
+      "highlights": {
+        "0": "JPG tidak memiliki transparansi, jadi area transparan diisi dengan warna latar belakang (putih secara bawaan).",
+        "1": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi PNG ke JPG menurunkan kualitas?",
+          "a": "JPG adalah format lossy. Pada kualitas bawaan 80% perbedaannya jarang terlihat; naikkan untuk ketepatan maksimum."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "png-to-avif": {
+      "title": "Konverter PNG ke AVIF",
+      "description": "Konversi gambar PNG ke AVIF di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar PNG",
+      "highlights": {
+        "0": "AVIF biasanya yang terkecil dari semuanya pada kualitas serupa, dan mempertahankan transparansi. Pengodean memerlukan beberapa detik per foto.",
+        "1": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi PNG ke AVIF menurunkan kualitas?",
+          "a": "AVIF adalah format lossy. Pada kualitas bawaan 80% perbedaannya jarang terlihat; naikkan untuk ketepatan maksimum."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "jpg-to-avif": {
+      "title": "Konverter JPG ke AVIF",
+      "description": "Konversi gambar JPG ke AVIF di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar JPG",
+      "highlights": {
+        "0": "AVIF biasanya yang terkecil dari semuanya pada kualitas serupa, dan mempertahankan transparansi. Pengodean memerlukan beberapa detik per foto.",
+        "1": "Foto ditegakkan menggunakan orientasi EXIF-nya. Metadata kamera tidak terbawa ke format baru.",
+        "2": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi JPG ke AVIF menurunkan kualitas?",
+          "a": "AVIF adalah format lossy. Pada kualitas bawaan 80% perbedaannya jarang terlihat; naikkan untuk ketepatan maksimum."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "jpg-to-png": {
+      "title": "Konverter JPG ke PNG",
+      "description": "Konversi gambar JPG ke PNG di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar JPG",
+      "highlights": {
+        "0": "PNG bersifat lossless: tidak ada lagi kualitas yang hilang, tetapi berkasnya biasanya lebih besar daripada JPG atau WebP.",
+        "1": "Foto ditegakkan menggunakan orientasi EXIF-nya. Metadata kamera tidak terbawa ke format baru.",
+        "2": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi JPG ke PNG menurunkan kualitas?",
+          "a": "Konversi ke PNG tidak menambah kehilangan. Kualitas yang sudah hilang pada berkas asli tetap hilang."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "png-to-webp": {
+      "title": "Konverter PNG ke WebP",
+      "description": "Konversi gambar PNG ke WebP di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar PNG",
+      "highlights": {
+        "0": "WebP biasanya 25–35% lebih kecil daripada JPG pada kualitas serupa, dan mempertahankan transparansi.",
+        "1": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi PNG ke WebP menurunkan kualitas?",
+          "a": "WebP adalah format lossy. Pada kualitas bawaan 80% perbedaannya jarang terlihat; naikkan untuk ketepatan maksimum."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "jpg-to-webp": {
+      "title": "Konverter JPG ke WebP",
+      "description": "Konversi gambar JPG ke WebP di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar JPG",
+      "highlights": {
+        "0": "WebP biasanya 25–35% lebih kecil daripada JPG pada kualitas serupa, dan mempertahankan transparansi.",
+        "1": "Foto ditegakkan menggunakan orientasi EXIF-nya. Metadata kamera tidak terbawa ke format baru.",
+        "2": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi JPG ke WebP menurunkan kualitas?",
+          "a": "WebP adalah format lossy. Pada kualitas bawaan 80% perbedaannya jarang terlihat; naikkan untuk ketepatan maksimum."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "webp-to-png": {
+      "title": "Konverter WebP ke PNG",
+      "description": "Konversi gambar WebP ke PNG di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar WebP",
+      "highlights": {
+        "0": "PNG bersifat lossless: tidak ada lagi kualitas yang hilang, tetapi berkasnya biasanya lebih besar daripada JPG atau WebP.",
+        "1": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi WebP ke PNG menurunkan kualitas?",
+          "a": "Konversi ke PNG tidak menambah kehilangan. Kualitas yang sudah hilang pada berkas asli tetap hilang."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "webp-to-jpg": {
+      "title": "Konverter WebP ke JPG",
+      "description": "Konversi gambar WebP ke JPG di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar WebP",
+      "highlights": {
+        "0": "JPG tidak memiliki transparansi, jadi area transparan diisi dengan warna latar belakang (putih secara bawaan).",
+        "1": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi WebP ke JPG menurunkan kualitas?",
+          "a": "JPG adalah format lossy. Pada kualitas bawaan 80% perbedaannya jarang terlihat; naikkan untuk ketepatan maksimum."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "avif-to-jpg": {
+      "title": "Konverter AVIF ke JPG",
+      "description": "Konversi gambar AVIF ke JPG di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar AVIF",
+      "highlights": {
+        "0": "JPG tidak memiliki transparansi, jadi area transparan diisi dengan warna latar belakang (putih secara bawaan).",
+        "1": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi AVIF ke JPG menurunkan kualitas?",
+          "a": "JPG adalah format lossy. Pada kualitas bawaan 80% perbedaannya jarang terlihat; naikkan untuk ketepatan maksimum."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "avif-to-png": {
+      "title": "Konverter AVIF ke PNG",
+      "description": "Konversi gambar AVIF ke PNG di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar AVIF",
+      "highlights": {
+        "0": "PNG bersifat lossless: tidak ada lagi kualitas yang hilang, tetapi berkasnya biasanya lebih besar daripada JPG atau WebP.",
+        "1": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi AVIF ke PNG menurunkan kualitas?",
+          "a": "Konversi ke PNG tidak menambah kehilangan. Kualitas yang sudah hilang pada berkas asli tetap hilang."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "gif-to-png": {
+      "title": "Konverter GIF ke PNG",
+      "description": "Konversi gambar GIF ke PNG di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar GIF",
+      "highlights": {
+        "0": "PNG bersifat lossless: tidak ada lagi kualitas yang hilang, tetapi berkasnya biasanya lebih besar daripada JPG atau WebP.",
+        "1": "GIF animasi dikonversi menggunakan bingkai pertamanya.",
+        "2": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi GIF ke PNG menurunkan kualitas?",
+          "a": "Konversi ke PNG tidak menambah kehilangan. Kualitas yang sudah hilang pada berkas asli tetap hilang."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "bmp-to-png": {
+      "title": "Konverter BMP ke PNG",
+      "description": "Konversi gambar BMP ke PNG di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar BMP",
+      "highlights": {
+        "0": "PNG bersifat lossless: tidak ada lagi kualitas yang hilang, tetapi berkasnya biasanya lebih besar daripada JPG atau WebP.",
+        "1": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi BMP ke PNG menurunkan kualitas?",
+          "a": "Konversi ke PNG tidak menambah kehilangan. Kualitas yang sudah hilang pada berkas asli tetap hilang."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "heic-to-jpg": {
+      "title": "Konverter HEIC ke JPG",
+      "description": "Konversi gambar HEIC ke JPG di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar HEIC",
+      "highlights": {
+        "0": "JPG tidak memiliki transparansi, jadi area transparan diisi dengan warna latar belakang (putih secara bawaan).",
+        "1": "Membaca foto iPhone (HEIC/HEIF) dengan dekoder bawaan peramban Anda: Safari, serta Chrome atau Edge di sebagian besar perangkat Mac, Windows, dan Android.",
+        "2": "Foto keluar dalam posisi tegak. Detail kamera dan lokasi GPS tidak terbawa.",
+        "3": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi HEIC ke JPG menurunkan kualitas?",
+          "a": "JPG adalah format lossy. Pada kualitas bawaan 80% perbedaannya jarang terlihat; naikkan untuk ketepatan maksimum."
+        },
+        "2": {
+          "q": "Peramban mana yang dapat membuka foto HEIC?",
+          "a": "Foto HEIC didekode oleh dekoder bawaan peramban Anda, di perangkat Anda: Safari, serta Chrome atau Edge di sebagian besar perangkat Mac, Windows, dan Android. Firefox belum bisa. Jika peramban Anda tidak bisa, halaman ini memberi tahu begitu Anda menambahkan foto. Di iPhone Anda juga dapat mengambil foto sebagai JPEG: Pengaturan → Kamera → Format → Paling Kompatibel."
+        },
+        "3": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "heic-to-png": {
+      "title": "Konverter HEIC ke PNG",
+      "description": "Konversi gambar HEIC ke PNG di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar HEIC",
+      "highlights": {
+        "0": "PNG bersifat lossless: tidak ada lagi kualitas yang hilang, tetapi berkasnya biasanya lebih besar daripada JPG atau WebP.",
+        "1": "Membaca foto iPhone (HEIC/HEIF) dengan dekoder bawaan peramban Anda: Safari, serta Chrome atau Edge di sebagian besar perangkat Mac, Windows, dan Android.",
+        "2": "Foto keluar dalam posisi tegak. Detail kamera dan lokasi GPS tidak terbawa.",
+        "3": "Pilih kualitasnya, atau hapus metadata seperti lokasi GPS sebelum membagikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi HEIC ke PNG menurunkan kualitas?",
+          "a": "Konversi ke PNG tidak menambah kehilangan. Kualitas yang sudah hilang pada berkas asli tetap hilang."
+        },
+        "2": {
+          "q": "Peramban mana yang dapat membuka foto HEIC?",
+          "a": "Foto HEIC didekode oleh dekoder bawaan peramban Anda, di perangkat Anda: Safari, serta Chrome atau Edge di sebagian besar perangkat Mac, Windows, dan Android. Firefox belum bisa. Jika peramban Anda tidak bisa, halaman ini memberi tahu begitu Anda menambahkan foto. Di iPhone Anda juga dapat mengambil foto sebagai JPEG: Pengaturan → Kamera → Format → Paling Kompatibel."
+        },
+        "3": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "zip-files": {
+      "title": "Buat berkas ZIP",
+      "description": "Masukkan berkas ke dalam satu arsip ZIP di peramban Anda tanpa mengunggahnya. Mempertahankan tanggal modifikasi, dan tidak mengompres ulang foto agar tetap cepat.",
+      "inputLabel": "berkas",
+      "highlights": {
+        "0": "Berkas dengan jumlah dan jenis apa pun.",
+        "1": "Foto dan arsip disimpan apa adanya; sisanya dikompresi.",
+        "2": "Mempertahankan tanggal modifikasi, serta jalur folder berkas yang diekstrak di sini."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "unzip-files": {
+      "title": "Ekstrak berkas ZIP secara daring",
+      "description": "Ekstrak arsip ZIP di peramban Anda tanpa unggahan dan tanpa perangkat lunak yang perlu dipasang. Memblokir jalur tidak aman dan bom zip, serta melewati sampah __MACOSX.",
+      "inputLabel": "berkas ZIP",
+      "highlights": {
+        "0": "Jalur yang mencoba keluar dari folder (\"zip slip\") dibuat aman.",
+        "1": "Dugaan bom zip ditolak sebelum apa pun dibongkar.",
+        "2": "Jenis setiap berkas yang diekstrak dideteksi, sehingga Anda dapat terus mengerjakannya di sini."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah alat ini membuka ZIP yang dilindungi kata sandi?",
+          "a": "Belum. Arsip terenkripsi dideteksi dan dilaporkan, bukan gagal diam-diam."
+        }
+      }
+    },
+    "view-zip-contents": {
+      "title": "Lihat isi ZIP",
+      "description": "Lihat isi ZIP tanpa mengekstraknya: nama, ukuran, tanggal, kompresi, dan CRC-32. Berjalan di peramban Anda; tidak ada yang diunggah.",
+      "inputLabel": "berkas ZIP",
+      "highlights": {
+        "0": "Tidak ada yang didekompresi, jadi hasilnya instan bahkan untuk arsip besar.",
+        "1": "Menandai entri terenkripsi dan jalur tidak aman.",
+        "2": "Unduh daftarnya sebagai CSV atau JSON."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        }
+      }
+    },
+    "data-converter": {
+      "title": "Konverter Excel, CSV, JSON, XML, dan YAML",
+      "description": "Konversi data antara Excel, CSV, JSON, XML, dan YAML ke segala arah, di peramban Anda. Mempertahankan nol di depan dan ID secara persis. Gratis dan privat.",
+      "inputLabel": "berkas Excel, CSV, JSON, XML, atau YAML",
+      "highlights": {
+        "0": "Ke segala arah di antara lima format, atau format ulang berkas.",
+        "1": "Nilai seperti 00123, 1.50, dan ID panjang tidak pernah diubah."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "excel-to-csv": {
+      "title": "Konverter Excel ke CSV",
+      "description": "Konversi berkas Excel ke CSV di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "buku kerja Excel",
+      "highlights": {
+        "0": "Nilai keluar seperti yang ditampilkan Excel: 0.1+0.2 adalah 0.3, tanggal menjadi tanggal ISO seperti 2024-03-01.",
+        "1": "Sel teks mempertahankan nol di depan. Rumus memberikan hasil perhitungan terakhirnya.",
+        "2": "Pilih lembar berdasarkan nama atau nomor; untuk semua lembar sekaligus, gunakan “Lembar Excel ke CSV”."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah ini berfungsi dengan berkas .xls lama?",
+          "a": "Alat ini membaca buku kerja .xlsx dan .xlsm (Excel 2007 dan yang lebih baru, LibreOffice, unduhan Google Sheets). Berkas .xls lama harus disimpan ulang sebagai .xlsx terlebih dahulu. Makro tidak pernah dijalankan."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "csv-to-excel": {
+      "title": "Konverter CSV ke Excel",
+      "description": "Konversi berkas CSV ke Excel di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "berkas CSV",
+      "highlights": {
+        "0": "Angka menjadi angka Excel sungguhan; nilai seperti 00123 disimpan sebagai teks, sehingga Excel mempertahankan nolnya.",
+        "1": "Baris header ditebalkan, dibekukan, dan memiliki tombol filter; lebar kolom disesuaikan.",
+        "2": "Teks selalu disimpan sebagai teks, sehingga sel seperti =HYPERLINK(…) tidak pernah dapat berjalan sebagai rumus."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa yang terjadi jika berkas CSV saya tidak valid?",
+          "a": "Konverter berhenti dan memberi tahu apa yang salah, alih-alih menghasilkan berkas yang setengah terkonversi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "excel-to-json": {
+      "title": "Konverter Excel ke JSON",
+      "description": "Konversi berkas Excel ke JSON di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "buku kerja Excel",
+      "highlights": {
+        "0": "Setiap baris menjadi objek JSON dengan kunci dari baris header, dengan angka dan true/false sungguhan.",
+        "1": "Tanggal menjadi tanggal ISO seperti 2024-03-01, dengan memperhatikan buku kerja yang disimpan dengan sistem tanggal 1904."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah ini berfungsi dengan berkas .xls lama?",
+          "a": "Alat ini membaca buku kerja .xlsx dan .xlsm (Excel 2007 dan yang lebih baru, LibreOffice, unduhan Google Sheets). Berkas .xls lama harus disimpan ulang sebagai .xlsx terlebih dahulu. Makro tidak pernah dijalankan."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "json-to-excel": {
+      "title": "Konverter JSON ke Excel",
+      "description": "Konversi berkas JSON ke Excel di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "berkas JSON",
+      "highlights": {
+        "0": "Larik objek menjadi baris; nilai bersarang diratakan menjadi kolom bertitik seperti address.city.",
+        "1": "Baris header ditebalkan, dibekukan, dan dapat difilter; string tetap teks, angka tetap angka."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa yang terjadi jika berkas JSON saya tidak valid?",
+          "a": "Konverter berhenti dan memberi tahu apa yang salah, alih-alih menghasilkan berkas yang setengah terkonversi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "excel-sheets-to-csv": {
+      "title": "Ekspor semua lembar Excel ke CSV",
+      "description": "Simpan setiap lembar buku kerja Excel sebagai berkas CSV (atau JSON) terpisah sekaligus, di peramban Anda. Gratis dan privat: buku kerja Anda tidak pernah diunggah.",
+      "inputLabel": "buku kerja Excel",
+      "highlights": {
+        "0": "Satu berkas per lembar, dinamai menurut buku kerja dan lembarnya.",
+        "1": "Lembar tersembunyi dilewati kecuali Anda menyertakannya.",
+        "2": "Tanggal menjadi tanggal ISO; angka mempertahankan presisi 15 digit Excel."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah ini berfungsi dengan berkas .xls lama?",
+          "a": "Alat ini membaca buku kerja .xlsx dan .xlsm. Berkas .xls lama harus disimpan ulang sebagai .xlsx terlebih dahulu. Makro tidak pernah dijalankan."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "merge-csv-into-excel": {
+      "title": "Satukan berkas CSV menjadi satu buku kerja Excel",
+      "description": "Gabungkan beberapa berkas CSV, JSON, atau Excel menjadi satu buku kerja Excel dengan satu lembar per berkas, di peramban Anda. Header tebal dan dibekukan. Gratis, privat, tanpa unggahan.",
+      "inputLabel": "berkas CSV, JSON, atau Excel",
+      "highlights": {
+        "0": "Satu lembar per berkas, dinamai menurut berkasnya.",
+        "1": "Angka menjadi angka Excel sungguhan; nilai seperti 00123 tetap teks.",
+        "2": "Setiap baris header ditebalkan, dibekukan, dan memiliki tombol filter."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "csv-to-json": {
+      "title": "Konverter CSV ke JSON",
+      "description": "Konversi berkas CSV ke JSON di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "berkas CSV",
+      "highlights": {
+        "0": "Setiap baris menjadi objek JSON dengan kunci dari baris header.",
+        "1": "Angka dan true/false dideteksi per kolom, sehingga kode pos seperti 00123 dan ID panjang tetap persis seperti tertulis.",
+        "2": "Jika mau, ubah kolom bertitik seperti address.city menjadi objek bersarang."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa yang terjadi jika berkas CSV saya tidak valid?",
+          "a": "Konverter berhenti dan memberi tahu apa yang salah, alih-alih menghasilkan berkas yang setengah terkonversi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "json-to-csv": {
+      "title": "Konverter JSON ke CSV",
+      "description": "Konversi berkas JSON ke CSV di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "berkas JSON",
+      "highlights": {
+        "0": "Larik objek menjadi baris; kolomnya adalah gabungan semua kunci, sesuai urutan pertama kali muncul.",
+        "1": "Objek dan larik bersarang diratakan menjadi kolom bertitik seperti address.city.",
+        "2": "Pilih koma, titik koma (Excel Eropa), atau tab, serta UTF-8 BOM yang ramah Excel."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa yang terjadi jika berkas JSON saya tidak valid?",
+          "a": "Konverter berhenti dan memberi tahu apa yang salah, alih-alih menghasilkan berkas yang setengah terkonversi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "xml-to-json": {
+      "title": "Konverter XML ke JSON",
+      "description": "Konversi berkas XML ke JSON di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "berkas XML",
+      "highlights": {
+        "0": "Atribut menjadi kunci \"@name\" dan elemen berulang menjadi larik.",
+        "1": "Angka dan true/false hanya dideteksi jika terbaca kembali sama persis, sehingga 0441013597 tetap teks."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa yang terjadi jika berkas XML saya tidak valid?",
+          "a": "Konverter berhenti dan memberi tahu apa yang salah, termasuk nomor barisnya, alih-alih menghasilkan berkas yang setengah terkonversi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "json-to-xml": {
+      "title": "Konverter JSON ke XML",
+      "description": "Konversi berkas JSON ke XML di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "berkas JSON",
+      "highlights": {
+        "0": "Menghasilkan dokumen dengan satu akar; larik menjadi elemen berulang.",
+        "1": "Kunci yang diawali \"@\" menjadi atribut; nama yang bukan XML valid disesuaikan dan dilaporkan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa yang terjadi jika berkas JSON saya tidak valid?",
+          "a": "Konverter berhenti dan memberi tahu apa yang salah, alih-alih menghasilkan berkas yang setengah terkonversi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "yaml-to-json": {
+      "title": "Konverter YAML ke JSON",
+      "description": "Konversi berkas YAML ke JSON di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "berkas YAML",
+      "highlights": {
+        "0": "Berkas YAML multidokumen menjadi daftar JSON.",
+        "1": "Anchor dan alias diselesaikan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa yang terjadi jika berkas YAML saya tidak valid?",
+          "a": "Konverter berhenti dan memberi tahu apa yang salah, alih-alih menghasilkan berkas yang setengah terkonversi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "json-to-yaml": {
+      "title": "Konverter JSON ke YAML",
+      "description": "Konversi berkas JSON ke YAML di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "berkas JSON",
+      "highlights": {
+        "0": "String yang jika tidak dikutip akan terbaca sebagai angka atau boolean di YAML (seperti \"00123\" atau \"true\") diberi tanda kutip.",
+        "1": "Baris panjang tidak pernah dipotong."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa yang terjadi jika berkas JSON saya tidak valid?",
+          "a": "Konverter berhenti dan memberi tahu apa yang salah, alih-alih menghasilkan berkas yang setengah terkonversi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "csv-to-xml": {
+      "title": "Konverter CSV ke XML",
+      "description": "Konversi berkas CSV ke XML di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "berkas CSV",
+      "highlights": {
+        "0": "Setiap baris menjadi elemen <item> di bawah akar yang dapat Anda beri nama.",
+        "1": "Nama header yang bukan nama elemen XML valid disesuaikan dan dilaporkan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa yang terjadi jika berkas CSV saya tidak valid?",
+          "a": "Konverter berhenti dan memberi tahu apa yang salah, alih-alih menghasilkan berkas yang setengah terkonversi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "xml-to-csv": {
+      "title": "Konverter XML ke CSV",
+      "description": "Konversi berkas XML ke CSV di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "berkas XML",
+      "highlights": {
+        "0": "Elemen berulang ditemukan otomatis (mis. catalog → book) dan masing-masing menjadi satu baris.",
+        "1": "Atribut menjadi kolom \"@name\"."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa yang terjadi jika berkas XML saya tidak valid?",
+          "a": "Konverter berhenti dan memberi tahu apa yang salah, termasuk nomor barisnya, alih-alih menghasilkan berkas yang setengah terkonversi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "csv-to-yaml": {
+      "title": "Konverter CSV ke YAML",
+      "description": "Konversi berkas CSV ke YAML di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "berkas CSV",
+      "highlights": {
+        "0": "Setiap baris menjadi mapping YAML dengan kunci dari baris header.",
+        "1": "Nilai diberi tipe per kolom, sehingga kode pos mempertahankan nol di depannya."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa yang terjadi jika berkas CSV saya tidak valid?",
+          "a": "Konverter berhenti dan memberi tahu apa yang salah, alih-alih menghasilkan berkas yang setengah terkonversi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "yaml-to-csv": {
+      "title": "Konverter YAML ke CSV",
+      "description": "Konversi berkas YAML ke CSV di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "berkas YAML",
+      "highlights": {
+        "0": "Daftar mapping menjadi baris; nilai bersarang diratakan menjadi kolom bertitik."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa yang terjadi jika berkas YAML saya tidak valid?",
+          "a": "Konverter berhenti dan memberi tahu apa yang salah, alih-alih menghasilkan berkas yang setengah terkonversi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "xml-to-yaml": {
+      "title": "Konverter XML ke YAML",
+      "description": "Konversi berkas XML ke YAML di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, dan nilai seperti 00123 tetap persis seperti tertulis. Mengonversi banyak berkas sekaligus.",
+      "inputLabel": "berkas XML",
+      "highlights": {
+        "0": "Atribut menjadi kunci \"@name\" dan elemen berulang menjadi daftar.",
+        "1": "Kode dengan nol di depan, seperti kode pos dan ISBN, diberi tanda kutip, sehingga tetap teks."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apa yang terjadi jika berkas XML saya tidak valid?",
+          "a": "Konverter berhenti dan memberi tahu apa yang salah, termasuk nomor barisnya, alih-alih menghasilkan berkas yang setengah terkonversi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "json-formatter": {
+      "title": "Pemformat dan validator JSON",
+      "description": "Rapikan dan validasi berkas JSON di peramban Anda. JSON yang tidak valid dilaporkan beserta alasannya. Gratis, privat, tanpa unggahan, berkas sebesar apa pun yang dapat ditampung perangkat Anda.",
+      "inputLabel": "berkas JSON",
+      "highlights": {
+        "0": "Memformat dengan 2 spasi; beralih ke 4 spasi atau tab.",
+        "1": "JSON yang tidak valid berhenti dengan galat yang jelas, bukan berkas yang rusak."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "json-minifier": {
+      "title": "Pemadat JSON",
+      "description": "Padatkan berkas JSON menjadi satu baris di peramban Anda, dengan menghapus semua spasi. Memvalidasi sambil berjalan. Gratis dan privat: berkas tidak pernah diunggah.",
+      "inputLabel": "berkas JSON",
+      "highlights": {
+        "0": "Menghapus semua spasi yang tidak berarti.",
+        "1": "JSON yang tidak valid dilaporkan alih-alih dipadatkan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "bulk-rename-files": {
+      "title": "Ganti nama berkas secara massal",
+      "description": "Ganti nama banyak berkas sekaligus dengan pola, penomoran, tanggal, cari dan ganti, serta perubahan huruf besar/kecil. Di peramban Anda, tanpa unggahan. Unduh sebagai ZIP.",
+      "inputLabel": "berkas",
+      "highlights": {
+        "0": "Pola seperti \"liburan-{n:3}.{ext}\" menghasilkan liburan-001.jpg, liburan-002.jpg…",
+        "1": "Gunakan {date} dan {time} dari setiap berkas, cari dan ganti dengan teks biasa atau regex.",
+        "2": "Karakter yang tidak valid di Windows atau macOS diganti secara otomatis."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah mengganti nama mengubah berkasnya?",
+          "a": "Tidak. Hanya namanya yang berubah; isinya identik byte demi byte."
+        }
+      }
+    },
+    "checksum-calculator": {
+      "title": "Kalkulator checksum berkas",
+      "description": "Hitung checksum SHA-256, SHA-1, SHA-512, MD5, atau CRC-32 dari berkas di peramban Anda, atau verifikasi unduhan terhadap checksum yang dipublikasikan. Tanpa unggahan.",
+      "inputLabel": "berkas",
+      "highlights": {
+        "0": "Keluarannya berfungsi dengan sha256sum -c.",
+        "1": "Tempel checksum yang diharapkan untuk memverifikasi unduhan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "sha256-checksum": {
+      "title": "Kalkulator checksum SHA-256",
+      "description": "Dapatkan hash SHA-256 dari berkas apa pun di peramban Anda, atau periksa unduhan terhadap SHA-256 yang dipublikasikan. Gratis, instan, dan berkas tidak pernah diunggah.",
+      "inputLabel": "berkas",
+      "highlights": {
+        "0": "Menghasilkan SHA256SUMS.txt yang diterima sha256sum -c.",
+        "1": "Pilih keluaran CSV dan tempel nilai yang diharapkan untuk memverifikasi unduhan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "md5-checksum": {
+      "title": "Kalkulator checksum MD5",
+      "description": "Dapatkan hash MD5 dari berkas apa pun di peramban Anda untuk memeriksa unduhan. Gratis dan privat: berkas tidak pernah diunggah. Untuk keamanan, sebaiknya gunakan SHA-256.",
+      "inputLabel": "berkas",
+      "highlights": {
+        "0": "Menghasilkan MD5SUMS.txt yang diterima md5sum -c.",
+        "1": "MD5 cukup untuk mendeteksi unduhan yang rusak, tetapi tidak untuk keamanan; gunakan SHA-256 untuk itu."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "file-type-checker": {
+      "title": "Berkas jenis apa ini?",
+      "description": "Ketahui apa sebenarnya sebuah berkas, apa pun ekstensinya, ditambah ukuran, tanggal, dimensi gambar, dan detail PDF. Berjalan di peramban Anda; tidak ada yang diunggah.",
+      "inputLabel": "berkas",
+      "highlights": {
+        "0": "Mengenali berkas dari isinya dan menandai ekstensi yang menyesatkan.",
+        "1": "Menampilkan dimensi gambar, jumlah halaman dan penulis PDF, serta jumlah entri ZIP.",
+        "2": "Mengungkap apakah foto berisi lokasi GPS."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "check-photo-location": {
+      "title": "Periksa apakah foto mengungkap lokasi Anda",
+      "description": "Lihat apakah foto Anda berisi lokasi GPS dan detail kamera sebelum membagikannya. Diperiksa di peramban Anda: foto tidak pernah meninggalkan perangkat Anda.",
+      "inputLabel": "foto",
+      "highlights": {
+        "0": "Menampilkan model kamera, tanggal pengambilan, dan apakah lokasi GPS tersemat, untuk foto JPG dan foto HEIC iPhone.",
+        "1": "Lalu hapus tanpa menyentuh gambarnya dengan “Hapus EXIF dan lokasi GPS dari foto”.",
+        "2": "Untuk foto HEIC, mengonversinya ke JPG akan meninggalkan lokasi dan detail kamera."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah jejaring sosial menghapus lokasi?",
+          "a": "Banyak yang menghapusnya, tetapi aplikasi pesan, email, dan berbagi berkas sering kali mempertahankannya. Memeriksa sebelum mengirim adalah pilihan aman."
+        }
+      }
+    }
+  },
+  "recipes": {
+    "web-photos": {
+      "name": "Foto siap web (WebP 1920×1080)"
+    },
+    "share-photos": {
+      "name": "Bagikan foto secara privat (hapus lokasi, JPEG 2048px)"
+    },
+    "merge-reverse": {
+      "name": "Gabungkan PDF, lalu balik urutan halaman"
+    }
+  },
+  "unsaidLinks": {
+    "csv": {
+      "title": "Penampil CSV",
+      "does": "memfilter, mengurutkan, dan menyalinnya sebagai tabel"
+    },
+    "json": {
+      "title": "Pemformat JSON",
+      "does": "memformat dan memeriksanya sambil Anda mengetik"
+    },
+    "xml": {
+      "title": "XML ke JSON",
+      "does": "mengubahnya menjadi JSON dan mengkuerinya"
+    },
+    "yaml": {
+      "title": "YAML ke JSON",
+      "does": "mengubahnya menjadi JSON dan mengkuerinya"
+    }
+  },
+  "sisterLinks": {
+    "csv-to-json": {
+      "title": "CSV ke JSON"
+    },
+    "json-to-csv": {
+      "title": "JSON ke CSV"
+    },
+    "xml-to-csv": {
+      "title": "XML ke CSV"
+    },
+    "yaml-to-csv": {
+      "title": "YAML ke CSV"
+    },
+    "xml-to-json": {
+      "title": "XML ke JSON"
+    },
+    "json-to-xml": {
+      "title": "JSON ke XML"
+    },
+    "yaml-to-json": {
+      "title": "YAML ke JSON"
+    },
+    "json-to-yaml": {
+      "title": "JSON ke YAML"
+    },
+    "csv-to-xml": {
+      "title": "CSV ke XML"
+    },
+    "csv-to-yaml": {
+      "title": "CSV ke YAML"
+    },
+    "xml-to-yaml": {
+      "title": "XML ke YAML"
+    },
+    "csv-to-excel": {
+      "title": "Penampil CSV",
+      "does": "menampilkannya sebagai tabel yang dapat Anda salin langsung ke spreadsheet"
+    },
+    "json-to-excel": {
+      "title": "JSON ke tabel",
+      "does": "mengubahnya menjadi tabel yang dapat Anda salin langsung ke spreadsheet"
+    },
+    "json-formatter": {
+      "title": "Pemformat JSON",
+      "does": "memformatnya sambil Anda mengetik"
+    },
+    "json-minifier": {
+      "title": "Pemformat JSON",
+      "does": "memadatkannya sambil Anda mengetik"
+    },
+    "checksum-calculator": {
+      "title": "pembuat hash",
+      "does": "menghitung hash-nya sambil Anda mengetik"
+    },
+    "sha256-checksum": {
+      "title": "pembuat hash",
+      "does": "menghitung hash-nya sambil Anda mengetik"
+    },
+    "md5-checksum": {
+      "title": "pembuat hash",
+      "does": "menghitung hash-nya sambil Anda mengetik"
+    }
+  },
+  "licenceList": {
+    "React": {
+      "usedFor": "Antarmuka pengguna"
+    },
+    "React_20DOM": {
+      "usedFor": "Antarmuka pengguna"
+    },
+    "Scheduler": {
+      "usedFor": "Antarmuka pengguna"
+    },
+    "pdf-lib": {
+      "usedFor": "Mengedit dan membuat PDF"
+    },
+    "_40pdf-lib_2fstandard-fonts": {
+      "usedFor": "Mengedit dan membuat PDF"
+    },
+    "_40pdf-lib_2fupng": {
+      "usedFor": "Mengedit dan membuat PDF"
+    },
+    "pako": {
+      "usedFor": "Mengedit dan membuat PDF"
+    },
+    "tslib": {
+      "usedFor": "Mengedit dan membuat PDF"
+    },
+    "PDF_2ejs": {
+      "usedFor": "Pratinjau halaman PDF"
+    },
+    "OpenJPEG_20_28in_20PDF_2ejs_29": {
+      "usedFor": "Pratinjau halaman PDF (gambar JPEG 2000)"
+    },
+    "PDFium_20JBIG2_20decoder_20_28in_20PDF_2ejs_29": {
+      "usedFor": "Pratinjau halaman PDF (gambar JBIG2)"
+    },
+    "qcms_20_28in_20PDF_2ejs_29": {
+      "usedFor": "Pratinjau halaman PDF (manajemen warna)"
+    },
+    "Foxit_20standard_20fonts_20_28in_20PDF_2ejs_29": {
+      "usedFor": "Pratinjau halaman PDF (fon yang disebut PDF tetapi tidak disematkan)"
+    },
+    "Liberation_20fonts_20_28in_20PDF_2ejs_29": {
+      "usedFor": "Pratinjau halaman PDF (fon yang disebut PDF tetapi tidak disematkan)"
+    },
+    "Adobe_20CMaps_20_28in_20PDF_2ejs_29": {
+      "usedFor": "Pratinjau halaman PDF (teks Tionghoa, Jepang, dan Korea)"
+    },
+    "CGATS001Compat_20ICC_20profile_20_28in_20PDF_2ejs_29": {
+      "usedFor": "Pratinjau halaman PDF (warna CMYK)"
+    },
+    "jSquash_20AVIF": {
+      "usedFor": "Pengodean AVIF"
+    },
+    "libavif": {
+      "usedFor": "Pengodean AVIF"
+    },
+    "libaom_20_28AV1_20encoder_29": {
+      "usedFor": "Pengodean AVIF"
+    },
+    "jSquash_20JPEG": {
+      "usedFor": "Pengodean JPEG"
+    },
+    "MozJPEG_20_28libjpeg-turbo_29": {
+      "usedFor": "Pengodean JPEG"
+    },
+    "jSquash_20WebP": {
+      "usedFor": "Pengodean WebP"
+    },
+    "libwebp": {
+      "usedFor": "Pengodean WebP"
+    },
+    "jSquash_20OxiPNG": {
+      "usedFor": "Kompresi PNG"
+    },
+    "OxiPNG": {
+      "usedFor": "Kompresi PNG"
+    },
+    "wasm-feature-detect": {
+      "usedFor": "Memilih encoder gambar"
+    },
+    "libheif-js": {
+      "usedFor": "Membaca foto HEIC (lihat “Foto HEIC” di bawah)"
+    },
+    "libheif": {
+      "usedFor": "Membaca foto HEIC"
+    },
+    "libde265": {
+      "usedFor": "Membaca foto HEIC (dekode HEVC)"
+    },
+    "fflate": {
+      "usedFor": "Arsip ZIP"
+    },
+    "hash-wasm": {
+      "usedFor": "Checksum"
+    },
+    "Papa_20Parse": {
+      "usedFor": "CSV"
+    },
+    "YAML": {
+      "usedFor": "YAML"
+    },
+    "fast-xml-parser": {
+      "usedFor": "XML dan Excel"
+    },
+    "fast-xml-builder": {
+      "usedFor": "XML"
+    },
+    "strnum": {
+      "usedFor": "XML dan Excel"
+    },
+    "anynum": {
+      "usedFor": "XML dan Excel"
+    },
+    "is-unsafe": {
+      "usedFor": "XML dan Excel"
+    },
+    "path-expression-matcher": {
+      "usedFor": "XML dan Excel"
+    },
+    "xml-naming": {
+      "usedFor": "XML dan Excel"
+    },
+    "_40nodable_2fentities": {
+      "usedFor": "XML dan Excel"
+    }
+  },
+  "tools": {
+    "code": {
+      "executor": {
+        "process": "{{title}} tidak dapat memproses \"{{name}}\" ({{kind}})",
+        "needsFiles_other": "{{title}} memerlukan setidaknya {{count}} berkas"
+      },
+      "memory": {
+        "together_other": "{{count}} berkas sekaligus"
+      },
+      "spill": {
+        "full": "Penyimpanan perangkat ini penuh atau tidak tersedia, jadi sebagian hasil disimpan di memori.",
+        "enoughStorageSpace": "Ruang penyimpanan tidak cukup",
+        "browserWriteDevice": "Peramban ini tidak dapat menulis ke penyimpanan perangkat"
+      },
+      "pool": {
+        "crashed": "Worker berhenti secara tak terduga",
+        "fileMayToo": "{{message}}. Berkas mungkin terlalu besar untuk perangkat ini."
+      },
+      "archive": {
+        "passwordProtected": "\"{{name}}\" berisi berkas yang dilindungi kata sandi, yang belum dapat diekstrak.",
+        "tooLarge": "\"{{name}}\" akan mengembang menjadi {{size}} GB, lebih dari yang dapat ditampung peramban ini.",
+        "zipBomb": "\"{{name}}\" mengembang {{ratio}}× dan tampak seperti \"bom zip\"; berkas ini tidak diekstrak.",
+        "unsafePaths_other": "{{count}} jalur berkas mengarah ke luar folder arsip dan telah dibuat aman.",
+        "couldExtracted": "\"{{name}}\" tidak dapat diekstrak: {{problem}}",
+        "empty": "\"{{name}}\" tidak memiliki berkas untuk diekstrak."
+      },
+      "enterFileName": "Masukkan nama berkas",
+      "zip": {
+        "validZipArchive": "Ini bukan arsip ZIP yang valid (direktori pusat tidak ditemukan). Mungkin terpotong.",
+        "zipArchivesOver": "Arsip ZIP64 (lebih dari 4 GB atau 65.535 entri) belum didukung.",
+        "zipCentralDirectory": "Direktori pusat ZIP rusak."
+      },
+      "data": {
+        "invalidJson": "JSON tidak valid: {{problem}}",
+        "invalidYaml": "YAML tidak valid: {{problem}}",
+        "yamlFileHas": "Berkas YAML memiliki beberapa dokumen; semuanya digabung menjadi daftar.",
+        "invalidXmlLine": "XML tidak valid (baris {{line}}): {{problem}}",
+        "invalidCsvRow": "CSV tidak valid (baris {{row}}): {{problem}}",
+        "someRowsHave": "Beberapa baris memiliki jumlah sel yang berbeda dari header.",
+        "rowsWereTaken": "Baris diambil dari \"{{path}}\".",
+        "nestedDataWas": "Data bersarang diratakan menjadi nama kolom bertitik (mis. \"address.city\").",
+        "someNamesWere": "Beberapa nama bukan nama elemen XML yang valid dan telah disesuaikan (mis. spasi menjadi \"_\").",
+        "convertedSheetWorkbook": "Lembar \"{{name}}\" telah dikonversi; buku kerja ini memiliki {{sheets}} lembar. Pilih salah satu dengan \"Lembar\", atau gunakan “Lembar Excel ke CSV” untuk semuanya.",
+        "hiddenSheets_other": "{{count}} lembar tersembunyi dilewati."
+      },
+      "xmlName": "Gunakan huruf, angka, \"-\" atau \"_\"; awali dengan huruf",
+      "xlsx": {
+        "validExcelFile": "Bukan berkas Excel yang valid: {{problem}}",
+        "passwordProtectedWorkbooks": "Buku kerja yang dilindungi kata sandi tidak didukung.",
+        "workbookTooLarge": "Buku kerja ini terlalu besar untuk dibuka di peramban.",
+        "workbookCouldUnpacked": "Buku kerja tidak dapat dibongkar: {{problem}}",
+        "workbookContainsDocument": "Buku kerja ini berisi deklarasi tipe dokumen, yang tidak diizinkan.",
+        "excelWorkbookWorkbook": "Bukan buku kerja Excel (bagian workbook tidak ditemukan).",
+        "workbookHasWorksheets": "Buku kerja ini tidak memiliki lembar kerja.",
+        "missingResults_other": "{{count}} sel rumus tidak memiliki hasil tersimpan (berkas tidak dihitung ulang sebelum disimpan) dan dibiarkan kosong.",
+        "errors_other": "{{count}} sel berisi galat Excel seperti #N/A atau #DIV/0!; sel tersebut dipertahankan sebagai teks.",
+        "hiddenByMerge_other": "{{count}} nilai yang tersembunyi di bawah sel gabungan ditinggalkan, karena Excel hanya menampilkan sel pertama dari rentang gabungan.",
+        "noSheetNamed": "Tidak ada lembar bernama \"{{name}}\". Lembar: {{sheets}}",
+        "tooManyRows": "\"{{name}}\" memiliki {{rows}} baris; Excel mengizinkan paling banyak {{max}}.",
+        "tooManyColumns": "\"{{name}}\" memiliki {{width}} kolom; Excel mengizinkan paling banyak {{max}}.",
+        "nothingWrite": "Tidak ada yang ditulis.",
+        "sheetNames": "Beberapa nama lembar disesuaikan agar sesuai aturan Excel (31 karakter, tanpa []:*?/\\, unik).",
+        "controlCharacters": "Karakter kontrol tak terlihat yang tidak dapat disimpan Excel telah dihapus.",
+        "truncated": "Beberapa sel lebih panjang dari batas Excel {{max}} karakter dan telah dipotong."
+      },
+      "filesImpl": {
+        "extensionMismatch_other": "{{count}} berkas memiliki ekstensi yang tidak sesuai dengan isinya (lihat extension_matches_content).",
+        "gps_other": "{{count}} foto berisi lokasi GPS. Gunakan Kompres atau Konversi dengan \"Metadata: Hapus\" sebelum membagikannya."
+      },
+      "files": {
+        "find": "Cari: {{error}}"
+      },
+      "checksumDigits": "Checksum hanya berisi 0-9 dan a-f",
+      "rename": {
+        "enterPattern": "Masukkan pola, mis. {name}.{ext}",
+        "unknownToken": "Token tidak dikenal {{token}}",
+        "invalidRegex": "Ekspresi reguler tidak valid"
+      },
+      "canvas": {
+        "browserWriteItself": "Peramban ini tidak dapat menulis {{format}} sendiri, jadi encoder WebAssembly yang digunakan.",
+        "couldCreateD": "Tidak dapat membuat konteks kanvas 2D",
+        "imageProcessingNeeds": "Pemrosesan gambar memerlukan peramban (OffscreenCanvas tidak tersedia)",
+        "exifColourProfile": "Metadata EXIF dan profil warna belum dapat dibawa ke {{format}}; metadata tersebut dihapus.",
+        "metadataFilesPreserved": "Metadata dari berkas {{format}} belum dipertahankan."
+      },
+      "decode": {
+        "couldDecodedImage": "\"{{name}}\" tidak dapat didekode sebagai gambar",
+        "couldReadHeic": "\"{{name}}\" tidak dapat dibaca sebagai foto HEIC: {{problem}}"
+      },
+      "geometry": {
+        "imageHasPixels": "Gambar tidak memiliki piksel"
+      },
+      "heic": {
+        "browserTRead": "peramban ini tidak dapat membaca foto HEIC, dan dekoder HEIC tidak dapat dimuat (mungkin tidak disertakan dalam salinan Unsent ini, atau Anda sedang luring)",
+        "containsImage": "tidak berisi gambar",
+        "couldDecoded": "tidak dapat didekode",
+        "couldReadHeic": "\"{{name}}\" tidak dapat dibaca sebagai foto HEIC: {{problem}}",
+        "unsupported": "Peramban ini tidak dapat membuka foto HEIC. Safari bisa, begitu pula Chrome dan Edge di sebagian besar perangkat Mac, Windows, dan Android. Di iPhone Anda juga dapat mengambil foto sebagai JPEG: Pengaturan → Kamera → Format → Paling Kompatibel."
+      },
+      "heif": {
+        "fileCutShort": "berkas terpotong atau rusak",
+        "unsupportedFieldSize": "ukuran kolom {{size}} tidak didukung",
+        "hasHeifMeta": "tidak memiliki kotak HEIF \"meta\"",
+        "hasPrimaryImage": "tidak memiliki gambar utama",
+        "itemStoredWay": "item {{id}} disimpan dengan cara yang tidak didukung pembaca ini",
+        "primaryImageMissing": "gambar utamanya hilang",
+        "avif": "ini adalah gambar AVIF",
+        "notHevc": "gambarnya dikodekan sebagai \"{{type}}\", bukan HEVC",
+        "pictureMissingDecoder": "sebuah gambar tidak memiliki konfigurasi dekoder atau ukuran",
+        "mainImageItem": "gambar utamanya adalah item \"{{type}}\", yang tidak didukung",
+        "gridNeedsTiles": "kisinya memerlukan {{needed}} ubin tetapi hanya memiliki {{has}}",
+        "tileMissing": "ubin {{id}} hilang",
+        "gridTilesDiffer": "ubin kisinya berbeda ukuran",
+        "hevcConfigurationToo": "konfigurasi HEVC-nya terlalu pendek"
+      },
+      "jpegMetadata": {
+        "jpegFile": "Bukan berkas JPEG"
+      },
+      "hexColour": "Gunakan warna heksadesimal seperti #ffffff",
+      "image": {
+        "someFilesWere": "Beberapa berkas sudah terkompresi dengan baik dan dibiarkan seperti semula.",
+        "someFilesGot": "Beberapa berkas sedikit membesar karena metadatanya harus dihapus dengan mengodekannya ulang.",
+        "couldRead": "\"{{name}}\" tidak dapat dibaca: {{problem}}",
+        "someImagesHad": "Beberapa gambar tidak memiliki metadata untuk dihapus dan tidak diubah.",
+        "removed": "{{what}} dihapus."
+      },
+      "stripMetadata": {
+        "pngFile": "Bukan berkas PNG",
+        "webpFile": "Bukan berkas WebP",
+        "gps": "lokasi GPS",
+        "camera": "detail kamera",
+        "dateTaken": "tanggal pengambilan",
+        "thumbnail": "gambar mini tersemat",
+        "exif": "data EXIF",
+        "xmp": "metadata XMP",
+        "colourProfile": "profil warna",
+        "iptc": "data IPTC/Photoshop",
+        "comments": "komentar",
+        "otherApp": "data aplikasi lain",
+        "textComments": "komentar teks",
+        "modified": "waktu modifikasi",
+        "otherChunks": "potongan metadata lain"
+      },
+      "webcodecsHeic": {
+        "decoderFailed": "dekoder HEVC peramban gagal: {{problem}}",
+        "decoderReturned": "dekoder HEVC peramban mengembalikan {{drawn}} dari {{tiles}} ubin",
+        "couldCreateD": "Tidak dapat membuat konteks kanvas 2D"
+      },
+      "fromImages": {
+        "reencoded_other": "{{count}} gambar dikonversi agar dapat disematkan (PDF tidak dapat memuat HEIC, WebP, AVIF, GIF, atau BMP secara langsung). Berkas JPEG dan PNG disematkan tanpa diubah.",
+        "needsBrowserConvert": "\"{{name}}\" memerlukan peramban untuk dikonversi (OffscreenCanvas tidak tersedia)",
+        "couldCreateD": "Tidak dapat membuat konteks kanvas 2D"
+      },
+      "imageLayout": {
+        "imageHasSize": "Gambar tidak memiliki ukuran"
+      },
+      "pdf": {
+        "deleteEveryPage": "Tidak dapat menghapus setiap halaman dokumen"
+      },
+      "pagesToKeep": "Cantumkan halaman yang dipertahankan",
+      "pagesToDelete": "Cantumkan halaman yang dihapus",
+      "pageRanges": {
+        "pageNumber": "\"{{value}}\" bukan nomor halaman",
+        "outOfRange_other": "Halaman {{n}} di luar rentang (dokumen memiliki {{count}} halaman)",
+        "documentHasPages": "Dokumen tidak memiliki halaman",
+        "fromOne": "Halaman dinomori mulai dari 1"
+      },
+      "pdfDoc": {
+        "hasPages": "tidak memiliki halaman",
+        "passwordProtectedRemove": "\"{{name}}\" dilindungi kata sandi. Hapus kata sandinya terlebih dahulu, lalu coba lagi.",
+        "couldReadPdf": "\"{{name}}\" tidak dapat dibaca sebagai PDF: {{problem}}",
+        "bookmarks": "bookmark",
+        "formFields": "kolom formulir",
+        "tags": "tag aksesibilitas",
+        "notCarried": "\"{{fileName}}\" memiliki {{features}}, yang belum terbawa oleh operasi ini."
+      },
+      "pdfPreview": {
+        "couldDrawPage": "Tidak dapat menggambar halaman"
+      },
+      "recipesFile": {
+        "fileTooLarge": "Berkas ini terlalu besar untuk menjadi berkas alur kerja.",
+        "workflowsFileValid": "Ini bukan berkas alur kerja (bukan JSON yang valid).",
+        "unsentWorkflowsFile": "Ini bukan berkas alur kerja Unsent.",
+        "unnamed": "(tanpa nama)",
+        "missingNameSteps": "nama atau langkah tidak ada",
+        "unknownOperation": "operasi tidak dikenal \"{{op}}\""
+      }
+    },
+    "params": {
+      "number": "{{label}} harus berupa angka",
+      "whole": "{{label}} harus berupa bilangan bulat",
+      "min": "{{label}} paling sedikit {{min}}",
+      "max": "{{label}} paling banyak {{max}}",
+      "oneOf": "{{label}} harus salah satu dari {{values}}",
+      "onOff": "{{label}} harus true atau false",
+      "text": "{{label}} harus berupa teks"
+    },
+    "pipeline": {
+      "previousError": "Langkah sebelumnya memiliki galat",
+      "unknownOp": "Operasi tidak dikenal \"{{op}}\"",
+      "anyType": "Langkah sebelumnya menghasilkan berkas jenis apa pun, jadi hanya operasi yang menerima berkas apa pun yang dapat mengikutinya. Gunakan “Gunakan sebagai masukan baru” untuk mengerjakannya berdasarkan jenis.",
+      "notAccepted": "{{title}} tidak menerima berkas {{kinds}}",
+      "needsFiles_other": "{{title}} memerlukan setidaknya {{count}} berkas",
+      "files_other": "{{count}} berkas"
+    }
+  },
+  "sister": {
+    "convertsAsYouType": "mengonversinya sambil Anda mengetik",
+    "label": "Untuk teks yang ditempel",
+    "question": "Teks yang ditempel, bukan berkas?",
+    "note": "{{link}} {{does}}, dan juga tidak pernah mengirimnya ke mana pun. Unsaid adalah aplikasi saudara untuk teks.",
+    "link": "{{title}} di Unsaid"
+  },
+  "home": {
+    "title": "Setiap tugas berkas.",
+    "titleAccent": "Tanpa ada yang dikirim.",
+    "lead": "Letakkan berkas apa pun untuk melihat apa yang dapat Anda lakukan: PDF, gambar, ZIP, Excel/CSV/JSON/XML/YAML, dan lainnya. Proses satu berkas atau ratusan, rangkai langkah menjadi alur kerja yang dapat dipakai ulang, dan unduh hasilnya. Berkas Anda selalu tetap di perangkat Anda."
+  },
+  "landing": {
+    "breadcrumb": "Navigasi jejak",
+    "allTools": "Semua alat",
+    "whatYouGet": "Yang Anda dapatkan",
+    "howItWorks": "Cara kerjanya",
+    "how": {
+      "drop": "Letakkan {{files}} Anda di atas, atau pilih dari perangkat Anda.",
+      "checkPreset": "Periksa pengaturannya; hal-hal penting sudah diatur untuk Anda.",
+      "check": "Periksa pengaturannya.",
+      "process": "Tekan Proses dan unduh hasilnya, atau semua hasil sebagai satu ZIP."
+    },
+    "howPrivate": "Semuanya terjadi di tab peramban ini. Berkas Anda tidak pernah diunggah.",
+    "questions": "Pertanyaan",
+    "related": "Alat terkait"
+  },
+  "directory": {
+    "more": "Alat lainnya",
+    "all": "Semua alat",
+    "popular": "Konversi populer"
+  },
+  "dropZone": {
+    "addMore": "+ Tambah berkas lagi",
+    "title": "Letakkan berkas di sini",
+    "hint": "Berkas apa pun: PDF, gambar, ZIP, CSV, JSON, dan lainnya. Kami akan menunjukkan apa yang dapat Anda lakukan.",
+    "choose": "Pilih berkas"
+  },
+  "common": {
+    "cancel": "Batal"
+  },
+  "leave": {
+    "running": {
+      "title": "Hentikan pemrosesan dan keluar?",
+      "body": "Berkas Anda masih diproses. Meninggalkan halaman ini akan menghentikan proses, dan tidak ada yang disimpan."
+    },
+    "unsaved": {
+      "title": "Keluar tanpa hasil Anda?",
+      "body": "Berkas yang Anda buat belum diunduh atau disimpan. Berkas tersebut akan hilang jika Anda meninggalkan halaman ini."
+    },
+    "stay": "Tetap di halaman ini",
+    "leave": "Keluar"
+  },
+  "library": {
+    "duration": {
+      "ms": "{{ms}} md",
+      "seconds": "{{s}} dtk",
+      "minutes": "{{min}} mnt {{s}} dtk"
+    },
+    "status": {
+      "done": "Selesai",
+      "partial": "Sebagian selesai",
+      "failed": "Gagal",
+      "cancelled": "Dibatalkan"
+    },
+    "renamed": "Nama diganti menjadi “{{name}}”.",
+    "couldNotRename": "Tidak dapat mengganti nama: {{problem}}",
+    "deleted": "“{{name}}” dihapus.",
+    "couldNotDelete": "Tidak dapat menghapus: {{problem}}",
+    "imported_other": "{{count}} alur kerja diimpor.",
+    "skippedItem": "“{{name}}” ({{reason}})",
+    "skippedSeparator": "; ",
+    "skipped_other": "{{count}} dilewati: {{list}}.",
+    "crumb": "Pustaka",
+    "title": "Pustaka Anda",
+    "lead": "Alur kerja tersimpan dan proses terbaru. Semua yang ada di sini hanya disimpan di peramban ini: tidak ada yang diunggah atau disinkronkan.",
+    "sharedSite": "Di bowo-prasetyo.github.io, Unsent berbagi alamat web dengan Unsaid, Intact, dan Plumb, sehingga menghapus data situs tersebut di peramban Anda akan menghapus apa yang disimpan keempatnya di sana, termasuk alur kerja dan proses ini. Ekspor menyimpan salinan alur kerja Anda.",
+    "loading": "Memuat pustaka Anda…",
+    "noStorage": "Peramban ini memblokir penyimpanan (misalnya di jendela privat), jadi alur kerja dan riwayat hanya bertahan sampai halaman ini ditutup.",
+    "saved": "Alur kerja yang disimpan",
+    "export": "Ekspor",
+    "import": "Impor…",
+    "noWorkflows": "Belum ada alur kerja tersimpan. Atur langkah di studio dan pilih “Simpan alur kerja”.",
+    "use": "Gunakan",
+    "renameNamed": "Ganti nama {{name}}",
+    "rename": "Ganti nama",
+    "deleteNamed": "Hapus {{name}}",
+    "delete": "Hapus",
+    "newName": "Nama baru",
+    "yesDelete": "Ya, hapus",
+    "confirmDelete": "Hapus “{{name}}”? Tindakan ini tidak dapat diurungkan.",
+    "large": {
+      "title": "Batch besar",
+      "label": "Simpan hasil di penyimpanan peramban ini",
+      "auto": "Saat batch besar (disarankan)",
+      "always": "Selalu",
+      "never": "Tidak pernah",
+      "help": "Batch panjang menyimpan hasilnya di disk perangkat Anda alih-alih di memori, sehingga tab tidak kehabisan memori. Tidak ada yang meninggalkan perangkat Anda, dan hasil dihapus saat Anda membersihkannya."
+    },
+    "recent": "Proses terbaru",
+    "keepHistory": "Simpan riwayat proses",
+    "clearHistory": "Hapus riwayat",
+    "yesClear": "Ya, hapus",
+    "confirmClear_other": "Hapus semua {{count}} proses dari riwayat?",
+    "historyKeeps": "Riwayat menyimpan pengaturan, jumlah dan ukuran berkas, serta hingga lima nama berkas per proses, tidak pernah berkasnya sendiri. {{max}} proses terbaru disimpan.",
+    "noRuns": "Belum ada proses.",
+    "historyOff": "Riwayat nonaktif. Proses tidak dicatat.",
+    "runInputs_other": "{{count}} berkas ({{kinds}}, {{size}})",
+    "runOutputs_other": "{{count}} berkas ({{size}})",
+    "runFailures_other": "{{count}} gagal",
+    "namesMore_other": "{{names}} dan {{count}} lainnya",
+    "useSettings": "Gunakan pengaturan ini",
+    "deleteRun": "Hapus proses dari {{when}}",
+    "olderVersion": "Pustaka terbuka di versi lama halaman ini; tutup tab lain dan muat ulang."
+  },
+  "licences": {
+    "title": "Lisensi",
+    "lead": "Unsent adalah perangkat lunak bebas di bawah {{licence}}. Anda dapat membaca, mengubah, dan membagikan {{source}}-nya. Unsent dibangun di atas perangkat lunak sumber terbuka di bawah ini.",
+    "sourceCode": "kode sumber",
+    "included": "Perangkat lunak yang disertakan dalam Unsent",
+    "fullTexts": "Teks lisensi lengkap ada di {{notices}} (juga {{markdown}} di kode sumber).",
+    "software": "Perangkat lunak",
+    "version": "Versi",
+    "licence": "Lisensi",
+    "usedFor": "Digunakan untuk",
+    "partOf": "dalam {{name}}",
+    "ijg": "Perangkat lunak ini sebagian didasarkan pada karya Independent JPEG Group.",
+    "heic": {
+      "title": "foto HEIC",
+      "browser": "Foto iPhone (HEIC) didekode oleh peramban Anda: oleh Safari sendiri, atau oleh dekoder video HEVC perangkat Anda, yang digunakan Chrome dan Edge di sebagian besar perangkat Mac, Windows, dan Android.",
+      "own": "Jika keduanya tidak tersedia, salinan Unsent ini memakai dekoder HEIC miliknya sendiri:",
+      "none": "Salinan Unsent ini tidak menyertakan dekoder HEIC sendiri.",
+      "libraries": "{{libheif}} dan {{libde265}}, dikompilasi ke WebAssembly oleh {{libheifJs}}. Keduanya dilisensikan di bawah GNU Lesser General Public License 3.0; tautannya mengarah ke kode sumbernya pada versi ini.",
+      "unmodified": "Dekoder tidak dicampur ke dalam kode Unsent: berkas libheif-js disajikan tanpa diubah, beserta lisensinya, dari {{folder}}. Untuk memakai versi yang diubah, ganti <code>libheif-bundle.js</code> di sana dengan build libheif-js Anda sendiri.",
+      "patents": "Foto HEIC memakai kompresi HEVC, yang mungkin dilindungi paten di beberapa negara. Dekoder hanya berjalan di perangkat Anda."
+    }
+  },
+  "paramForm": {
+    "none": "Tidak perlu pengaturan."
+  },
+  "pages": {
+    "loadError": "{{problem}} Ketik nomor halaman di atas sebagai gantinya.",
+    "loading": "Memuat halaman…",
+    "of": "Halaman {{name}}",
+    "clear": "Kosongkan",
+    "delete": {
+      "none_other": "Klik halaman yang ingin dihapus. {{count}} halaman.",
+      "all": "Semua halaman terpilih, tetapi setidaknya satu halaman harus tetap ada.",
+      "deleting_other": "Menghapus {{count}} halaman;",
+      "stay_other": "{{count}} halaman akan tetap ada.",
+      "page": "Hapus halaman {{n}}"
+    },
+    "pages": "Halaman",
+    "rotate": {
+      "allPages": "Semua halaman",
+      "all_other": "Memutar semua {{count}} halaman. Klik halaman untuk memutar halaman itu saja.",
+      "some_other": "Memutar {{count}} dari {{total}} halaman.",
+      "page": "Putar halaman {{n}}"
+    },
+    "reorder": {
+      "reverse": "Balik",
+      "reset": "Atur ulang",
+      "none": "Semua halaman ditinggalkan. Tambahkan halaman kembali di bawah.",
+      "how": "Seret halaman atau gunakan tanda panah untuk mengubah urutan.",
+      "allKept_other": "Semua {{count}} halaman dipertahankan.",
+      "someKept_other": "{{count}} dari {{total}} halaman dipertahankan.",
+      "order": "Urutan halaman baru",
+      "earlier": "Pindahkan halaman {{n}} lebih awal",
+      "leaveOut": "Tinggalkan halaman {{n}}",
+      "later": "Pindahkan halaman {{n}} lebih akhir",
+      "leftOut": "Ditinggalkan",
+      "leftOutLabel": "Halaman yang ditinggalkan",
+      "addBackPage": "Tambahkan kembali halaman {{n}}",
+      "addBack": "+ Tambahkan kembali"
+    },
+    "split": {
+      "everyPage": "Setiap halaman",
+      "notCuts": "Rentang ini melewati, mengulang, atau mengubah urutan halaman, sehingga tidak dapat ditampilkan sebagai potongan. Klik di antara dua halaman untuk memulai lagi.",
+      "every_other": "Satu berkas per halaman: {{count}} berkas. Klik di antara halaman untuk menggabungkannya.",
+      "how": "Klik di antara dua halaman untuk memisahkan di sana.",
+      "files_other": "{{count}} berkas: {{ranges}}.",
+      "after": "Pisahkan setelah halaman {{n}}"
+    },
+    "preview": {
+      "some_other": "Pratinjau {{name}}: {{count}} halaman, {{shown}} pertama ditampilkan",
+      "all_other": "Pratinjau {{name}}: {{count}} halaman"
+    },
+    "passwordProtected": "PDF ini dilindungi kata sandi, sehingga halamannya tidak dapat ditampilkan.",
+    "notPdf": "Berkas ini tidak dapat dibaca sebagai PDF.",
+    "noPreview": "Pratinjau halaman tidak tersedia untuk berkas ini."
+  },
+  "workspace": {
+    "popupBlocked": "Peramban Anda memblokir tab baru. Izinkan pop-up untuk situs ini, atau unduh berkasnya dan buka di {{app}}.",
+    "cantHandOff": "Salinan Unsent ini tidak dapat menyerahkan berkas ke {{app}}: unduh berkasnya dan buka di sana.",
+    "receiveFailed": "Berkas tidak dapat dibawa dari aplikasi lain (tabnya mungkin sudah ditutup). Tambahkan di sini saja.",
+    "cancelled": "Dibatalkan.",
+    "filesHeading": "1. Berkas",
+    "clearAll": "Hapus semua",
+    "dropLabel": "Letakkan {{what}} di sini",
+    "dropHint": "Atau pilih dari perangkat Anda. Berkas diproses di sini dan tidak pernah diunggah.",
+    "selectedFiles": "Berkas terpilih",
+    "skipped_other": "{{count}} berkas yang tidak didukung dilewati: {{names}}",
+    "receiving": "Membawa berkas dari aplikasi lain…",
+    "wordOne": "{{name}} adalah dokumen Word.",
+    "wordMany_other": "{{count}} di antaranya adalah dokumen Word.",
+    "wordIntact": "Untuk mengubah teksnya, buka di {{intact}}, editor .docx privat dari keluarga yang sama: tidak ada yang berubah selain yang Anda sentuh, dan berkasnya juga tidak pernah meninggalkan perangkat ini.",
+    "editInIntact": "Edit di Intact",
+    "editNamedInIntact": "Edit {{name}} di Intact",
+    "workflowHeading": "2. Alur kerja",
+    "operationHeading": "2. Operasi",
+    "changeLabel": "Ganti operasi: {{title}}",
+    "change": "Ganti",
+    "removeStep": "Hapus langkah {{title}}",
+    "samePages": "Nomor halaman yang sama dipakai untuk setiap {{n}} berkas. Untuk memilih halaman dengan mengekliknya, kerjakan satu PDF setiap kali.",
+    "runHeading": "3. Jalankan",
+    "cancel": "Batal",
+    "processN": "Proses {{n}} berkas",
+    "process": "Proses",
+    "runsHere": "Berjalan di perangkat ini. Tidak ada yang diunggah.",
+    "spillNotice": "Hasil akan disimpan di penyimpanan peramban ini di perangkat Anda saat dibuat, alih-alih ditahan di memori, sehingga batch panjang tidak kehabisan memori. Hasil dihapus saat Anda membersihkannya, atau pada kunjungan berikutnya jika Anda menutup tab lebih dulu.",
+    "dropToAdd": "Letakkan untuk menambahkan berkas",
+    "blockedLabel": "Tambahkan {{what}} di langkah 1 untuk memulai.",
+    "blockedFiles": "Tambahkan berkas di langkah 1 untuk memulai.",
+    "blockedStart": "Tambahkan berkas di langkah 1, lalu pilih apa yang akan dilakukan dengannya di langkah 2.",
+    "blockedChoose": "Pilih apa yang akan dilakukan dengan berkas ini di langkah 2.",
+    "blockedStepNamed": "Langkah {{n}} ({{title}}) perlu diperhatikan: {{problem}}",
+    "blockedStep": "Langkah {{n}} perlu diperhatikan: {{problem}}",
+    "replaceWith": "Ganti dengan",
+    "memoryAssumed": "Peramban ini tidak melaporkan memori, jadi diasumsikan sekitar {{budget}}.",
+    "memoryProbable": "Peramban ini kemungkinan dapat memakai sekitar {{budget}} di perangkat ini.",
+    "oneAtATime": "Agar tetap dalam batas memori, berkas akan diproses satu per satu, bukan {{requested}}.",
+    "fewerAtOnce": "Agar tetap dalam batas memori, paling banyak {{n}} berkas akan diproses sekaligus, bukan {{requested}}.",
+    "megapixels": "{{n}} MP",
+    "canvasTooLargeMany_other": "“{{name}}” dan {{count}} lainnya berukuran {{width}}×{{height}} piksel ({{size}}), lebih dari yang dapat digambar peramban ini ({{max}}), sehingga mengubah ukuran atau mengonversinya akan gagal di sini. Coba peramban desktop, atau hapus metadata foto, yang tidak perlu menggambar gambarnya.",
+    "canvasTooLarge": "“{{name}}” berukuran {{width}}×{{height}} piksel ({{size}}), lebih dari yang dapat digambar peramban ini ({{max}}), sehingga mengubah ukuran atau mengonversinya akan gagal di sini. Coba peramban desktop, atau hapus metadata foto, yang tidak perlu menggambar gambarnya.",
+    "memoryHighFor": "Pekerjaan ini mungkin memerlukan sekitar {{peak}} memori (sebagian besar untuk “{{name}}”).",
+    "memoryHigh": "Pekerjaan ini mungkin memerlukan sekitar {{peak}} memori.",
+    "memoryHighAdvice": "Pekerjaan ini mungkin gagal atau tab mungkin dimuat ulang. Coba berkas yang lebih sedikit atau lebih kecil, atau ubah ukuran gambar besar terlebih dahulu.",
+    "memoryCaution": "Pekerjaan ini mungkin memakai sekitar {{peak}} memori.",
+    "memoryCautionAdvice": "Seharusnya berhasil, tetapi mungkin lambat.",
+    "pages_other": "{{count}} halaman",
+    "moveUp": "Pindahkan {{name}} ke atas",
+    "moveDown": "Pindahkan {{name}} ke bawah",
+    "removeFile": "Hapus {{name}}",
+    "addToSee": "Tambahkan berkas untuk melihat apa yang dapat Anda lakukan dengannya.",
+    "suggested": "Operasi yang disarankan",
+    "whatToDo": "Apa yang ingin Anda lakukan?",
+    "mixed": "Berkas ini merupakan campuran {{kinds}}. Alat untuk jenis tertentu muncul jika semua berkas berjenis itu.",
+    "anyFile": "Untuk berkas apa pun",
+    "then": "Lalu…",
+    "addStep": "Tambahkan langkah",
+    "savedLibrary": "Disimpan di pustaka Anda.",
+    "savedVisit": "Disimpan hanya untuk kunjungan ini: peramban ini memblokir penyimpanan.",
+    "couldNotSave": "Tidak dapat menyimpan: {{problem}}",
+    "loadWorkflow": "Muat alur kerja",
+    "loadWorkflowOption": "Muat alur kerja…",
+    "presets": "Prasetel",
+    "saved": "Tersimpan",
+    "saveWorkflow": "Simpan alur kerja",
+    "library": "Pustaka",
+    "workflowName": "Nama alur kerja",
+    "save": "Simpan",
+    "processing": "Memproses",
+    "stepOf": "Langkah {{n}} dari {{total}}",
+    "folderOpenFailed": "Tidak dapat membuka folder: {{problem}}",
+    "savingTo": "Menyimpan ke “{{folder}}”…",
+    "savedTo_other": "{{count}} berkas disimpan ke “{{folder}}”.",
+    "renamed_other": "{{count}} diberi nama baru karena berkas dengan nama tersebut sudah ada.",
+    "savingStopped": "Penyimpanan berhenti: {{problem}}",
+    "zipFailed": "Tidak dapat membuat ZIP: {{problem}}",
+    "nothing": "Tidak ada yang dihasilkan",
+    "ready_other": "{{count}} berkas siap",
+    "smaller": "{{n}}% lebih kecil",
+    "larger": "{{n}}% lebih besar",
+    "zipping": "Membuat ZIP…",
+    "downloadAll": "Unduh semua (ZIP)",
+    "downloadNamed": "Unduh {{name}}",
+    "saveToFolder": "Simpan ke folder…",
+    "useAsInput": "Gunakan sebagai masukan baru",
+    "openInUnsaid": "Buka di Unsaid",
+    "openInPlumb": "Buka di Plumb",
+    "unsaidNote": "“Buka di Unsaid” membukanya di {{title}} Unsaid, di tab baru, untuk {{does}}.",
+    "plumbNote": "“Buka di Plumb” membukanya di Plumb, editor teks keluarga ini, untuk mengubahnya dan menyimpannya ke berkas.",
+    "nothingUploaded": "Tidak ada yang diunggah.",
+    "onDisk": "Disimpan di penyimpanan peramban ini di perangkat Anda, bukan di memori. Dihapus saat Anda membersihkannya, atau pada kunjungan berikutnya jika Anda menutup tab lebih dulu.",
+    "bigZipFolder": "Total hasil ini mencapai {{size}}. ZIP-nya dibuat di memori dan mungkin gagal di perangkat ini; “Simpan ke folder…” menuliskannya satu per satu sebagai gantinya.",
+    "bigZip": "Total hasil ini mencapai {{size}}. ZIP-nya dibuat di memori dan mungkin gagal di perangkat ini; mengunduhnya satu per satu lebih aman.",
+    "failed_other": "{{count}} berkas gagal:",
+    "outputFiles": "Berkas keluaran",
+    "download": "Unduh",
+    "previewFirst": "Pratinjau {{name}} ({{size}} pertama)",
+    "preview": "Pratinjau {{name}}",
+    "sheetPreviewFirst": "Pratinjau lembar “{{name}}” (20 dari {{rows}} baris pertama)",
+    "sheetPreview": "Pratinjau lembar “{{name}}”",
+    "sheetPreviewLabel": "Pratinjau lembar {{name}}"
+  },
+  "format": {
+    "bytes": "{{n}} B",
+    "file": "Berkas",
+    "anyType": "Jenis apa pun",
+    "text": "Teks"
+  },
+  "meta": {
+    "homeDescription": "Alat PDF, gambar, ZIP, CSV/JSON/XML/YAML, dan berkas yang privat dan berjalan di peramban Anda. Gratis, tanpa unggahan, tanpa pendaftaran, berfungsi luring.",
+    "landingTitle": "{{title}} — gratis, privat, tanpa unggahan | {{app}}",
+    "allTools": "Semua alat",
+    "tools": "Alat",
+    "homeTitle": "{{app}} — alat berkas yang tidak pernah mengunggah",
+    "libraryTitle": "Pustaka Anda | {{app}}",
+    "libraryDescription": "Alur kerja tersimpan dan proses terbaru Anda, hanya disimpan di peramban ini.",
+    "licencesTitle": "Lisensi dan sumber terbuka | {{app}}",
+    "licencesDescription": "{{app}} adalah perangkat lunak bebas di bawah Mozilla Public License 2.0. Pustaka sumber terbuka yang disertakannya, versi, lisensi, dan kode sumbernya.",
+    "notFoundTitle": "Halaman tidak ditemukan | {{app}}"
+  }
+}

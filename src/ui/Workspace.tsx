@@ -722,7 +722,7 @@ function MemoryNotice({ check }: { check: Assessment }) {
   if (check.canvasTooLarge.length > 0) {
     const first = check.canvasTooLarge[0]!;
     const mp = (n: number) => tm('workspace.megapixels', '{{n}} MP', { n: Math.round(n / 1_000_000) });
-    const params = { name: first.name, width: first.width, height: first.height, size: mp(first.pixels!), max: mp(check.budget.maxCanvasPixels) };
+    const params = { name: first.name, width: String(first.width), height: String(first.height), size: mp(first.pixels!), max: mp(check.budget.maxCanvasPixels) };
     return (
       <p className="notice notice-error" role="status" data-testid="memory-notice">
         {check.canvasTooLarge.length > 1
@@ -782,7 +782,7 @@ function FileRow({ file, first, last, disabled, onMove, onRemove }: { file: Stud
           <span className={`thumb-kind kind-${file.kind}`}>{kindLabel(file.kind)}</span>
         )}
       </span>
-      <span className="file-name" title={file.name}>{file.name}</span>
+      <span className="file-name" title={file.name} translate="no">{file.name}</span>
       <span className="muted small nowrap">
         {kindLabel(file.kind)}
         {count ? ` · ${tmn('workspace.pages', '{{count}} page', '{{count}} pages', count)}` : ''} · {formatBytes(file.blob.size)}
@@ -1133,7 +1133,7 @@ function Results({
             {result.failures.map((f, i) => (
               <li key={i}>
                 {/* Errors often name the file themselves; don't repeat it. */}
-                {f.file}: {f.error.startsWith(`"${f.file}": `) ? f.error.slice(f.file.length + 4) : f.error}
+                <span translate="no">{f.file}</span>: {f.error.startsWith(`"${f.file}": `) ? f.error.slice(f.file.length + 4) : f.error}
               </li>
             ))}
           </ul>
@@ -1146,7 +1146,7 @@ function Results({
         <ul className="file-list" aria-label={tm('workspace.outputFiles', 'Output files')}>
           {result.outputs.map((f, i) => (
             <li key={i} className="file-row">
-              <span className="file-name" title={f.name}>{f.name}</span>
+              <span className="file-name" title={f.name} translate="no">{f.name}</span>
               <span className="muted small nowrap">{formatBytes(f.blob.size)}</span>
               <button type="button" className="btn btn-link" onClick={() => download(f.blob, f.name)}>{tm('workspace.download', 'Download')}</button>
             </li>
