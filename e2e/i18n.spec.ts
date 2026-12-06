@@ -12,7 +12,7 @@ const FAMILY_LANGUAGE = 'family.language';
 const stored = (page: Page) => page.evaluate((key) => localStorage.getItem(key), FAMILY_LANGUAGE);
 
 // Words that are rightly the same in every language: the family's names, keys and the licence.
-const NAMES = ['Unsaid', 'Unsent', 'Intact', 'Plumb', 'MPL', 'PDF', 'PDFs', 'JSON', 'CSV', 'XML', 'YAML', 'ZIP', 'MP', 'KB', 'MB'];
+const NAMES = ['Unsaid', 'Unsent', 'Intact', 'Plumb', 'Instruments', 'MPL', 'PDF', 'PDFs', 'JSON', 'CSV', 'XML', 'YAML', 'ZIP', 'MP', 'KB', 'MB'];
 
 /** Text and labels inside `root` with letters outside ⟦…⟧, apart from the names above. */
 async function untranslated(page: Page, root: string): Promise<string[]> {
