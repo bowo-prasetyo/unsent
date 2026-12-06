@@ -1,4 +1,4 @@
-import type { FileKind, OperationDef } from './types';
+import { ALL_KINDS, type FileKind, type OperationDef } from './types';
 
 /**
  * The operation registry. Modules register their operations once at
@@ -44,10 +44,12 @@ export class OperationRegistry {
    */
   operationsFor(kinds: readonly FileKind[]): OperationDef[] {
     if (kinds.length === 0) return [];
-    // Most specific first: "Merge PDFs" before "Create ZIP" for a pile of PDFs.
+    // Most specific first: "Merge PDFs" before "Create ZIP" for a pile of PDFs. Reading SVG as well
+    // doesn't make an image tool less specific for photos: Resize and Convert stay before Compress.
+    const breadth = (op: OperationDef) => op.accepts.length - (op.accepts.includes('svg') && !kinds.includes('svg') && op.accepts.length < ALL_KINDS.length ? 1 : 0);
     return this.list()
       .filter((op) => kinds.every((k) => op.accepts.includes(k)) && kinds.length >= (op.minInputs ?? 1) && (op.suggestWhen?.(kinds) ?? true))
-      .sort((a, b) => a.accepts.length - b.accepts.length);
+      .sort((a, b) => breadth(a) - breadth(b));
   }
 
   /** Simple keyword search over titles, descriptions and keywords. */

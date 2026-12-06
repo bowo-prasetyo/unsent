@@ -159,7 +159,7 @@
     "image": {
       "resize": {
         "title": "Ubah ukuran gambar",
-        "description": "Skalakan gambar agar muat, menutupi, atau mengisi suatu ukuran. Biarkan satu sisi 0 untuk mempertahankan rasio aspek.",
+        "description": "Skalakan gambar agar muat, menutupi, atau mengisi suatu ukuran. Biarkan satu sisi 0 untuk mempertahankan rasio aspek. Gambar SVG digambar pada ukuran itu, jadi tetap tajam.",
         "params": {
           "width": {
             "label": "Lebar",
@@ -180,7 +180,8 @@
             }
           },
           "enlarge": {
-            "label": "Izinkan memperbesar gambar yang lebih kecil"
+            "label": "Izinkan memperbesar gambar yang lebih kecil",
+            "help": "Gambar SVG selalu digambar pada ukuran yang diminta."
           },
           "quality": {
             "label": "Kualitas",
@@ -207,7 +208,7 @@
       },
       "convert": {
         "title": "Konversi gambar",
-        "description": "Konversi antara PNG, JPEG, WebP, dan AVIF. Juga membaca GIF dan BMP.",
+        "description": "Konversi antara PNG, JPEG, WebP, dan AVIF. Juga membaca GIF, BMP, dan SVG.",
         "params": {
           "format": {
             "label": "Ubah menjadi",
@@ -241,6 +242,16 @@
             "options": {
               "browser": "Cepat",
               "wasm": "Berkas terkecil"
+            }
+          },
+          "scale": {
+            "label": "Ukuran SVG",
+            "help": "Gambar SVG digambar pada ukurannya sendiri, atau lebih besar agar tetap tajam di layar beresolusi tinggi.",
+            "options": {
+              "1": "Ukuran asli (1×)",
+              "2": "Dua kali (2×)",
+              "3": "Tiga kali (3×)",
+              "4": "Empat kali (4×)"
             }
           }
         }
@@ -762,7 +773,8 @@
       "highlights": {
         "0": "Muat di dalam kotak, tutupi dan pangkas bagian tengah, atau regangkan ke ukuran persis.",
         "1": "Atur satu sisi ke 0 untuk mempertahankan rasio aspek.",
-        "2": "Gambar kecil tidak pernah diperbesar kecuali Anda memintanya. EXIF JPEG dan profil warna dipertahankan."
+        "2": "Gambar kecil tidak pernah diperbesar kecuali Anda memintanya. EXIF JPEG dan profil warna dipertahankan.",
+        "3": "Gambar SVG digambar tepat pada ukuran yang Anda pilih, jadi tetap tajam di ukuran berapa pun."
       },
       "faq": {
         "0": {
@@ -798,11 +810,12 @@
     },
     "convert-images": {
       "title": "Konversi gambar",
-      "description": "Konversi gambar antara PNG, JPG, WebP, dan AVIF di peramban Anda. Juga membaca GIF dan BMP. Gratis, privat, dan cepat untuk ratusan berkas sekaligus.",
+      "description": "Konversi gambar antara PNG, JPG, WebP, dan AVIF di peramban Anda. Juga membaca GIF, BMP, dan SVG. Gratis, privat, dan cepat untuk ratusan berkas sekaligus.",
       "inputLabel": "gambar",
       "highlights": {
-        "0": "Tulis PNG, JPG, WebP, atau AVIF; baca juga GIF dan BMP.",
-        "1": "Pilih kualitas dan warna latar belakang untuk transparansi."
+        "0": "Tulis PNG, JPG, WebP, atau AVIF; baca juga GIF, BMP, dan SVG.",
+        "1": "Pilih kualitas dan warna latar belakang untuk transparansi.",
+        "2": "Gambar SVG digambar dengan tajam, pada ukurannya sendiri atau 2, 3, atau 4 kali lebih besar."
       },
       "faq": {
         "0": {
@@ -1798,6 +1811,62 @@
           "a": "Banyak yang menghapusnya, tetapi aplikasi pesan, email, dan berbagi berkas sering kali mempertahankannya. Memeriksa sebelum mengirim adalah pilihan aman."
         }
       }
+    },
+    "svg-to-png": {
+      "title": "Konverter SVG ke PNG",
+      "description": "Konversi gambar SVG ke PNG di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar SVG",
+      "highlights": {
+        "0": "PNG bersifat lossless: tidak ada lagi kualitas yang hilang, tetapi berkasnya biasanya lebih besar daripada JPG atau WebP.",
+        "1": "Digambar dengan tajam pada ukurannya sendiri atau 2, 3, atau 4 kali lipat, untuk layar beresolusi tinggi. Ubah ukuran gambar menggambarnya pada ukuran persis berapa pun.",
+        "2": "Digambar seperti peramban menampilkan SVG di halaman web: skrip tidak pernah berjalan, dan tidak ada yang dimuat dari berkas atau situs web lain."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi SVG ke PNG menurunkan kualitas?",
+          "a": "PNG menyimpan setiap piksel persis seperti yang digambar. SVG digambar ulang pada ukuran yang Anda pilih, jadi pilih 2× atau lebih untuk layar beresolusi tinggi alih-alih memperbesar PNG-nya nanti."
+        },
+        "2": {
+          "q": "Mengapa sebagian teks atau gambar hilang dari SVG saya?",
+          "a": "SVG digambar seperti peramban menampilkannya di halaman web, yang menjaganya tetap aman: skrip tidak pernah berjalan, dan tidak ada yang dimuat dari berkas atau situs web lain. Teks tampil dengan fon yang disebut di SVG jika perangkat Anda memilikinya, atau dengan fon yang mirip, dan gambar yang ditautkan dari berkas lain tidak disertakan. Fon dan gambar yang disematkan di dalam SVG itu sendiri tetap digambar. Halaman ini memberi tahu Anda jika SVG menautkan berkas lain."
+        },
+        "3": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "svg-to-jpg": {
+      "title": "Konverter SVG ke JPG",
+      "description": "Konversi gambar SVG ke JPG di peramban Anda. Gratis dan privat: gambar tidak pernah diunggah. Konversi ratusan gambar sekaligus dan unduh sebagai ZIP.",
+      "inputLabel": "gambar SVG",
+      "highlights": {
+        "0": "JPG tidak memiliki transparansi, jadi area transparan diisi dengan warna latar belakang (putih secara bawaan).",
+        "1": "Digambar dengan tajam pada ukurannya sendiri atau 2, 3, atau 4 kali lipat, untuk layar beresolusi tinggi. Ubah ukuran gambar menggambarnya pada ukuran persis berapa pun.",
+        "2": "Digambar seperti peramban menampilkan SVG di halaman web: skrip tidak pernah berjalan, dan tidak ada yang dimuat dari berkas atau situs web lain."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah konversi SVG ke JPG menurunkan kualitas?",
+          "a": "JPG adalah format lossy, jadi tepi yang tajam dan warna datar bisa sedikit kabur; pada kualitas bawaan 80% hal ini jarang terlihat. Untuk logo dan ikon, PNG menjaga tepinya tetap tajam."
+        },
+        "2": {
+          "q": "Mengapa sebagian teks atau gambar hilang dari SVG saya?",
+          "a": "SVG digambar seperti peramban menampilkannya di halaman web, yang menjaganya tetap aman: skrip tidak pernah berjalan, dan tidak ada yang dimuat dari berkas atau situs web lain. Teks tampil dengan fon yang disebut di SVG jika perangkat Anda memilikinya, atau dengan fon yang mirip, dan gambar yang ditautkan dari berkas lain tidak disertakan. Fon dan gambar yang disematkan di dalam SVG itu sendiri tetap digambar. Halaman ini memberi tahu Anda jika SVG menautkan berkas lain."
+        },
+        "3": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
     }
   },
   "recipes": {
@@ -2203,6 +2272,14 @@
         "unnamed": "(tanpa nama)",
         "missingNameSteps": "nama atau langkah tidak ada",
         "unknownOperation": "operasi tidak dikenal \"{{op}}\""
+      },
+      "svg": {
+        "notSvg": "\"{{name}}\" tidak dapat dibaca sebagai gambar SVG",
+        "noSize": "Beberapa SVG tidak menyebutkan ukurannya, jadi digambar pada 300 × 150 piksel, seperti yang dilakukan peramban. Gunakan Ubah ukuran gambar untuk memilih ukuran.",
+        "limited": "Beberapa SVG akan lebih besar dari {{max}} piksel per sisi, jadi digambar pada ukuran tersebut.",
+        "external": "Beberapa SVG memakai gambar, fon, atau stylesheet dari berkas atau situs web lain. Semua itu tidak dimuat, jadi tidak ada di hasilnya.",
+        "needsBrowser": "Gambar SVG hanya dapat digambar di peramban",
+        "couldDraw": "Peramban tidak dapat menggambar SVG ini. Berkasnya mungkin rusak atau bukan XML yang valid."
       }
     },
     "params": {

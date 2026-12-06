@@ -48,6 +48,12 @@ export const PRIVACY_FAQ: FaqItem = {
 /** Where HEIC photos open: the default build relies on the browser's decoder (README, "HEIC and patents"). */
 const HEIC_FAQ: FaqItem = { q: 'Which browsers can open HEIC photos?', a: 'HEIC photos are decoded by your browser’s own decoder, on your device: Safari, and Chrome or Edge on most Mac, Windows and Android devices. Firefox can’t yet. If yours can’t, the page says so as soon as you add a photo. On an iPhone you can also take photos as JPEG: Settings → Camera → Formats → Most Compatible.' };
 
+/** What becomes of an SVG's fonts, linked images and scripts when it is drawn into pixels. */
+const SVG_FAQ: FaqItem = {
+  q: 'Why is some text or a picture missing from my SVG?',
+  a: 'SVGs are drawn the way browsers show them in web pages, which keeps them safe: scripts never run, and nothing is loaded from other files or websites. Text shows in the font named in the SVG if your device has it, otherwise in a similar one, and pictures linked from other files are left out. Fonts and pictures embedded in the SVG itself are drawn. The page tells you when an SVG links to other files.',
+};
+
 const BATCH_FAQ: FaqItem = {
   q: 'Can I process many files at once?',
   a: 'Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP.',
@@ -65,7 +71,8 @@ const ACCEPT = {
   gif: '.gif,image/gif',
   bmp: '.bmp,image/bmp',
   heic: '.heic,.heif,image/heic,image/heif',
-  image: 'image/*,.heic,.heif',
+  svg: '.svg,image/svg+xml',
+  image: 'image/*,.heic,.heif,.svg',
   pdf: '.pdf,application/pdf',
   zip: '.zip,application/zip',
   xlsx: '.xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -158,10 +165,10 @@ function dataConversion(from: DataFormat, to: DataFormat, related: string[]): La
 // Image conversions
 // ---------------------------------------------------------------------------
 
-type ImageFrom = 'png' | 'jpeg' | 'webp' | 'avif' | 'gif' | 'bmp' | 'heic';
+type ImageFrom = 'png' | 'jpeg' | 'webp' | 'avif' | 'gif' | 'bmp' | 'heic' | 'svg';
 type ImageTo = 'png' | 'jpeg' | 'webp' | 'avif';
-const IMG_LABEL: Record<ImageFrom, string> = { png: 'PNG', jpeg: 'JPG', webp: 'WebP', avif: 'AVIF', gif: 'GIF', bmp: 'BMP', heic: 'HEIC' };
-const IMG_SLUG: Record<ImageFrom, string> = { png: 'png', jpeg: 'jpg', webp: 'webp', avif: 'avif', gif: 'gif', bmp: 'bmp', heic: 'heic' };
+const IMG_LABEL: Record<ImageFrom, string> = { png: 'PNG', jpeg: 'JPG', webp: 'WebP', avif: 'AVIF', gif: 'GIF', bmp: 'BMP', heic: 'HEIC', svg: 'SVG' };
+const IMG_SLUG: Record<ImageFrom, string> = { png: 'png', jpeg: 'jpg', webp: 'webp', avif: 'avif', gif: 'gif', bmp: 'bmp', heic: 'heic', svg: 'svg' };
 
 function imageNotes(from: ImageFrom, to: ImageTo): string[] {
   const notes: string[] = [];
@@ -176,6 +183,11 @@ function imageNotes(from: ImageFrom, to: ImageTo): string[] {
   }
   if (from === 'jpeg' && to === 'jpeg') notes.push('EXIF and colour profile are kept unless you choose to remove them.');
   if (from === 'jpeg' && to !== 'jpeg') notes.push('Photos are turned upright using their EXIF orientation. Camera metadata is not carried into the new format.');
+  if (from === 'svg') {
+    notes.push('Drawn sharp at its own size or at 2, 3 or 4 times that, for high-resolution screens. Resize images draws it at any exact size.');
+    notes.push('Drawn the way browsers show SVG in web pages: scripts never run, and nothing is loaded from other files or websites.');
+    return notes;
+  }
   notes.push('Choose the quality, or remove metadata such as GPS location before sharing.');
   return notes;
 }
@@ -197,11 +209,16 @@ function imageConversion(from: ImageFrom, to: ImageTo, related: string[]): Landi
       {
         q: `Will converting ${F} to ${T} reduce quality?`,
         a:
-          to === 'png'
-            ? 'Converting to PNG adds no further loss. Any quality already lost in the original stays lost.'
-            : `${T} is a lossy format. At the default quality of 80% the difference is rarely visible; raise it for maximum fidelity.`,
+          from === 'svg'
+            ? to === 'png'
+              ? 'PNG keeps every pixel exactly as drawn. An SVG is drawn afresh at the size you choose, so pick 2× or more for high-resolution screens rather than enlarging the PNG later.'
+              : `${T} is a lossy format, so sharp edges and flat colours can blur slightly; at the default quality of 80% it is rarely visible. For logos and icons, PNG keeps edges crisp.`
+            : to === 'png'
+              ? 'Converting to PNG adds no further loss. Any quality already lost in the original stays lost.'
+              : `${T} is a lossy format. At the default quality of 80% the difference is rarely visible; raise it for maximum fidelity.`,
       },
       ...(from === 'heic' ? [HEIC_FAQ] : []),
+      ...(from === 'svg' ? [SVG_FAQ] : []),
       BATCH_FAQ,
     ],
     related,
@@ -379,9 +396,10 @@ export const LANDINGS: Landing[] = [
       'Fit inside a box, cover and crop the centre, or stretch to an exact size.',
       'Set one side to 0 to keep the aspect ratio.',
       'Small images are never enlarged unless you ask. JPEG EXIF and colour profiles are kept.',
+      'SVG images are drawn at exactly the size you choose, so they stay sharp at any size.',
     ],
     faq: [PRIVACY_FAQ, BATCH_FAQ],
-    related: ['compress-images', 'jpg-to-webp', 'convert-images'],
+    related: ['compress-images', 'jpg-to-webp', 'convert-images', 'svg-to-png'],
   },
   {
     slug: 'compress-images',
@@ -405,10 +423,10 @@ export const LANDINGS: Landing[] = [
     opId: 'image.convert',
     primary: true,
     title: 'Convert images',
-    description: 'Convert images between PNG, JPG, WebP and AVIF in your browser. Reads GIF and BMP too. Free, private, and fast for hundreds of files at once.',
+    description: 'Convert images between PNG, JPG, WebP and AVIF in your browser. Reads GIF, BMP and SVG too. Free, private, and fast for hundreds of files at once.',
     inputLabel: 'images',
     accept: ACCEPT.image,
-    highlights: ['Write PNG, JPG, WebP or AVIF; read GIF and BMP as well.', 'Pick the quality and a background colour for transparency.'],
+    highlights: ['Write PNG, JPG, WebP or AVIF; read GIF, BMP and SVG as well.', 'Pick the quality and a background colour for transparency.', 'SVG images are drawn sharp, at their own size or 2, 3 or 4 times larger.'],
     faq: [PRIVACY_FAQ, BATCH_FAQ],
     related: IMG_RELATED,
   },
@@ -444,6 +462,8 @@ export const LANDINGS: Landing[] = [
   imageConversion('avif', 'png', ['avif-to-jpg', 'webp-to-png', 'convert-images']),
   imageConversion('gif', 'png', ['png-to-jpg', 'convert-images']),
   imageConversion('bmp', 'png', ['png-to-jpg', 'convert-images']),
+  imageConversion('svg', 'png', ['svg-to-jpg', 'resize-images', 'convert-images']),
+  imageConversion('svg', 'jpeg', ['svg-to-png', 'resize-images', 'convert-images']),
   imageConversion('heic', 'jpeg', ['heic-to-png', 'heic-to-pdf', 'compress-images']),
   imageConversion('heic', 'png', ['heic-to-jpg', 'heic-to-pdf', 'convert-images']),
 

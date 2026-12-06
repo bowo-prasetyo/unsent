@@ -68,6 +68,7 @@ const EXTENSIONS: Partial<Record<FileKind, string[]>> = {
   zip: ['zip', 'docx', 'pptx', 'odt', 'ods', 'odp', 'epub', 'jar', 'apk', 'xpi', 'kmz', 'cbz', 'ipa', 'whl', 'nupkg', 'vsix'],
   csv: ['csv', 'tsv', 'tab', 'psv', 'txt'],
   json: ['json', 'geojson', 'jsonc', 'har', 'webmanifest', 'map', 'txt'],
+  svg: ['svg'],
   xml: ['xml', 'svg', 'xhtml', 'rss', 'atom', 'gpx', 'kml', 'xsd', 'xsl', 'xslt', 'plist', 'txt'],
   yaml: ['yaml', 'yml', 'txt'],
 };
@@ -134,6 +135,19 @@ async function details(file: StudioFile): Promise<ReportRow> {
         row.error = `Could not read HEIC structure: ${err instanceof Error ? err.message : String(err)}`;
       }
       return row;
+    }
+    case 'svg': {
+      // Its size in CSS pixels (what it is drawn at by default), and what it holds that is never run or loaded here.
+      const { decodeSvg, svgHasExternalReferences, svgHasScripts, svgSize } = await import('../image/svg');
+      const text = decodeSvg(new Uint8Array(await file.blob.arrayBuffer()));
+      const size = svgSize(text);
+      const round = (n: number | undefined) => (n === undefined ? null : Math.round(n * 100) / 100);
+      return {
+        width: size?.assumed ? null : round(size?.width),
+        height: size?.assumed ? null : round(size?.height),
+        scripts: svgHasScripts(text),
+        external_files: svgHasExternalReferences(text),
+      };
     }
     case 'pdf': {
       const { PDFDocument } = await import('pdf-lib');

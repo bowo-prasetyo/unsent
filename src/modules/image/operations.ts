@@ -15,12 +15,36 @@ const MODULE = 'image';
  * and encoding hold up to three more copies. Without known dimensions, assume a
  * compressed image expands about 20×.
  */
-const imageMemory = (inputs: InputInfo[]) => {
+const imageMemory = (inputs: InputInfo[], params: ParamValues) => {
   const i = inputs[0];
   if (!i) return 0;
+  if (i.kind === 'svg') {
+    // Drawn at the size asked for: the resize box, or its own size times the scale.
+    const box = Number(params.width ?? 0) * Number(params.height ?? 0);
+    const scale = Number(params.scale ?? 1);
+    const pixels = box > 0 ? box : (i.pixels ?? 300 * 150) * scale * scale;
+    return pixels * 4 * 4 + i.size * 4;
+  }
   return i.pixels ? i.pixels * 4 * 4 + i.size * 2 : i.size * 20;
 };
 const accepts = IMAGE_KINDS;
+/** Resize and Convert also draw SVG images into pixels. */
+const acceptsSvg = [...IMAGE_KINDS, 'svg'] as const;
+
+const scaleParam: ParamDef = {
+  key: 'scale',
+  type: 'select',
+  label: 'SVG size',
+  help: 'SVG images are drawn at their own size, or larger to stay sharp on high-resolution screens.',
+  default: '1',
+  options: [
+    { value: '1', label: 'Own size (1×)' },
+    { value: '2', label: 'Twice (2×)' },
+    { value: '3', label: 'Three times (3×)' },
+    { value: '4', label: 'Four times (4×)' },
+  ],
+  visibleWhen: (_v, kinds) => kinds.includes('svg'),
+};
 
 const notPng = (v: ParamValues) => v.format !== 'png';
 
@@ -82,6 +106,7 @@ const encoderParam = (defaultValue: 'browser' | 'wasm'): ParamDef => ({
 
 function job(params: ParamValues, format: ImageJob['format'], resize?: ImageJob['resize']): ImageJob {
   return {
+    scale: Number(params.scale ?? 1) || 1,
     resize,
     format,
     quality: Number(params.quality ?? 80) / 100,
@@ -95,9 +120,9 @@ export const resizeImage: OperationDef = {
   id: 'image.resize',
   module: MODULE,
   title: 'Resize images',
-  description: 'Scale images to fit, cover or fill a size. Leave a side at 0 to keep the aspect ratio.',
-  keywords: ['scale', 'dimensions', 'shrink', 'enlarge', 'thumbnail', 'width', 'height'],
-  accepts,
+  description: 'Scale images to fit, cover or fill a size. Leave a side at 0 to keep the aspect ratio. SVG images are drawn at that size, so they stay sharp.',
+  keywords: ['scale', 'dimensions', 'shrink', 'enlarge', 'thumbnail', 'width', 'height', 'svg'],
+  accepts: acceptsSvg,
   cardinality: 'each',
   requiresDom: true,
   params: [
@@ -114,7 +139,7 @@ export const resizeImage: OperationDef = {
         { value: 'fill', label: 'Stretch to exact size' },
       ],
     },
-    { key: 'enlarge', type: 'boolean', label: 'Allow enlarging smaller images', default: false },
+    { key: 'enlarge', type: 'boolean', label: 'Allow enlarging smaller images', help: 'SVG images are always drawn at the size asked for.', default: false },
     { ...qualityParam, default: 90 },
     metadataParam,
     encoderParam('browser'),
@@ -136,9 +161,9 @@ export const convertImage: OperationDef = {
   id: 'image.convert',
   module: MODULE,
   title: 'Convert images',
-  description: 'Convert between PNG, JPEG, WebP and AVIF. Reads GIF and BMP too.',
-  keywords: ['format', 'png to jpg', 'jpg to png', 'webp', 'to webp', 'avif', 'bmp', 'gif', 'change format'],
-  accepts,
+  description: 'Convert between PNG, JPEG, WebP and AVIF. Reads GIF, BMP and SVG too.',
+  keywords: ['format', 'png to jpg', 'jpg to png', 'webp', 'to webp', 'avif', 'bmp', 'gif', 'svg', 'svg to png', 'change format'],
+  accepts: acceptsSvg,
   cardinality: 'each',
   requiresDom: true,
   params: [
@@ -149,6 +174,7 @@ export const convertImage: OperationDef = {
       default: 'webp',
       options: formatOptions.filter((o) => o.value !== 'same'),
     },
+    scaleParam,
     { ...qualityParam, visibleWhen: notPng },
     backgroundParam,
     metadataParam,

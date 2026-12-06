@@ -25,6 +25,8 @@ export type FileKind =
   | 'avif'
   /** HEIC/HEIF photos, as iPhones take them (HEVC in a HEIF container). Read only. */
   | 'heic'
+  /** SVG vector images. Read only: drawn into pixels at the size asked for. */
+  | 'svg'
   | 'zip'
   /** Excel workbook (Office Open XML). A ZIP inside, recognised by its xl/workbook.xml part. */
   | 'xlsx'
@@ -37,7 +39,7 @@ export type FileKind =
   | 'unknown';
 
 export const ALL_KINDS = [
-  'pdf', 'png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic', 'zip', 'xlsx', 'csv', 'json', 'xml', 'yaml', 'text', 'unknown',
+  'pdf', 'png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic', 'svg', 'zip', 'xlsx', 'csv', 'json', 'xml', 'yaml', 'text', 'unknown',
 ] as const satisfies readonly FileKind[];
 
 /** Structured data formats the data module converts between. */
@@ -51,6 +53,7 @@ export type DataKind = (typeof DATA_KINDS)[number];
 export const DYNAMIC = 'dynamic' as const;
 export type OutputKind = FileKind | typeof DYNAMIC;
 
+/** Images made of pixels. SVG is drawn into pixels first, so the image operations that can take it list it themselves. */
 export const IMAGE_KINDS = ['png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic'] as const satisfies readonly FileKind[];
 export type ImageKind = (typeof IMAGE_KINDS)[number];
 

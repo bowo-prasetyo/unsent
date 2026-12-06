@@ -1,4 +1,5 @@
 import { tm } from '../../i18n/messages';
+import { formatNumber } from '../../i18n/locale';
 import { extensionFor, mimeFor, replaceExtension } from '../../core/detect';
 import { throwIfAborted } from '../../core/executor';
 import type { EncodableImageKind, RunContext, StudioFile } from '../../core/types';
@@ -25,6 +26,8 @@ export interface ImageJob {
   metadata: 'keep' | 'strip';
   /** browser: fast built-in canvas encoders. wasm: MozJPEG/libwebp/OxiPNG/libavif, smaller files. */
   encoder: 'browser' | 'wasm';
+  /** How many times its own size an SVG is drawn at, when there is no resize. */
+  scale?: number;
 }
 
 const hasDom = (): boolean => typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined';
@@ -69,15 +72,19 @@ export async function processImage(input: StudioFile, job: ImageJob, ctx: RunCon
   // colour space; otherwise convert to sRGB, which is what untagged output means.
   const keepColorSpace = carryMeta && sourceMeta.icc.length > 0;
 
-  const bitmap = await decodeImage(input, {
-    imageOrientation: 'from-image',
-    colorSpaceConversion: keepColorSpace ? 'none' : 'default',
-  });
+  const bitmap =
+    input.kind === 'svg'
+      ? await drawSvg(input, job, ctx)
+      : await decodeImage(input, {
+          imageOrientation: 'from-image',
+          colorSpaceConversion: keepColorSpace ? 'none' : 'default',
+        });
   throwIfAborted(ctx.signal);
 
   try {
+    // An SVG is already drawn at the size asked for; "enlarge" only lets rounding pass.
     const plan = job.resize
-      ? planResize({ width: bitmap.width, height: bitmap.height }, job.resize, job.resize.fit, job.resize.enlarge)
+      ? planResize({ width: bitmap.width, height: bitmap.height }, job.resize, job.resize.fit, job.resize.enlarge || input.kind === 'svg')
       : { width: bitmap.width, height: bitmap.height, sx: 0, sy: 0, sw: bitmap.width, sh: bitmap.height };
 
     // Crop first (cover mode), then step down in halves for quality.
@@ -112,7 +119,7 @@ export async function processImage(input: StudioFile, job: ImageJob, ctx: RunCon
       blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' });
     } else if (job.metadata === 'keep' && sourceMeta && hasMetadata(sourceMeta) && job.format !== 'jpeg') {
       ctx.warn(tm('tools.code.canvas.exifColourProfile', 'EXIF and colour-profile metadata cannot be carried into {{format}} yet; it was removed.', { format: job.format.toUpperCase() }));
-    } else if (job.metadata === 'keep' && input.kind !== 'jpeg' && input.kind !== job.format) {
+    } else if (job.metadata === 'keep' && input.kind !== 'jpeg' && input.kind !== 'svg' && input.kind !== job.format) {
       ctx.warn(tm('tools.code.canvas.metadataFilesPreserved', 'Metadata from {{format}} files is not preserved yet.', { format: input.kind.toUpperCase() }));
     }
 
@@ -121,6 +128,23 @@ export async function processImage(input: StudioFile, job: ImageJob, ctx: RunCon
   } finally {
     bitmap.close();
   }
+}
+
+/**
+ * Draw an SVG into a bitmap at the size the job asks for, so it stays sharp
+ * at any size (svgRender.ts says why the page draws it).
+ */
+async function drawSvg(input: StudioFile, job: ImageJob, ctx: RunContext): Promise<ImageBitmap> {
+  const { decodeSvg, svgAtSize, svgDrawPlan, svgHasExternalReferences, svgSize, MAX_SVG_SIDE } = await import('./svg');
+  const { renderSvg } = await import('./svgRender');
+  const text = decodeSvg(new Uint8Array(await input.blob.arrayBuffer()));
+  const size = svgSize(text);
+  if (!size) throw new Error(tm('tools.code.svg.notSvg', '"{{name}}" could not be read as an SVG image', { name: input.name }));
+  if (size.assumed) ctx.warn(tm('tools.code.svg.noSize', 'Some SVGs say nothing about their size, so they were drawn at 300 × 150 pixels, as browsers do. Use Resize images to choose a size.'));
+  const plan = svgDrawPlan(size, job.scale ?? 1, job.resize);
+  if (plan.limited) ctx.warn(tm('tools.code.svg.limited', 'Some SVGs would have been larger than {{max}} pixels on a side, so they were drawn at that size.', { max: formatNumber(MAX_SVG_SIDE) }));
+  if (svgHasExternalReferences(text)) ctx.warn(tm('tools.code.svg.external', 'Some SVGs use images, fonts or stylesheets from other files or websites. Those are not loaded, so they are missing from the result.'));
+  return renderSvg(svgAtSize(text, plan.width, plan.height, plan.stretch), plan.width, plan.height);
 }
 
 function safeExtract(bytes: Uint8Array) {

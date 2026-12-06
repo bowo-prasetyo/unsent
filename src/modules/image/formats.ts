@@ -2,7 +2,7 @@ import type { EncodableImageKind, FileKind } from '../../core/types';
 
 /**
  * The format to write. "same" keeps the input format when it can be written;
- * GIF and BMP become PNG, and HEIC photos become JPEG (HEIC can be read, not written).
+ * GIF, BMP and SVG become PNG, and HEIC photos become JPEG (HEIC can be read, not written).
  */
 export function outputFormatFor(input: FileKind, requested: string): EncodableImageKind {
   if (requested === 'png' || requested === 'jpeg' || requested === 'webp' || requested === 'avif') return requested;
