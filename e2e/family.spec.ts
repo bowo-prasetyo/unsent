@@ -94,6 +94,13 @@ test.describe('the family', () => {
     expect(got?.name).toBe('people.json');
   });
 
+  test('the footer links to Instruments, the page of all the apps', async ({ page }) => {
+    await page.goto('./');
+    const link = page.locator('.site-footer').getByRole('link', { name: 'Instruments, all apps by Bowo Prasetyo' });
+    await expect(link).toHaveAttribute('href', 'https://bowo-prasetyo.github.io/projects/');
+    await expect(link.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   test('the library says clearing the shared site’s data removes what all four apps keep', async ({ page }) => {
     await page.goto('library');
     await expect(page.getByTestId('shared-site-note')).toContainText('Unsent shares its web address with Unsaid, Intact and Plumb');

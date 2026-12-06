@@ -14,6 +14,10 @@ uses it yet, so it needs a native speaker's review before it ships.
 Plumb, Intact, Unsaid and Unsent are never translated or transliterated.
 Japanese puts particles after them: 「Unsaid で開く」.
 
+Neither is **Instruments**, the page that lists all of Bowo Prasetyo's apps,
+which each app links to: "Instruments, all apps by Bowo Prasetyo",
+"Instruments, semua aplikasi Bowo Prasetyo", 「Instruments：Bowo Prasetyo のアプリ一覧」.
+
 ## Common words
 
 | English | Indonesian | Japanese | Status | Notes |

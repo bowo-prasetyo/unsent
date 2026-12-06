@@ -16,6 +16,7 @@
   "footer": {
     "private": "{{app}} processes files locally with Web Workers. No uploads, no accounts, no tracking. Works offline once loaded.",
     "family": "Free software under the Mozilla Public License 2.0 · {{source}} · {{licences}}. For pasted text, numbers and colours, see {{unsaid}}; for Word documents, {{intact}}; for text files, {{plumb}}.",
+    "instruments": "{{name}}, all apps by Bowo Prasetyo",
     "source": "Source code",
     "licences": "Licences",
     "language": "Language",

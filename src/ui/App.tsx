@@ -14,6 +14,7 @@ import { startLanguage, useLanguage, useT } from '../i18n/i18n';
 import { tm } from '../i18n/messages';
 import { landingFaq, landingHighlight, landingText, moduleTitle, opTitle, sisterLinkText } from '../i18n/opText';
 import { LanguageMenu } from './LanguageMenu';
+import { InstrumentsLink } from './Instruments';
 import { T } from './T';
 
 /** `path` is passed when pre-rendering at build time; in the browser the URL decides. */
@@ -87,6 +88,9 @@ export function App({ path }: { path?: string }) {
               plumb: <a href={PLUMB_URL}>Plumb</a>,
             }}
           />
+        </p>
+        <p className="muted small">
+          <InstrumentsLink />
         </p>
         <LanguageMenu />
       </footer>
