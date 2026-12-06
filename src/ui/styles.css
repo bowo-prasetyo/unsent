@@ -1290,6 +1290,14 @@ input[aria-invalid='true'] {
 .footer-links {
   margin-top: 4px;
 }
+.instruments {
+  white-space: nowrap;
+}
+.instruments-mark {
+  display: inline-block;
+  vertical-align: -0.15em;
+  margin-right: 0.3em;
+}
 .legal .table-scroll {
   max-height: none;
   overflow: visible;
