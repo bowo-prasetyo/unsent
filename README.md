@@ -23,7 +23,7 @@ Live at https://bowo-prasetyo.github.io/unsent/
 | Module | Operations |
 |---|---|
 | PDF | Merge, split, rotate, reorder/extract, delete pages (pick pages by clicking their thumbnails), images to PDF, combine PDFs and images into one PDF |
-| Images | Resize (fit / cover / stretch), convert (PNG, JPEG, WebP, AVIF; reads GIF, BMP and iPhone HEIC), compress with MozJPEG/OxiPNG, remove photo metadata losslessly |
+| Images | Resize (fit / cover / stretch), convert (PNG, JPEG, WebP, AVIF; reads GIF, BMP, iPhone HEIC and SVG, drawn sharp at any size), compress with MozJPEG/OxiPNG, remove photo metadata losslessly |
 | Archives | Create ZIP, extract ZIP (with zip-slip and zip-bomb protection), list ZIP contents |
 | Data | Convert between Excel (XLSX), CSV, JSON, XML and YAML, or reformat (keeps `00123` and IDs exact); export every Excel sheet; combine files into one workbook |
 | Files | Batch rename with patterns, streaming checksums for files of any size (SHA-256/1/512, MD5, CRC-32; `sha256sum`-compatible), file info (true type, dimensions, PDF details, EXIF and GPS, also for iPhone HEIC photos) |

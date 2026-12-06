@@ -47,7 +47,10 @@ describe('text formats', () => {
     ['data.json', 'not json at all', 'text'],
     ['feed.xml', '<rss></rss>', 'xml'],
     ['noext', '<?xml version="1.0"?><a/>', 'xml'],
-    ['icon.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>', 'xml'],
+    ['icon.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>', 'svg'],
+    ['icon.xml', '<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg"/>', 'svg'],
+    ['noext', '<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "x.dtd" [ <!ENTITY a "b"> ]><svg/>', 'svg'],
+    ['page.svg', '<html><svg/></html>', 'xml'],
     ['config.yml', 'a: 1', 'yaml'],
     ['noext', '---\na: 1\n', 'yaml'],
     ['people.csv', 'a', 'csv'],
@@ -57,6 +60,10 @@ describe('text formats', () => {
     ['empty.txt', '', 'text'],
   ])('%s -> %s', async (name, text, expected) => {
     expect(await kindOf(text, name)).toBe(expected);
+  });
+
+  it('finds an SVG root past a long comment', async () => {
+    expect(await kindOf(`<?xml version="1.0"?><!--${'x'.repeat(10_000)}--><svg viewBox="0 0 1 1"/>`, 'logo.svg')).toBe('svg');
   });
 
   it('binary content wins over a text extension', async () => {

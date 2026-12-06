@@ -2,6 +2,7 @@
 import { PSEUDO, setCodeLanguage, type Messages } from '../../i18n/messages';
 import { setLocale } from '../../i18n/locale';
 import { createRegistry } from '../../modules';
+import { setSvgRenderer } from '../../modules/image/svgRender';
 import { executeInline } from '../executor';
 import { opfsSpillTarget } from './opfsSpill';
 import type { WorkerRequest, WorkerResponse } from './protocol';
@@ -10,10 +11,29 @@ const registry = createRegistry();
 const controllers = new Map<number, AbortController>();
 const post = (msg: WorkerResponse) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(msg);
 
+// SVGs are drawn by the page, which can; the worker waits for the bitmap.
+const svgRequests = new Map<number, { resolve: (b: ImageBitmap) => void; reject: (e: Error) => void }>();
+let nextSvgRequest = 1;
+setSvgRenderer(
+  (svg, width, height) =>
+    new Promise<ImageBitmap>((resolve, reject) => {
+      const request = nextSvgRequest++;
+      svgRequests.set(request, { resolve, reject });
+      post({ type: 'render-svg', request, svg, width, height });
+    }),
+);
+
 self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const msg = event.data;
   if (msg.type === 'cancel') {
     controllers.get(msg.id)?.abort();
+    return;
+  }
+  if (msg.type === 'svg-rendered') {
+    const pending = svgRequests.get(msg.request);
+    svgRequests.delete(msg.request);
+    if (msg.bitmap) pending?.resolve(msg.bitmap);
+    else pending?.reject(new Error(msg.error));
     return;
   }
   if (msg.type === 'language') {

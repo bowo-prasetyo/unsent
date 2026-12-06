@@ -766,7 +766,12 @@ function MemoryNotice({ check }: { check: Assessment }) {
 
 function FileRow({ file, first, last, disabled, onMove, onRemove }: { file: StudioFile; first: boolean; last: boolean; disabled: boolean; onMove: (d: number) => void; onRemove: () => void }) {
   useLanguage();
-  const thumb = useObjectUrl((IMAGE_KINDS as readonly FileKind[]).includes(file.kind) ? file.blob : null);
+  // An SVG is shown as an <img>, where its scripts never run; it needs its media type to be drawn at all.
+  const thumbBlob = useMemo(
+    () => (file.kind === 'svg' ? new Blob([file.blob], { type: 'image/svg+xml' }) : (IMAGE_KINDS as readonly FileKind[]).includes(file.kind) ? file.blob : null),
+    [file.blob, file.kind],
+  );
+  const thumb = useObjectUrl(thumbBlob);
   // Most browsers can't show HEIC photos (only Safari can); fall back to the type badge.
   const [thumbFailed, setThumbFailed] = useState(false);
   const isPdf = file.kind === 'pdf';

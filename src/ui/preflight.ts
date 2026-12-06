@@ -18,6 +18,11 @@ async function details(file: StudioFile): Promise<Omit<InputInfo, 'name' | 'kind
     const size = readImageSize(new Uint8Array(await file.blob.slice(0, HEADER_BYTES).arrayBuffer()));
     return size ? { width: size.width, height: size.height, pixels: size.width * size.height } : {};
   }
+  if (file.kind === 'svg') {
+    const { decodeSvg, svgSize } = await import('../modules/image/svg');
+    const size = svgSize(decodeSvg(new Uint8Array(await file.blob.slice(0, 64 * 1024).arrayBuffer())));
+    return size ? { width: size.width, height: size.height, pixels: Math.round(size.width * size.height) } : {};
+  }
   if (file.kind === 'zip' || file.kind === 'xlsx') {
     const dir = await zipDirectory(file.blob);
     return dir ? { uncompressed: dir.uncompressed } : {};

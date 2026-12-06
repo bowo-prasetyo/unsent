@@ -80,7 +80,11 @@ export class WorkerPoolExecutor implements Executor {
     return p;
   }
 
-  private onMessage(_worker: Worker, msg: WorkerResponse): void {
+  private onMessage(worker: Worker, msg: WorkerResponse): void {
+    if (msg.type === 'render-svg') {
+      void this.renderSvg(worker, msg);
+      return;
+    }
     if (msg.type === 'progress') {
       this.pending.get(msg.id)?.onProgress?.(msg.fraction);
       return;
@@ -91,6 +95,17 @@ export class WorkerPoolExecutor implements Executor {
     else {
       const err = msg.name === 'AbortError' ? new AbortError() : new Error(msg.error);
       p.reject(err);
+    }
+  }
+
+  /** Draw an SVG for a worker, which cannot (modules/image/svgRender.ts), and send it the bitmap. */
+  private async renderSvg(worker: Worker, msg: Extract<WorkerResponse, { type: 'render-svg' }>): Promise<void> {
+    try {
+      const { renderSvgInPage } = await import('../../modules/image/svgRender');
+      const bitmap = await renderSvgInPage(msg.svg, msg.width, msg.height);
+      worker.postMessage({ type: 'svg-rendered', request: msg.request, bitmap } satisfies WorkerRequest, [bitmap]);
+    } catch (err) {
+      worker.postMessage({ type: 'svg-rendered', request: msg.request, error: err instanceof Error ? err.message : String(err) } satisfies WorkerRequest);
     }
   }
 

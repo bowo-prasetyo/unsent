@@ -1,3 +1,4 @@
+import { looksLikeSvg } from './svgRoot';
 import type { FileKind } from './types';
 
 const MIME: Record<FileKind, string> = {
@@ -9,6 +10,7 @@ const MIME: Record<FileKind, string> = {
   bmp: 'image/bmp',
   avif: 'image/avif',
   heic: 'image/heic',
+  svg: 'image/svg+xml',
   zip: 'application/zip',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   csv: 'text/csv',
@@ -28,6 +30,7 @@ const EXTENSION: Record<FileKind, string> = {
   bmp: 'bmp',
   avif: 'avif',
   heic: 'heic',
+  svg: 'svg',
   zip: 'zip',
   xlsx: 'xlsx',
   csv: 'csv',
@@ -222,7 +225,11 @@ export async function detectKind(blob: Blob, name = ''): Promise<FileKind> {
   if (binary !== 'unknown') return binary;
   if (looksLikeTextPrefixedPdf(head) && (await hasPdfTrailer(blob))) return 'pdf';
   if (!looksLikeText(head)) return 'unknown';
-  return detectTextKind(decodeText(head), name);
+  const text = decodeText(head);
+  // An SVG is an image whatever its name. A long comment or DOCTYPE can push the root past the first 4 KB.
+  const svg = looksLikeSvg(text) ?? (blob.size > head.length && looksLikeSvg(decodeText(new Uint8Array(await blob.slice(0, 64 * 1024).arrayBuffer()))));
+  if (svg) return 'svg';
+  return detectTextKind(text, name);
 }
 
 /** Replace (or add) the extension of a file name. */

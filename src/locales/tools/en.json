@@ -159,7 +159,7 @@
     "image": {
       "resize": {
         "title": "Resize images",
-        "description": "Scale images to fit, cover or fill a size. Leave a side at 0 to keep the aspect ratio.",
+        "description": "Scale images to fit, cover or fill a size. Leave a side at 0 to keep the aspect ratio. SVG images are drawn at that size, so they stay sharp.",
         "params": {
           "width": {
             "label": "Width",
@@ -180,7 +180,8 @@
             }
           },
           "enlarge": {
-            "label": "Allow enlarging smaller images"
+            "label": "Allow enlarging smaller images",
+            "help": "SVG images are always drawn at the size asked for."
           },
           "quality": {
             "label": "Quality",
@@ -207,7 +208,7 @@
       },
       "convert": {
         "title": "Convert images",
-        "description": "Convert between PNG, JPEG, WebP and AVIF. Reads GIF and BMP too.",
+        "description": "Convert between PNG, JPEG, WebP and AVIF. Reads GIF, BMP and SVG too.",
         "params": {
           "format": {
             "label": "Convert to",
@@ -216,6 +217,16 @@
               "jpeg": "JPEG",
               "png": "PNG",
               "avif": "AVIF (smallest, slower)"
+            }
+          },
+          "scale": {
+            "label": "SVG size",
+            "help": "SVG images are drawn at their own size, or larger to stay sharp on high-resolution screens.",
+            "options": {
+              "1": "Own size (1×)",
+              "2": "Twice (2×)",
+              "3": "Three times (3×)",
+              "4": "Four times (4×)"
             }
           },
           "quality": {
@@ -762,7 +773,8 @@
       "highlights": {
         "0": "Fit inside a box, cover and crop the centre, or stretch to an exact size.",
         "1": "Set one side to 0 to keep the aspect ratio.",
-        "2": "Small images are never enlarged unless you ask. JPEG EXIF and colour profiles are kept."
+        "2": "Small images are never enlarged unless you ask. JPEG EXIF and colour profiles are kept.",
+        "3": "SVG images are drawn at exactly the size you choose, so they stay sharp at any size."
       },
       "faq": {
         "0": {
@@ -798,11 +810,12 @@
     },
     "convert-images": {
       "title": "Convert images",
-      "description": "Convert images between PNG, JPG, WebP and AVIF in your browser. Reads GIF and BMP too. Free, private, and fast for hundreds of files at once.",
+      "description": "Convert images between PNG, JPG, WebP and AVIF in your browser. Reads GIF, BMP and SVG too. Free, private, and fast for hundreds of files at once.",
       "inputLabel": "images",
       "highlights": {
-        "0": "Write PNG, JPG, WebP or AVIF; read GIF and BMP as well.",
-        "1": "Pick the quality and a background colour for transparency."
+        "0": "Write PNG, JPG, WebP or AVIF; read GIF, BMP and SVG as well.",
+        "1": "Pick the quality and a background colour for transparency.",
+        "2": "SVG images are drawn sharp, at their own size or 2, 3 or 4 times larger."
       },
       "faq": {
         "0": {
@@ -1114,6 +1127,62 @@
           "a": "Converting to PNG adds no further loss. Any quality already lost in the original stays lost."
         },
         "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "svg-to-png": {
+      "title": "SVG to PNG converter",
+      "description": "Convert SVG images to PNG in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "SVG images",
+      "highlights": {
+        "0": "PNG is lossless: no further quality is lost, but files are usually larger than JPG or WebP.",
+        "1": "Drawn sharp at its own size or at 2, 3 or 4 times that, for high-resolution screens. Resize images draws it at any exact size.",
+        "2": "Drawn the way browsers show SVG in web pages: scripts never run, and nothing is loaded from other files or websites."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting SVG to PNG reduce quality?",
+          "a": "PNG keeps every pixel exactly as drawn. An SVG is drawn afresh at the size you choose, so pick 2× or more for high-resolution screens rather than enlarging the PNG later."
+        },
+        "2": {
+          "q": "Why is some text or a picture missing from my SVG?",
+          "a": "SVGs are drawn the way browsers show them in web pages, which keeps them safe: scripts never run, and nothing is loaded from other files or websites. Text shows in the font named in the SVG if your device has it, otherwise in a similar one, and pictures linked from other files are left out. Fonts and pictures embedded in the SVG itself are drawn. The page tells you when an SVG links to other files."
+        },
+        "3": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "svg-to-jpg": {
+      "title": "SVG to JPG converter",
+      "description": "Convert SVG images to JPG in your browser. Free and private: images are never uploaded. Convert hundreds of images at once and download them as a ZIP.",
+      "inputLabel": "SVG images",
+      "highlights": {
+        "0": "JPG has no transparency, so transparent areas are filled with a background colour (white by default).",
+        "1": "Drawn sharp at its own size or at 2, 3 or 4 times that, for high-resolution screens. Resize images draws it at any exact size.",
+        "2": "Drawn the way browsers show SVG in web pages: scripts never run, and nothing is loaded from other files or websites."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will converting SVG to JPG reduce quality?",
+          "a": "JPG is a lossy format, so sharp edges and flat colours can blur slightly; at the default quality of 80% it is rarely visible. For logos and icons, PNG keeps edges crisp."
+        },
+        "2": {
+          "q": "Why is some text or a picture missing from my SVG?",
+          "a": "SVGs are drawn the way browsers show them in web pages, which keeps them safe: scripts never run, and nothing is loaded from other files or websites. Text shows in the font named in the SVG if your device has it, otherwise in a similar one, and pictures linked from other files are left out. Fonts and pictures embedded in the SVG itself are drawn. The page tells you when an SVG links to other files."
+        },
+        "3": {
           "q": "Can I process many files at once?",
           "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
         }
@@ -2110,6 +2179,14 @@
         "imageProcessingNeeds": "Image processing needs a browser (OffscreenCanvas is unavailable)",
         "exifColourProfile": "EXIF and colour-profile metadata cannot be carried into {{format}} yet; it was removed.",
         "metadataFilesPreserved": "Metadata from {{format}} files is not preserved yet."
+      },
+      "svg": {
+        "notSvg": "\"{{name}}\" could not be read as an SVG image",
+        "noSize": "Some SVGs say nothing about their size, so they were drawn at 300 × 150 pixels, as browsers do. Use Resize images to choose a size.",
+        "limited": "Some SVGs would have been larger than {{max}} pixels on a side, so they were drawn at that size.",
+        "external": "Some SVGs use images, fonts or stylesheets from other files or websites. Those are not loaded, so they are missing from the result.",
+        "needsBrowser": "SVG images can only be drawn in a browser",
+        "couldDraw": "The browser could not draw this SVG. It may be damaged or not valid XML."
       },
       "decode": {
         "couldDecodedImage": "\"{{name}}\" could not be decoded as an image",
