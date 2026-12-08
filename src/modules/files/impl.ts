@@ -1,4 +1,4 @@
-import { tmn } from '../../i18n/messages';
+import { tm, tmn } from '../../i18n/messages';
 import { dedupeNames } from '../../core/archive';
 import { mimeFor } from '../../core/detect';
 import { throwIfAborted } from '../../core/executor';
@@ -69,6 +69,8 @@ const EXTENSIONS: Partial<Record<FileKind, string[]>> = {
   csv: ['csv', 'tsv', 'tab', 'psv', 'txt'],
   json: ['json', 'geojson', 'jsonc', 'har', 'webmanifest', 'map', 'txt'],
   svg: ['svg'],
+  mp4: ['mp4', 'm4v'],
+  mov: ['mov', 'qt'],
   xml: ['xml', 'svg', 'xhtml', 'rss', 'atom', 'gpx', 'kml', 'xsd', 'xsl', 'xslt', 'plist', 'txt'],
   yaml: ['yaml', 'yml', 'txt'],
 };
@@ -148,6 +150,28 @@ async function details(file: StudioFile): Promise<ReportRow> {
         scripts: svgHasScripts(text),
         external_files: svgHasExternalReferences(text),
       };
+    }
+    case 'mp4':
+    case 'mov': {
+      // Read from the file's index (nothing is decoded): length, picture, and the formats of picture and sound.
+      const { ALL_FORMATS, BlobSource, Input } = await import('mediabunny');
+      const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(file.blob) });
+      try {
+        const video = await input.getPrimaryVideoTrack();
+        const audio = await input.getPrimaryAudioTrack();
+        return {
+          width: video ? await video.getDisplayWidth() : null,
+          height: video ? await video.getDisplayHeight() : null,
+          duration_seconds: Math.round((await input.computeDuration()) * 1000) / 1000,
+          video_codec: video ? ((await video.getCodec()) ?? null) : null,
+          audio_codec: audio ? ((await audio.getCodec()) ?? null) : null,
+          rotation: video ? await video.getRotation() : null,
+        };
+      } catch {
+        return { width: null, height: null, error: tm('tools.code.filesImpl.videoUnreadable', 'Could not read the video’s structure') };
+      } finally {
+        input.dispose();
+      }
     }
     case 'pdf': {
       const { PDFDocument } = await import('pdf-lib');

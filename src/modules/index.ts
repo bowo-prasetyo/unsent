@@ -4,15 +4,17 @@ import { dataOperations } from './data/operations';
 import { fileOperations } from './files/operations';
 import { imageOperations } from './image/operations';
 import { pdfOperations } from './pdf/operations';
+import { videoOperations } from './video/operations';
 
 /** Every module registers here. Adding a module is one line. */
 export function createRegistry(): OperationRegistry {
-  return new OperationRegistry().register(...pdfOperations, ...imageOperations, ...archiveOperations, ...dataOperations, ...fileOperations);
+  return new OperationRegistry().register(...pdfOperations, ...imageOperations, ...videoOperations, ...archiveOperations, ...dataOperations, ...fileOperations);
 }
 
 export const MODULES = [
   { id: 'pdf', title: 'PDF' },
   { id: 'image', title: 'Images' },
+  { id: 'video', title: 'Video' },
   { id: 'archive', title: 'Archives' },
   { id: 'data', title: 'Data' },
   { id: 'file', title: 'Files' },

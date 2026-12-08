@@ -26,6 +26,8 @@ const CSP = [
   "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
+  // Previews of merged videos play from blob: URLs made on the device.
+  "media-src 'self' blob:",
   "connect-src 'self'",
   "worker-src 'self'",
   "font-src 'self'",

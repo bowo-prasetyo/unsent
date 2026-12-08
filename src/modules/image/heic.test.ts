@@ -26,7 +26,7 @@ describe('HEIC', () => {
     expect(detectKindFromBytes(ftyp('avif', 'mif1', 'miaf'))).toBe('avif');
     expect(detectKindFromBytes(ftyp('mif1', 'mif1', 'avif'))).toBe('avif');
     // An MP4 video is also "ftyp", but not an image.
-    expect(detectKindFromBytes(ftyp('isom', 'isom', 'mp41'))).toBe('unknown');
+    expect(detectKindFromBytes(ftyp('isom', 'isom', 'mp41'))).toBe('mp4');
   });
 
   it('reports its stored size from the header, without decoding', () => {

@@ -18,6 +18,7 @@ import type { OutputWriter, StudioFile } from './types';
 /** A writer whose result is stored on disk under `path`. */
 export interface StoredWriter {
   write(chunk: Uint8Array): void;
+  writeAt(chunk: Uint8Array, position: number): void;
   close(type: string): Promise<{ blob: Blob; path: string }>;
   abort(): Promise<void>;
 }
@@ -33,11 +34,47 @@ export const spillWarning = () => tm('tools.code.spill.full', 'This device’s s
 /** Collects chunks in memory: the default when nothing spills. */
 export function memoryWriter(): OutputWriter {
   let parts: Uint8Array[] = [];
+  /** Where each part starts, and the end of the output. */
+  let starts: number[] = [];
+  let end = 0;
+  const append = (chunk: Uint8Array) => {
+    parts.push(chunk);
+    starts.push(end);
+    end += chunk.byteLength;
+  };
   return {
-    write: (chunk) => void parts.push(chunk),
+    write: append,
+    writeAt(chunk, position) {
+      if (position >= end) {
+        if (position > end) append(new Uint8Array(position - end)); // A gap reads as zeros.
+        append(chunk.slice());
+        return;
+      }
+      // Overwrite the parts it covers; anything past the end is appended.
+      const inside = Math.min(chunk.byteLength, end - position);
+      let i = starts.findLastIndex((s) => s <= position);
+      let done = 0;
+      while (done < inside) {
+        const part = parts[i]!;
+        const offset = position + done - starts[i]!;
+        const n = Math.min(part.byteLength - offset, inside - done);
+        // Parts may be views of a caller's buffer: copy before changing one.
+        if (offset === 0 && n === part.byteLength) parts[i] = chunk.slice(done, done + n);
+        else {
+          const copy = part.slice();
+          copy.set(chunk.subarray(done, done + n), offset);
+          parts[i] = copy;
+        }
+        done += n;
+        i++;
+      }
+      if (inside < chunk.byteLength) append(chunk.slice(inside));
+    },
     close: async (type) => new Blob(parts as Uint8Array<ArrayBuffer>[], { type }),
     abort: async () => {
       parts = [];
+      starts = [];
+      end = 0;
     },
   };
 }
@@ -57,6 +94,7 @@ export function spillingOutputFactory(target: SpillTarget, warn: (m: string) => 
     }
     return {
       write: (chunk) => inner.write(chunk),
+      writeAt: (chunk, position) => inner.writeAt(chunk, position),
       async close(type) {
         const { blob, path } = await inner.close(type);
         storedBlobs.set(blob, path);

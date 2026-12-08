@@ -6,6 +6,9 @@
     "image": {
       "title": "Images"
     },
+    "video": {
+      "title": "Video"
+    },
     "archive": {
       "title": "Archives"
     },
@@ -308,6 +311,18 @@
           "keepColorProfile": {
             "label": "Keep colour profile",
             "help": "Removing it can change how colours look. It contains no personal data."
+          }
+        }
+      }
+    },
+    "video": {
+      "merge": {
+        "title": "Merge videos",
+        "description": "Join MP4 or MOV clips into one video, in the order shown, without re-encoding: no quality is lost.",
+        "params": {
+          "fileName": {
+            "label": "Output file name",
+            "help": "The video is saved in the format of the first clip (MP4 or MOV)."
           }
         }
       }
@@ -1246,6 +1261,59 @@
         }
       }
     },
+    "merge-videos": {
+      "title": "Merge videos",
+      "description": "Join MP4 and MOV clips into one video in your browser, without uploading them and without re-encoding: every frame stays as it was. Free and private.",
+      "inputLabel": "videos",
+      "highlights": {
+        "0": "Clips are joined without re-encoding, so picture and sound lose no quality, and it takes seconds.",
+        "1": "Put the clips in any order with the arrows. Phone videos recorded upright stay upright.",
+        "2": "Works with clips recorded with the same settings, usually from one phone, camera or app. If one differs, you are told which and how.",
+        "3": "The location and other details recorded in the clips are not copied into the merged video."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Why won’t some videos merge?",
+          "a": "Joining without re-encoding needs every clip to have the same video and sound format, frame size and settings, as clips from one phone or camera do. When one differs, the page names the clip and the difference. Converting clips so that they match is not supported yet."
+        },
+        "2": {
+          "q": "Is there a size limit?",
+          "a": "Only your device’s storage. Clips are read in pieces, and long merges are written to your device’s storage as they go, not held in memory."
+        },
+        "3": {
+          "q": "Will I notice the joins?",
+          "a": "Picture and sound stay in sync at every join. At most, a faint click can be heard where a clip’s sound begins, because its first fraction of a second of sound is played without the moment before it."
+        }
+      }
+    },
+    "merge-mp4": {
+      "title": "Merge MP4 files",
+      "description": "Join MP4 videos into one file in your browser. No upload, no re-encoding and no quality loss: the clips are copied end to end. Free and private.",
+      "inputLabel": "MP4 videos",
+      "highlights": {
+        "0": "The clips are copied end to end, not re-encoded: no quality is lost.",
+        "1": "Long videos are fine: they are read in pieces and written to your device as they go.",
+        "2": "Location and other details from the clips are left out of the merged file."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Why won’t some videos merge?",
+          "a": "Joining without re-encoding needs every clip to have the same video and sound format, frame size and settings, as clips from one phone or camera do. When one differs, the page names the clip and the difference. Converting clips so that they match is not supported yet."
+        },
+        "2": {
+          "q": "Will I notice the joins?",
+          "a": "Picture and sound stay in sync at every join. At most, a faint click can be heard where a clip’s sound begins, because its first fraction of a second of sound is played without the moment before it."
+        }
+      }
+    },
     "zip-files": {
       "title": "Create a ZIP file",
       "description": "Put files into one ZIP archive in your browser without uploading them. Keeps modification dates, and skips re-compressing photos so it stays fast.",
@@ -2049,6 +2117,9 @@
     "libde265": {
       "usedFor": "Reading HEIC photos (HEVC decoding)"
     },
+    "Mediabunny": {
+      "usedFor": "Merging videos"
+    },
     "fflate": {
       "usedFor": "ZIP archives"
     },
@@ -2159,6 +2230,7 @@
         "truncated": "Some cells were longer than Excel’s limit of {{max}} characters and were cut off."
       },
       "filesImpl": {
+        "videoUnreadable": "Could not read the video’s structure",
         "extensionMismatch_one": "{{count}} file has an extension that does not match its content (see extension_matches_content).",
         "extensionMismatch_other": "{{count}} files have an extension that does not match their content (see extension_matches_content).",
         "gps_one": "{{count}} photo contains GPS location. Use Compress or Convert with \"Metadata: Remove\" before sharing it.",
@@ -2280,6 +2352,25 @@
         "formFields": "form fields",
         "tags": "accessibility tags",
         "notCarried": "\"{{fileName}}\" has {{features}}, which are not carried over by this operation yet."
+      },
+      "video": {
+        "unreadable": "\"{{name}}\" could not be read as an MP4 or MOV video",
+        "noVideo": "\"{{name}}\" has no video track",
+        "unknownCodec": "\"{{name}}\" uses a video format that can’t be read here",
+        "unknownAudio": "\"{{name}}\" uses a sound format that can’t be read here",
+        "empty": "\"{{name}}\" has no video frames",
+        "diffCodec": "“{{name}}” is {{codec}} video and “{{first}}” is {{firstCodec}}",
+        "diffSize": "“{{name}}” is {{size}} and “{{first}}” is {{firstSize}}",
+        "diffRotation": "“{{name}}” is turned a different way than “{{first}}” (one was recorded upright, the other sideways)",
+        "diffSettings": "“{{name}}” was recorded with different video settings than “{{first}}” (such as another frame rate or quality)",
+        "diffHasSound": "“{{name}}” has sound and “{{first}}” has none",
+        "diffNoSound": "“{{name}}” has no sound and “{{first}}” has",
+        "mono": "mono",
+        "stereo": "stereo",
+        "channels": "{{count}} channels",
+        "diffSound": "“{{name}}” has different sound ({{sound}}) than “{{first}}” ({{firstSound}})",
+        "cannotJoin": "These videos can’t be joined without re-encoding: {{why}}. Unsent joins clips recorded with the same settings, usually from the same phone, camera or app, without changing a single frame.",
+        "extraTracks": "Only the main video and sound tracks were kept. Other tracks (such as subtitles, timecode or a second sound track) were left out."
       },
       "pdfPreview": {
         "couldDrawPage": "Could not draw the page"
@@ -2629,8 +2720,8 @@
     "failed_other": "{{count}} files failed:",
     "outputFiles": "Output files",
     "download": "Download",
-    "previewFirst": "Preview of {{name}} (first {{size}})",
     "preview": "Preview of {{name}}",
+    "previewFirst": "Preview of {{name}} (first {{size}})",
     "sheetPreviewFirst": "Preview of sheet “{{name}}” (first 20 of {{rows}} rows)",
     "sheetPreview": "Preview of sheet “{{name}}”",
     "sheetPreviewLabel": "Preview of sheet {{name}}"

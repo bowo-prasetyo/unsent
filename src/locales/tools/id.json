@@ -14,6 +14,9 @@
     },
     "file": {
       "title": "Berkas"
+    },
+    "video": {
+      "title": "Video"
     }
   },
   "ops": {
@@ -536,6 +539,18 @@
               "csv": "CSV (terbuka di Excel, Sheets)",
               "json": "JSON"
             }
+          }
+        }
+      }
+    },
+    "video": {
+      "merge": {
+        "title": "Gabungkan video",
+        "description": "Gabungkan klip MP4 atau MOV menjadi satu video, sesuai urutan yang ditampilkan, tanpa encoding ulang: kualitasnya tidak berkurang.",
+        "params": {
+          "fileName": {
+            "label": "Nama berkas keluaran",
+            "help": "Video disimpan dalam format klip pertama (MP4 atau MOV)."
           }
         }
       }
@@ -1867,6 +1882,59 @@
           "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
         }
       }
+    },
+    "merge-videos": {
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Mengapa beberapa video tidak bisa digabungkan?",
+          "a": "Menggabungkan tanpa encoding ulang mengharuskan setiap klip memiliki format video dan suara, ukuran frame, dan pengaturan yang sama, seperti klip dari satu ponsel atau kamera. Jika ada yang berbeda, halaman ini menyebutkan klipnya dan bedanya. Mengonversi klip agar cocok belum didukung."
+        },
+        "2": {
+          "q": "Apakah ada batas ukuran?",
+          "a": "Hanya ruang penyimpanan perangkat Anda. Klip dibaca sedikit demi sedikit, dan penggabungan yang panjang ditulis ke penyimpanan perangkat Anda selama prosesnya, bukan disimpan di memori."
+        },
+        "3": {
+          "q": "Apakah sambungannya akan terasa?",
+          "a": "Gambar dan suara tetap sinkron di setiap sambungan. Paling-paling terdengar bunyi klik samar saat suara sebuah klip dimulai, karena sepersekian detik pertama suaranya diputar tanpa momen sebelumnya."
+        }
+      },
+      "title": "Gabungkan video",
+      "description": "Gabungkan klip MP4 dan MOV menjadi satu video di peramban Anda, tanpa mengunggahnya dan tanpa encoding ulang: setiap frame tetap seperti aslinya. Gratis dan privat.",
+      "inputLabel": "video",
+      "highlights": {
+        "0": "Klip digabungkan tanpa encoding ulang, jadi gambar dan suara tidak kehilangan kualitas, dan prosesnya hanya beberapa detik.",
+        "1": "Atur klip dalam urutan apa pun dengan tanda panah. Video ponsel yang direkam tegak tetap tegak.",
+        "2": "Berfungsi untuk klip yang direkam dengan pengaturan yang sama, biasanya dari satu ponsel, kamera, atau aplikasi. Jika ada yang berbeda, Anda diberi tahu klip mana dan bedanya.",
+        "3": "Lokasi dan detail lain yang terekam di klip tidak disalin ke video gabungan."
+      }
+    },
+    "merge-mp4": {
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Mengapa beberapa video tidak bisa digabungkan?",
+          "a": "Menggabungkan tanpa encoding ulang mengharuskan setiap klip memiliki format video dan suara, ukuran frame, dan pengaturan yang sama, seperti klip dari satu ponsel atau kamera. Jika ada yang berbeda, halaman ini menyebutkan klipnya dan bedanya. Mengonversi klip agar cocok belum didukung."
+        },
+        "2": {
+          "q": "Apakah sambungannya akan terasa?",
+          "a": "Gambar dan suara tetap sinkron di setiap sambungan. Paling-paling terdengar bunyi klik samar saat suara sebuah klip dimulai, karena sepersekian detik pertama suaranya diputar tanpa momen sebelumnya."
+        }
+      },
+      "title": "Gabungkan berkas MP4",
+      "description": "Gabungkan video MP4 menjadi satu berkas di peramban Anda. Tanpa unggahan, tanpa encoding ulang, dan tanpa kehilangan kualitas: klip disalin berurutan. Gratis dan privat.",
+      "inputLabel": "video MP4",
+      "highlights": {
+        "0": "Klip disalin berurutan, bukan di-encode ulang: kualitasnya tidak berkurang.",
+        "1": "Video panjang pun tidak masalah: dibaca sedikit demi sedikit dan ditulis ke perangkat Anda selama prosesnya.",
+        "2": "Lokasi dan detail lain dari klip tidak dimasukkan ke berkas gabungan."
+      }
     }
   },
   "recipes": {
@@ -2084,6 +2152,9 @@
     },
     "_40nodable_2fentities": {
       "usedFor": "XML dan Excel"
+    },
+    "Mediabunny": {
+      "usedFor": "Menggabungkan video"
     }
   },
   "tools": {
@@ -2153,7 +2224,8 @@
       },
       "filesImpl": {
         "extensionMismatch_other": "{{count}} berkas memiliki ekstensi yang tidak sesuai dengan isinya (lihat extension_matches_content).",
-        "gps_other": "{{count}} foto berisi lokasi GPS. Gunakan Kompres atau Konversi dengan \"Metadata: Hapus\" sebelum membagikannya."
+        "gps_other": "{{count}} foto berisi lokasi GPS. Gunakan Kompres atau Konversi dengan \"Metadata: Hapus\" sebelum membagikannya.",
+        "videoUnreadable": "Struktur video tidak dapat dibaca"
       },
       "files": {
         "find": "Cari: {{error}}"
@@ -2280,6 +2352,25 @@
         "external": "Beberapa SVG memakai gambar, fon, atau stylesheet dari berkas atau situs web lain. Semua itu tidak dimuat, jadi tidak ada di hasilnya.",
         "needsBrowser": "Gambar SVG hanya dapat digambar di peramban",
         "couldDraw": "Peramban tidak dapat menggambar SVG ini. Berkasnya mungkin rusak atau bukan XML yang valid."
+      },
+      "video": {
+        "unreadable": "\"{{name}}\" tidak dapat dibaca sebagai video MP4 atau MOV",
+        "noVideo": "\"{{name}}\" tidak memiliki trek video",
+        "unknownCodec": "\"{{name}}\" memakai format video yang tidak dapat dibaca di sini",
+        "unknownAudio": "\"{{name}}\" memakai format suara yang tidak dapat dibaca di sini",
+        "empty": "\"{{name}}\" tidak memiliki frame video",
+        "diffCodec": "“{{name}}” adalah video {{codec}}, sedangkan “{{first}}” adalah {{firstCodec}}",
+        "diffSize": "“{{name}}” berukuran {{size}}, sedangkan “{{first}}” {{firstSize}}",
+        "diffRotation": "Arah “{{name}}” berbeda dari “{{first}}” (satu direkam tegak, yang lain menyamping)",
+        "diffSettings": "“{{name}}” direkam dengan pengaturan video yang berbeda dari “{{first}}” (misalnya frame rate atau kualitas lain)",
+        "diffHasSound": "“{{name}}” memiliki suara, sedangkan “{{first}}” tidak",
+        "diffNoSound": "“{{name}}” tidak memiliki suara, sedangkan “{{first}}” memiliki suara",
+        "mono": "mono",
+        "stereo": "stereo",
+        "channels": "{{count}} kanal",
+        "diffSound": "Suara “{{name}}” ({{sound}}) berbeda dari “{{first}}” ({{firstSound}})",
+        "cannotJoin": "Video-video ini tidak dapat digabungkan tanpa encoding ulang: {{why}}. Unsent menggabungkan klip yang direkam dengan pengaturan yang sama, biasanya dari ponsel, kamera, atau aplikasi yang sama, tanpa mengubah satu frame pun.",
+        "extraTracks": "Hanya trek video dan suara utama yang dipertahankan. Trek lain (seperti subtitel, timecode, atau trek suara kedua) tidak disertakan."
       }
     },
     "params": {

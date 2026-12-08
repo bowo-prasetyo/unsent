@@ -10,6 +10,8 @@ const MIME: Record<FileKind, string> = {
   bmp: 'image/bmp',
   avif: 'image/avif',
   heic: 'image/heic',
+  mp4: 'video/mp4',
+  mov: 'video/quicktime',
   svg: 'image/svg+xml',
   zip: 'application/zip',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -30,6 +32,8 @@ const EXTENSION: Record<FileKind, string> = {
   bmp: 'bmp',
   avif: 'avif',
   heic: 'heic',
+  mp4: 'mp4',
+  mov: 'mov',
   svg: 'svg',
   zip: 'zip',
   xlsx: 'xlsx',
@@ -68,7 +72,9 @@ export function detectKindFromBytes(bytes: Uint8Array): FileKind {
   if (ascii(bytes, 0, 4) === 'RIFF' && ascii(bytes, 8, 4) === 'WEBP') return 'webp';
   if (ascii(bytes, 0, 6) === 'GIF87a' || ascii(bytes, 0, 6) === 'GIF89a') return 'gif';
   if (ascii(bytes, 0, 2) === 'BM' && bytes.length >= 26) return 'bmp';
-  if (ascii(bytes, 4, 4) === 'ftyp') return heifKind(bytes);
+  if (ascii(bytes, 4, 4) === 'ftyp') return isoKind(bytes);
+  // QuickTime files from before 'ftyp' existed start straight with their movie, data or padding box.
+  if (bytes.length >= 8 && QUICKTIME_FIRST_BOXES.has(ascii(bytes, 4, 4)) && new DataView(bytes.buffer, bytes.byteOffset).getUint32(0) >= 8) return 'mov';
   return 'unknown';
 }
 
@@ -90,6 +96,30 @@ function heifKind(bytes: Uint8Array): FileKind {
   if (HEIC_BRANDS.has(major)) return 'heic';
   if (compatible.some((b) => AVIF_BRANDS.has(b))) return 'avif';
   if (compatible.some((b) => HEIC_BRANDS.has(b))) return 'heic';
+  return 'unknown';
+}
+
+/** Brands of MP4 files with video. Audio-only ones ('M4A ', 'M4B ', 'M4P ') stay unknown: there are no audio tools. */
+const MP4_BRANDS = new Set(['isom', 'iso2', 'iso3', 'iso4', 'iso5', 'iso6', 'mp41', 'mp42', 'mp71', 'avc1', 'M4V ', 'M4VH', 'M4VP', 'dash', 'mmp4', 'MSNV', 'NDAS', 'XAVC', 'f4v ']);
+const MOV_BRAND = 'qt  ';
+const QUICKTIME_FIRST_BOXES = new Set(['moov', 'mdat', 'wide']);
+
+/**
+ * Files with an 'ftyp' box: HEIF images first (AVIF, HEIC), then MP4 and
+ * QuickTime video, by major brand, else by compatible brands.
+ */
+function isoKind(bytes: Uint8Array): FileKind {
+  const heif = heifKind(bytes);
+  if (heif !== 'unknown') return heif;
+  const size = Math.min(bytes.length, new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0));
+  const major = ascii(bytes, 8, 4);
+  if (major === MOV_BRAND) return 'mov';
+  if (MP4_BRANDS.has(major)) return 'mp4';
+  if (/^M4[ABP] $/.test(major)) return 'unknown';
+  const compatible: string[] = [];
+  for (let o = 16; o + 4 <= size; o += 4) compatible.push(ascii(bytes, o, 4));
+  if (compatible.includes(MOV_BRAND)) return 'mov';
+  if (compatible.some((b) => MP4_BRANDS.has(b))) return 'mp4';
   return 'unknown';
 }
 

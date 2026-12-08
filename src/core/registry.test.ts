@@ -34,7 +34,7 @@ describe('OperationRegistry', () => {
 
   it('searches titles and keywords', () => {
     const registry = createRegistry();
-    expect(registry.search('combine').map((o) => o.id)).toEqual(['pdf.merge', 'pdf.from-images', 'pdf.combine', 'data.combine-workbook']);
+    expect(registry.search('combine').map((o) => o.id)).toEqual(['pdf.merge', 'pdf.from-images', 'pdf.combine', 'video.merge', 'data.combine-workbook']);
     expect(registry.search('webp').map((o) => o.id)).toContain('image.convert');
   });
 
