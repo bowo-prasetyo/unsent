@@ -24,10 +24,11 @@ Live at https://bowo-prasetyo.github.io/unsent/
 |---|---|
 | PDF | Merge, split, rotate, reorder/extract, delete pages (pick pages by clicking their thumbnails), images to PDF, combine PDFs and images into one PDF |
 | Images | Resize (fit / cover / stretch), convert (PNG, JPEG, WebP, AVIF; reads GIF, BMP, iPhone HEIC and SVG, drawn sharp at any size), compress with MozJPEG/OxiPNG, remove photo metadata losslessly |
-| Video | Merge MP4 and MOV clips into one without re-encoding (no quality lost; clips must share codec, size and settings) |
+| Video | Merge MP4 and MOV clips (copied without loss when they match; otherwise only the picture or sound that differs is re-encoded by the browser), trim (fast and lossless, or exact), extract the sound as M4A |
+| Audio | Merge and trim M4A, MP3 and WAV, without re-encoding when the files match |
 | Archives | Create ZIP, extract ZIP (with zip-slip and zip-bomb protection), list ZIP contents |
 | Data | Convert between Excel (XLSX), CSV, JSON, XML and YAML, or reformat (keeps `00123` and IDs exact); export every Excel sheet; combine files into one workbook |
-| Files | Batch rename with patterns, streaming checksums for files of any size (SHA-256/1/512, MD5, CRC-32; `sha256sum`-compatible), file info (true type, dimensions, video length and codecs, PDF details, EXIF and GPS, also for iPhone HEIC photos) |
+| Files | Batch rename with patterns, streaming checksums for files of any size (SHA-256/1/512, MD5, CRC-32; `sha256sum`-compatible), file info (true type, dimensions, video and audio length and codecs, PDF details, EXIF and GPS, also for iPhone HEIC photos) |
 
 - **Universal drop:** files are identified by content, and only the operations that apply are offered. A mix of PDFs and images can be combined into one PDF.
 - **Results are not lost by accident:** while results haven't been downloaded, leaving the page (a link, or the Back or Forward button) asks first, and so does closing or reloading the tab.
@@ -116,7 +117,7 @@ The tool page, drag-and-drop suggestion, settings form, batch support and recipe
 src/core/            registry, params, detection, pipeline runner, executors, worker pool, ZIP, reports
 src/modules/pdf/     page ranges, pdf-lib helpers, image page layout, operations (+ lazy impl)
 src/modules/image/   geometry, JPEG metadata/EXIF, lossless metadata removal, header sizes, canvas + WASM encoders, operations
-src/modules/video/   lossless MP4/MOV merge (Mediabunny), fixtures and their script
+src/modules/video/   video and audio: merge (copy or re-encode), trim, extract audio (Mediabunny), resampler, fixtures and their script
 src/modules/archive/ ZIP central-directory reader, create/extract/inspect
 src/modules/data/    JSON value model, CSV/JSON/XML/YAML parse + serialise, XLSX reader/writer (+ test corpus)
 src/modules/files/   rename patterns, digests (MD5/CRC-32/SHA), file info

@@ -31,6 +31,12 @@ export type FileKind =
   | 'mp4'
   /** QuickTime video (.mov), as iPhones and many cameras record. The same box structure as MP4. */
   | 'mov'
+  /** MPEG-4 audio (.m4a, .m4b audiobooks): AAC or ALAC sound in the MP4 container, without video. */
+  | 'm4a'
+  /** MP3 audio. */
+  | 'mp3'
+  /** WAV audio (RIFF WAVE), usually uncompressed PCM. */
+  | 'wav'
   | 'zip'
   /** Excel workbook (Office Open XML). A ZIP inside, recognised by its xl/workbook.xml part. */
   | 'xlsx'
@@ -43,7 +49,7 @@ export type FileKind =
   | 'unknown';
 
 export const ALL_KINDS = [
-  'pdf', 'png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic', 'svg', 'mp4', 'mov', 'zip', 'xlsx', 'csv', 'json', 'xml', 'yaml', 'text', 'unknown',
+  'pdf', 'png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic', 'svg', 'mp4', 'mov', 'm4a', 'mp3', 'wav', 'zip', 'xlsx', 'csv', 'json', 'xml', 'yaml', 'text', 'unknown',
 ] as const satisfies readonly FileKind[];
 
 /** Structured data formats the data module converts between. */
@@ -62,6 +68,11 @@ export const IMAGE_KINDS = ['png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic']
 
 /** Videos in the MP4/QuickTime family (ISO base media file format). */
 export const VIDEO_KINDS = ['mp4', 'mov'] as const satisfies readonly FileKind[];
+export type VideoKind = (typeof VIDEO_KINDS)[number];
+
+/** Sound-only files. */
+export const AUDIO_KINDS = ['m4a', 'mp3', 'wav'] as const satisfies readonly FileKind[];
+export type AudioKind = (typeof AUDIO_KINDS)[number];
 export type ImageKind = (typeof IMAGE_KINDS)[number];
 
 /** Image formats the studio can write (PNG/JPEG/WebP via canvas or WASM; AVIF via WASM only). */

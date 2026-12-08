@@ -12,6 +12,9 @@ const MIME: Record<FileKind, string> = {
   heic: 'image/heic',
   mp4: 'video/mp4',
   mov: 'video/quicktime',
+  m4a: 'audio/mp4',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
   svg: 'image/svg+xml',
   zip: 'application/zip',
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -34,6 +37,9 @@ const EXTENSION: Record<FileKind, string> = {
   heic: 'heic',
   mp4: 'mp4',
   mov: 'mov',
+  m4a: 'm4a',
+  mp3: 'mp3',
+  wav: 'wav',
   svg: 'svg',
   zip: 'zip',
   xlsx: 'xlsx',
@@ -70,12 +76,59 @@ export function detectKindFromBytes(bytes: Uint8Array): FileKind {
   if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'png';
   if (startsWith(bytes, [0xff, 0xd8, 0xff])) return 'jpeg';
   if (ascii(bytes, 0, 4) === 'RIFF' && ascii(bytes, 8, 4) === 'WEBP') return 'webp';
+  if ((ascii(bytes, 0, 4) === 'RIFF' || ascii(bytes, 0, 4) === 'RF64') && ascii(bytes, 8, 4) === 'WAVE') return 'wav';
   if (ascii(bytes, 0, 6) === 'GIF87a' || ascii(bytes, 0, 6) === 'GIF89a') return 'gif';
   if (ascii(bytes, 0, 2) === 'BM' && bytes.length >= 26) return 'bmp';
   if (ascii(bytes, 4, 4) === 'ftyp') return isoKind(bytes);
   // QuickTime files from before 'ftyp' existed start straight with their movie, data or padding box.
   if (bytes.length >= 8 && QUICKTIME_FIRST_BOXES.has(ascii(bytes, 4, 4)) && new DataView(bytes.buffer, bytes.byteOffset).getUint32(0) >= 8) return 'mov';
+  if (isMp3(bytes)) return 'mp3';
   return 'unknown';
+}
+
+/**
+ * MP3: an ID3v2 tag, then MPEG audio frames; or frames straight away. A frame
+ * header is checked in full (sync, layer III, valid bitrate and sample rate),
+ * and the next frame must follow where this one ends, when it is in view:
+ * two bytes of 0xFF 0xE? alone turn up in many binary files.
+ */
+function isMp3(bytes: Uint8Array): boolean {
+  let at = 0;
+  if (ascii(bytes, 0, 3) === 'ID3' && bytes.length >= 10) {
+    const size = ((bytes[6]! & 0x7f) << 21) | ((bytes[7]! & 0x7f) << 14) | ((bytes[8]! & 0x7f) << 7) | (bytes[9]! & 0x7f);
+    at = 10 + size + (bytes[5]! & 0x10 ? 10 : 0);
+    // A large tag (cover art) hides the first frame from view; the tag says enough.
+    if (at + 4 > bytes.length) return true;
+  }
+  const first = mp3FrameLength(bytes, at);
+  if (!first) return false;
+  const next = at + first;
+  return next + 4 > bytes.length ? at > 0 : mp3FrameLength(bytes, next) > 0;
+}
+
+const MP3_BITRATES = [
+  [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], // MPEG-1 layer III
+  [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160], // MPEG-2 and 2.5 layer III
+];
+const MP3_RATES = [
+  [11025, 12000, 8000], // MPEG-2.5
+  [],
+  [22050, 24000, 16000], // MPEG-2
+  [44100, 48000, 32000], // MPEG-1
+];
+
+/** The length in bytes of the layer III frame whose header is at `at`, or 0 if there is none. */
+function mp3FrameLength(bytes: Uint8Array, at: number): number {
+  if (at + 4 > bytes.length || bytes[at] !== 0xff || (bytes[at + 1]! & 0xe0) !== 0xe0) return 0;
+  const version = (bytes[at + 1]! >> 3) & 3;
+  const layer = (bytes[at + 1]! >> 1) & 3;
+  const bitrateIndex = bytes[at + 2]! >> 4;
+  const rateIndex = (bytes[at + 2]! >> 2) & 3;
+  if (version === 1 || layer !== 1 || bitrateIndex === 0 || bitrateIndex === 15 || rateIndex === 3) return 0;
+  const bitrate = MP3_BITRATES[version === 3 ? 0 : 1]![bitrateIndex]! * 1000;
+  const rate = MP3_RATES[version]![rateIndex]!;
+  const padding = (bytes[at + 2]! >> 1) & 1;
+  return Math.floor(((version === 3 ? 144 : 72) * bitrate) / rate) + padding;
 }
 
 /** HEVC-coded HEIF brands: iPhone photos ("heic"), bursts and sequences. */
@@ -99,7 +152,7 @@ function heifKind(bytes: Uint8Array): FileKind {
   return 'unknown';
 }
 
-/** Brands of MP4 files with video. Audio-only ones ('M4A ', 'M4B ', 'M4P ') stay unknown: there are no audio tools. */
+/** Brands of MP4 files with video. Sound-only ones are M4A ('M4A ', 'M4B '); 'M4P ' (protected iTunes purchases) can't be read. */
 const MP4_BRANDS = new Set(['isom', 'iso2', 'iso3', 'iso4', 'iso5', 'iso6', 'mp41', 'mp42', 'mp71', 'avc1', 'M4V ', 'M4VH', 'M4VP', 'dash', 'mmp4', 'MSNV', 'NDAS', 'XAVC', 'f4v ']);
 const MOV_BRAND = 'qt  ';
 const QUICKTIME_FIRST_BOXES = new Set(['moov', 'mdat', 'wide']);
@@ -115,7 +168,8 @@ function isoKind(bytes: Uint8Array): FileKind {
   const major = ascii(bytes, 8, 4);
   if (major === MOV_BRAND) return 'mov';
   if (MP4_BRANDS.has(major)) return 'mp4';
-  if (/^M4[ABP] $/.test(major)) return 'unknown';
+  if (major === 'M4A ' || major === 'M4B ') return 'm4a';
+  if (major === 'M4P ') return 'unknown';
   const compatible: string[] = [];
   for (let o = 16; o + 4 <= size; o += 4) compatible.push(ascii(bytes, o, 4));
   if (compatible.includes(MOV_BRAND)) return 'mov';

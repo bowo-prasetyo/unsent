@@ -56,8 +56,10 @@ describe('video detection', () => {
     [box('M4V ', ['M4V ', 'mp42']), 'mp4'],
     [box('qt  ', ['qt  ']), 'mov'],
     [box('XAVC', ['XAVC', 'mp42']), 'mp4'],
-    // Audio-only MP4 (no audio tools), and images in the same container, are not videos.
-    [box('M4A ', ['M4A ', 'mp42', 'isom']), 'unknown'],
+    // Sound-only MP4 is M4A; protected iTunes purchases can't be read; images in the same container are not videos.
+    [box('M4A ', ['M4A ', 'mp42', 'isom']), 'm4a'],
+    [box('M4B ', ['M4B ', 'mp42', 'isom']), 'm4a'],
+    [box('M4P ', ['M4P ', 'mp42', 'isom']), 'unknown'],
     [box('heic', ['mif1', 'heic']), 'heic'],
     [box('avif', ['avif', 'mif1', 'miaf']), 'avif'],
   ] as [Uint8Array, FileKind][])('%#: %s', (bytes, kind) => {
@@ -145,10 +147,16 @@ describe('video.merge', () => {
     ['silent.mp4', /“silent\.mp4” has no sound and “clip-1\.mp4” has/],
     ['stereo.mp4', /“stereo\.mp4” has different sound \(AAC, 48 kHz, stereo\) than “clip-1\.mp4” \(AAC, 44\.1 kHz, mono\)/],
     ['phone-1.mp4', /“phone-1\.mp4” is HEVC \(H\.265\) video and “clip-1\.mp4” is H\.264/],
-  ])('refuses clips that don’t match, naming the difference: %s', async (other, why) => {
-    const run = merge(['clip-1.mp4', other]);
+  ])('asked not to re-encode, refuses clips that don’t match, naming the difference: %s', async (other, why) => {
+    const run = merge(['clip-1.mp4', other], { whenDifferent: 'stop' });
     await expect(run).rejects.toThrow(/can’t be joined without re-encoding/);
-    await expect(merge(['clip-1.mp4', other])).rejects.toThrow(why);
+    await expect(merge(['clip-1.mp4', other], { whenDifferent: 'stop' })).rejects.toThrow(why);
+  });
+
+  // Re-encoding needs the browser's decoders and encoders (WebCodecs), which Node doesn't have: the
+  // e2e tests (video.spec.ts) re-encode in Chromium. Here: without a decoder, the clip is named.
+  it('re-encodes only with a decoder for the clips, and says which one it can’t decode', async () => {
+    await expect(merge(['clip-1.mp4', 'wide.mp4'])).rejects.toThrow(/“clip-1\.mp4” is H\.264, which this browser can’t decode/);
   });
 
   it('refuses a file that isn’t a video, by name', async () => {
@@ -183,7 +191,7 @@ describe.skipIf(!hasFfmpeg)('video.merge is lossless (checked with ffmpeg)', () 
     return run.stdout
       .split('\n')
       .filter((l) => l && !l.startsWith('#'))
-      .map((l) => l.split(',').at(-1)!.trim());
+      .map((l) => l.split(',')[5]!.trim());
   };
 
   it.each([
