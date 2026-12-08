@@ -421,7 +421,7 @@ Unsent is free software (MPL-2.0), and **every feature is free**: no tiers, no a
 | 2h. Corpus, continued | Real phone photos with GPS and rotation (JPEG and HEIC); Excel-saved workbooks; damaged files | Next |
 | **2i. PDF pages** | Images to PDF (3 landing pages); PDF page thumbnails (PDF.js) in the file list, a click-to-pick page picker for delete, rotate, reorder and split, and a preview of PDF results | **Done** |
 | **2o. Video merge** | Lossless MP4/MOV merge with Mediabunny (no codec shipped); MP4/MOV detection and file info; video preview; positional output writes (OPFS); 2 landing pages | **Done** |
-| **2p. Video and audio** | Merging clips that differ (re-encoding only the picture or sound that differs, with WebCodecs); trim video (fast or exact) and audio; extract audio; merge audio; M4A, MP3 and WAV detection and file info; audio preview; 4 landing pages | **Done** |
+| **2p. Video and audio** | Merging clips that differ (re-encoding only the picture or sound that differs, with WebCodecs); trim video (fast or exact) and audio; extract audio; merge audio; M4A, MP3 and WAV detection and file info; audio preview; 5 landing pages | **Done** |
 | 3. Depth | Annotate and forms, media metadata, first media operations | |
 | 4. Desktop | Tauri build, Office conversion | |
 
