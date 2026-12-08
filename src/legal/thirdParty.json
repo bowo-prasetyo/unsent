@@ -230,7 +230,7 @@
     "version": "1.66.5",
     "license": "MPL-2.0",
     "source": "https://github.com/Vanilagy/mediabunny",
-    "usedFor": "Merging videos"
+    "usedFor": "Merging and trimming videos and audio, extracting sound"
   },
   {
     "name": "fflate",

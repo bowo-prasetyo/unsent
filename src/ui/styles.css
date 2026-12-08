@@ -1329,6 +1329,11 @@ input[aria-invalid='true'] {
 .family-note .family-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
 /* Merged video preview */
+.audio-preview {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+}
 .video-preview {
   display: block;
   max-width: 100%;

@@ -4,7 +4,7 @@ import { appName, canHandOff, familyUrl, handOff, receiveFile, takeReceiveToken,
 import { PLUMB_MAX_BYTES, UNSAID_FOR_KIND, UNSAID_MAX_BYTES } from '../family/targets';
 import { defaultParams, paramErrors } from '../core/params';
 import { acceptsKinds, checkRecipe, isUniversal, runRecipe, type Recipe, type RecipeStep, type RunProgress, type RunResult } from '../core/pipeline';
-import { IMAGE_KINDS, VIDEO_KINDS, type FileKind, type OperationDef, type OutputKind, type ParamValues, type StudioFile } from '../core/types';
+import { AUDIO_KINDS, IMAGE_KINDS, VIDEO_KINDS, type FileKind, type OperationDef, type OutputKind, type ParamValues, type StudioFile } from '../core/types';
 import { tm, tmn } from '../i18n/messages';
 import { useLanguage } from '../i18n/i18n';
 import { opDescription, opTitle, recipeName, unsaidLinkText } from '../i18n/opText';
@@ -1148,6 +1148,7 @@ function Results({
       {result.outputs.length === 1 && result.outputs[0]!.kind === 'xlsx' && <SheetPreview file={result.outputs[0]!} />}
       {result.outputs.length === 1 && result.outputs[0]!.kind === 'pdf' && <PdfResultPreview file={result.outputs[0]!} />}
       {result.outputs.length === 1 && (VIDEO_KINDS as readonly FileKind[]).includes(result.outputs[0]!.kind) && <VideoPreview file={result.outputs[0]!} />}
+      {result.outputs.length === 1 && (AUDIO_KINDS as readonly FileKind[]).includes(result.outputs[0]!.kind) && <VideoPreview file={result.outputs[0]!} audio />}
       {result.outputs.length > 1 && (
         <ul className="file-list" aria-label={tm('workspace.outputFiles', 'Output files')}>
           {result.outputs.map((f, i) => (
@@ -1170,15 +1171,21 @@ const PREVIEW_BYTES = 64 * 1024;
 
 /** Inline preview of text results (reports, conversions), so small answers need no download. */
 /** A merged video, to watch before downloading. Hidden when this browser can't play its format (HEVC in some browsers). */
-function VideoPreview({ file }: { file: StudioFile }) {
+/** A player for a video or sound result, if the browser can play it (it hides itself otherwise). */
+function VideoPreview({ file, audio = false }: { file: StudioFile; audio?: boolean }) {
   useLanguage();
   const url = useObjectUrl(file.blob);
   const [playable, setPlayable] = useState(true);
   if (!url || !playable) return null;
+  const label = tm('workspace.preview', 'Preview of {{name}}', { name: file.name });
   return (
     <figure className="preview">
-      <figcaption className="muted small">{tm('workspace.preview', 'Preview of {{name}}', { name: file.name })}</figcaption>
-      <video className="video-preview" src={url} controls preload="metadata" playsInline onError={() => setPlayable(false)} aria-label={tm('workspace.preview', 'Preview of {{name}}', { name: file.name })} />
+      <figcaption className="muted small">{label}</figcaption>
+      {audio ? (
+        <audio className="audio-preview" src={url} controls preload="metadata" onError={() => setPlayable(false)} aria-label={label} />
+      ) : (
+        <video className="video-preview" src={url} controls preload="metadata" playsInline onError={() => setPlayable(false)} aria-label={label} />
+      )}
     </figure>
   );
 }

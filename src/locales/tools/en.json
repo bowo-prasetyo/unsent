@@ -9,6 +9,9 @@
     "video": {
       "title": "Video"
     },
+    "audio": {
+      "title": "Audio"
+    },
     "archive": {
       "title": "Archives"
     },
@@ -318,11 +321,83 @@
     "video": {
       "merge": {
         "title": "Merge videos",
-        "description": "Join MP4 or MOV clips into one video, in the order shown, without re-encoding: no quality is lost.",
+        "description": "Join MP4 or MOV clips into one video, in the order shown. Clips recorded with the same settings are joined without re-encoding, so no quality is lost; others are re-encoded to match.",
         "params": {
+          "whenDifferent": {
+            "label": "When clips differ",
+            "help": "Clips recorded with the same settings are always joined without re-encoding. Otherwise only the picture or the sound that differs is re-encoded, to match the first clip.",
+            "options": {
+              "reencode": "Re-encode what differs",
+              "stop": "Stop: join only without re-encoding"
+            }
+          },
           "fileName": {
             "label": "Output file name",
             "help": "The video is saved in the format of the first clip (MP4 or MOV)."
+          }
+        }
+      },
+      "trim": {
+        "title": "Trim video",
+        "description": "Keep part of a video, from a start time to an end time. A fast cut loses no quality; an exact cut re-encodes the picture.",
+        "params": {
+          "start": {
+            "label": "Start",
+            "help": "Minutes and seconds (1:30), seconds (90), or hours too (1:02:03).",
+            "placeholder": "0:00"
+          },
+          "end": {
+            "label": "End",
+            "help": "Leave empty to keep everything after the start.",
+            "placeholder": "End of the video"
+          },
+          "precision": {
+            "label": "Cut",
+            "help": "A fast cut copies the video: the file also holds the second or so before the start (players skip it). An exact cut re-encodes the picture so that the file starts on the very frame.",
+            "options": {
+              "fast": "Fast, no quality lost",
+              "exact": "Exact (re-encodes the picture)"
+            }
+          }
+        }
+      },
+      "extract-audio": {
+        "title": "Extract audio",
+        "description": "Save the sound of a video as an audio file (M4A), copied as it is: no quality is lost."
+      }
+    },
+    "audio": {
+      "merge": {
+        "title": "Merge audio files",
+        "description": "Join M4A, MP3 or WAV files into one, in the order shown. Files with the same format and settings are joined without re-encoding, so no quality is lost.",
+        "params": {
+          "whenDifferent": {
+            "label": "When files differ",
+            "help": "Files with the same format and settings are always joined without re-encoding. Otherwise the sound is re-encoded to match the first file.",
+            "options": {
+              "reencode": "Re-encode what differs",
+              "stop": "Stop: join only without re-encoding"
+            }
+          },
+          "fileName": {
+            "label": "Output file name",
+            "help": "Saved in the format of the first file. MP3s that need re-encoding are saved as M4A: browsers can’t write MP3."
+          }
+        }
+      },
+      "trim": {
+        "title": "Trim audio",
+        "description": "Keep part of an M4A, MP3 or WAV file, from a start time to an end time, without re-encoding.",
+        "params": {
+          "start": {
+            "label": "Start",
+            "help": "Minutes and seconds (1:30), seconds (90), or hours too (1:02:03).",
+            "placeholder": "0:00"
+          },
+          "end": {
+            "label": "End",
+            "help": "Leave empty to keep everything after the start.",
+            "placeholder": "End of the file"
           }
         }
       }
@@ -1263,12 +1338,12 @@
     },
     "merge-videos": {
       "title": "Merge videos",
-      "description": "Join MP4 and MOV clips into one video in your browser, without uploading them and without re-encoding: every frame stays as it was. Free and private.",
+      "description": "Join MP4 and MOV clips into one video in your browser, without uploading. Clips from one phone or camera join without re-encoding; others are re-encoded to match.",
       "inputLabel": "videos",
       "highlights": {
-        "0": "Clips are joined without re-encoding, so picture and sound lose no quality, and it takes seconds.",
+        "0": "Clips recorded with the same settings are joined without re-encoding, so picture and sound lose no quality, and it takes seconds.",
         "1": "Put the clips in any order with the arrows. Phone videos recorded upright stay upright.",
-        "2": "Works with clips recorded with the same settings, usually from one phone, camera or app. If one differs, you are told which and how.",
+        "2": "Clips that differ in size, shape or sound are re-encoded by your browser to match the first one, and only in what differs.",
         "3": "The location and other details recorded in the clips are not copied into the merged video."
       },
       "faq": {
@@ -1278,13 +1353,17 @@
         },
         "1": {
           "q": "Why won’t some videos merge?",
-          "a": "Joining without re-encoding needs every clip to have the same video and sound format, frame size and settings, as clips from one phone or camera do. When one differs, the page names the clip and the difference. Converting clips so that they match is not supported yet."
+          "a": "Joining without re-encoding needs every clip to have the same video and sound format, frame size and settings, as clips from one phone or camera do. When one differs, only what differs is re-encoded, by your browser, to match the first clip: the picture at the first clip’s size (other shapes get black bars), or the sound. The page says what was re-encoded and why. To never re-encode, choose “Stop” and you are told which clip differs instead."
         },
         "2": {
-          "q": "Is there a size limit?",
-          "a": "Only your device’s storage. Clips are read in pieces, and long merges are written to your device’s storage as they go, not held in memory."
+          "q": "Which browsers can re-encode?",
+          "a": "Re-encoding uses your browser’s own video and sound encoders: recent Chrome, Edge, Firefox and Safari have them. Sound is re-encoded as AAC where the browser can (Safari, and Chrome or Edge on Windows and Mac), otherwise as Opus. To re-encode a clip, the browser must also be able to play it: HEVC (H.265) phone videos need Safari, or Chrome or Edge on Windows or Mac."
         },
         "3": {
+          "q": "Is there a size limit?",
+          "a": "Only your device’s storage. Files are read in pieces, and long videos and recordings are written to your device’s storage as they go, not held in memory."
+        },
+        "4": {
           "q": "Will I notice the joins?",
           "a": "Picture and sound stay in sync at every join. At most, a faint click can be heard where a clip’s sound begins, because its first fraction of a second of sound is played without the moment before it."
         }
@@ -1292,10 +1371,10 @@
     },
     "merge-mp4": {
       "title": "Merge MP4 files",
-      "description": "Join MP4 videos into one file in your browser. No upload, no re-encoding and no quality loss: the clips are copied end to end. Free and private.",
+      "description": "Join MP4 videos into one file in your browser, without uploading them. Clips from the same phone or camera are copied end to end, with no quality loss. Free and private.",
       "inputLabel": "MP4 videos",
       "highlights": {
-        "0": "The clips are copied end to end, not re-encoded: no quality is lost.",
+        "0": "Clips recorded with the same settings are copied end to end, not re-encoded: no quality is lost.",
         "1": "Long videos are fine: they are read in pieces and written to your device as they go.",
         "2": "Location and other details from the clips are left out of the merged file."
       },
@@ -1306,11 +1385,120 @@
         },
         "1": {
           "q": "Why won’t some videos merge?",
-          "a": "Joining without re-encoding needs every clip to have the same video and sound format, frame size and settings, as clips from one phone or camera do. When one differs, the page names the clip and the difference. Converting clips so that they match is not supported yet."
+          "a": "Joining without re-encoding needs every clip to have the same video and sound format, frame size and settings, as clips from one phone or camera do. When one differs, only what differs is re-encoded, by your browser, to match the first clip: the picture at the first clip’s size (other shapes get black bars), or the sound. The page says what was re-encoded and why. To never re-encode, choose “Stop” and you are told which clip differs instead."
         },
         "2": {
           "q": "Will I notice the joins?",
           "a": "Picture and sound stay in sync at every join. At most, a faint click can be heard where a clip’s sound begins, because its first fraction of a second of sound is played without the moment before it."
+        }
+      }
+    },
+    "trim-video": {
+      "title": "Trim a video",
+      "description": "Cut the start and end off an MP4 or MOV video in your browser, without uploading it. Fast cuts lose no quality; exact cuts re-encode only the picture.",
+      "inputLabel": "videos",
+      "highlights": {
+        "0": "Type the start and end, in minutes and seconds (1:30) or seconds (90). Leave the end empty to keep the rest.",
+        "1": "A fast cut copies the video as it is: no quality is lost, and it takes seconds.",
+        "2": "An exact cut starts on the very frame, by re-encoding the picture; the sound is copied.",
+        "3": "Trim several videos at once with the same times. Location and other details are left out."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Fast or exact?",
+          "a": "A video can only start cleanly at a key frame, usually one every one to five seconds. A fast cut copies the video from the key frame before your start time, so no quality is lost, and marks the extra second or so to be skipped: players start where you asked. An exact cut re-encodes the picture so that the file starts on the very frame; the sound is still copied."
+        },
+        "2": {
+          "q": "Is there a size limit?",
+          "a": "Only your device’s storage. Files are read in pieces, and long videos and recordings are written to your device’s storage as they go, not held in memory."
+        }
+      }
+    },
+    "extract-audio-from-video": {
+      "title": "Extract audio from a video",
+      "description": "Save the sound of an MP4 or MOV video as an M4A file in your browser, without uploading it. Copied, not re-encoded: no quality is lost. Free and private.",
+      "inputLabel": "videos",
+      "highlights": {
+        "0": "The sound is copied as it is, so nothing is lost, and it takes seconds even for long videos.",
+        "1": "M4A plays on phones, computers and in music apps. Uncompressed sound, as some cameras record, is saved as WAV.",
+        "2": "Extract from several videos at once: one audio file each."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I get an MP3?",
+          "a": "Not yet: browsers can’t write MP3, and converting would lose quality. M4A (AAC) sounds the same or better at the same size, and plays nearly everywhere MP3 does."
+        }
+      }
+    },
+    "merge-audio": {
+      "title": "Merge audio files",
+      "description": "Join MP3, M4A or WAV files into one in your browser, without uploading them. Files with the same format and settings join without re-encoding. Free and private.",
+      "inputLabel": "audio files",
+      "highlights": {
+        "0": "Put the files in any order with the arrows: chapters, voice memos, parts of a recording.",
+        "1": "Files with the same format and settings are joined end to end, without re-encoding or loss.",
+        "2": "Others are re-encoded by your browser to match the first file."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Is the sound re-encoded?",
+          "a": "Not when the files have the same format, sample rate and channels, as recordings from one app or one album usually do: they are copied end to end, with no loss. Otherwise the sound is re-encoded by your browser to match the first file. Browsers can’t write MP3, so MP3s that need re-encoding are saved as M4A."
+        },
+        "2": {
+          "q": "Is there a size limit?",
+          "a": "Only your device’s storage. Files are read in pieces, and long videos and recordings are written to your device’s storage as they go, not held in memory."
+        }
+      }
+    },
+    "merge-mp3": {
+      "title": "Merge MP3 files",
+      "description": "Join MP3 files into one MP3 in your browser, without uploading them. MP3s with the same sample rate are joined without re-encoding: no quality is lost.",
+      "inputLabel": "MP3 files",
+      "highlights": {
+        "0": "MP3s with the same sample rate and channels are joined frame by frame, without re-encoding, whatever their bitrate.",
+        "1": "Put the files in any order with the arrows.",
+        "2": "Nothing is uploaded: the files never leave your device."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Is the sound re-encoded?",
+          "a": "Not when the files have the same format, sample rate and channels, as recordings from one app or one album usually do: they are copied end to end, with no loss. Otherwise the sound is re-encoded by your browser to match the first file. Browsers can’t write MP3, so MP3s that need re-encoding are saved as M4A."
+        }
+      }
+    },
+    "trim-audio": {
+      "title": "Trim audio",
+      "description": "Cut an MP3, M4A or WAV file to the part you want, in your browser, without uploading it and without re-encoding. Free and private.",
+      "inputLabel": "audio files",
+      "highlights": {
+        "0": "Type the start and end, in minutes and seconds (1:30) or seconds (90).",
+        "1": "Cut without re-encoding: MP3 and M4A to within a few hundredths of a second, WAV to the sample.",
+        "2": "Make a ringtone, or keep the part of a recording that matters."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
         }
       }
     },
@@ -2118,7 +2306,7 @@
       "usedFor": "Reading HEIC photos (HEVC decoding)"
     },
     "Mediabunny": {
-      "usedFor": "Merging videos"
+      "usedFor": "Merging and trimming videos and audio, extracting sound"
     },
     "fflate": {
       "usedFor": "ZIP archives"
@@ -2231,6 +2419,7 @@
       },
       "filesImpl": {
         "videoUnreadable": "Could not read the video’s structure",
+        "audioUnreadable": "Could not read the audio file’s structure",
         "extensionMismatch_one": "{{count}} file has an extension that does not match its content (see extension_matches_content).",
         "extensionMismatch_other": "{{count}} files have an extension that does not match their content (see extension_matches_content).",
         "gps_one": "{{count}} photo contains GPS location. Use Compress or Convert with \"Metadata: Remove\" before sharing it.",
@@ -2354,8 +2543,12 @@
         "notCarried": "\"{{fileName}}\" has {{features}}, which are not carried over by this operation yet."
       },
       "video": {
+        "noVideoEncoder": "This browser can’t encode video, so clips that differ can’t be re-encoded. Try a recent version of Chrome, Edge, Firefox or Safari.",
+        "noAudioEncoder": "This browser can’t encode sound, so files that differ can’t be re-encoded. Try a recent version of Chrome, Edge, Firefox or Safari.",
+        "unreadableAudio": "\"{{name}}\" could not be read as an M4A, MP3 or WAV file",
         "unreadable": "\"{{name}}\" could not be read as an MP4 or MOV video",
         "noVideo": "\"{{name}}\" has no video track",
+        "noAudio": "\"{{name}}\" has no sound",
         "unknownCodec": "\"{{name}}\" uses a video format that can’t be read here",
         "unknownAudio": "\"{{name}}\" uses a sound format that can’t be read here",
         "empty": "\"{{name}}\" has no video frames",
@@ -2363,14 +2556,29 @@
         "diffSize": "“{{name}}” is {{size}} and “{{first}}” is {{firstSize}}",
         "diffRotation": "“{{name}}” is turned a different way than “{{first}}” (one was recorded upright, the other sideways)",
         "diffSettings": "“{{name}}” was recorded with different video settings than “{{first}}” (such as another frame rate or quality)",
-        "diffHasSound": "“{{name}}” has sound and “{{first}}” has none",
-        "diffNoSound": "“{{name}}” has no sound and “{{first}}” has",
         "mono": "mono",
         "stereo": "stereo",
         "channels": "{{count}} channels",
+        "diffHasSound": "“{{name}}” has sound and “{{first}}” has none",
+        "diffNoSound": "“{{name}}” has no sound and “{{first}}” has",
         "diffSound": "“{{name}}” has different sound ({{sound}}) than “{{first}}” ({{firstSound}})",
-        "cannotJoin": "These videos can’t be joined without re-encoding: {{why}}. Unsent joins clips recorded with the same settings, usually from the same phone, camera or app, without changing a single frame.",
-        "extraTracks": "Only the main video and sound tracks were kept. Other tracks (such as subtitles, timecode or a second sound track) were left out."
+        "cannotDecode": "“{{name}}” is {{codec}}, which this browser can’t decode, so it can’t be re-encoded to match the other files. Another browser may be able to: Safari, or Chrome or Edge on Windows or Mac.",
+        "cannotJoinAudio": "These files can’t be joined without re-encoding: {{why}}. Choose “Re-encode what differs” to join them anyway.",
+        "cannotJoin": "These videos can’t be joined without re-encoding: {{why}}. Choose “Re-encode what differs” to join them anyway.",
+        "extraTracks": "Only the main video and sound tracks were kept. Other tracks (such as subtitles, timecode or a second sound track) were left out.",
+        "savedAsM4a": "Saved as M4A: browsers can’t write MP3 files, and the sound had to be re-encoded.",
+        "reencodedVideo": "The picture was re-encoded ({{codec}}, {{size}}) because {{why}}. Re-encoding loses a little quality; clips of another shape have black bars.",
+        "reencodedAudio": "The sound was re-encoded ({{codec}}) because {{why}}.",
+        "badTime": "Enter a time such as 1:30 or 90 (seconds), or 1:02:03",
+        "trackCannotDecode": "“{{name}}” uses a format this browser can’t decode, so it can’t be re-encoded. Another browser may be able to: Safari, or Chrome or Edge on Windows or Mac.",
+        "trackCannotEncode": "This browser can’t encode the format needed for “{{name}}”. Try a recent version of Chrome, Edge, Firefox or Safari.",
+        "trackCannotCopy": "Part of “{{name}}” couldn’t be copied into the new file.",
+        "nothingToWrite": "“{{name}}” has nothing that can be written to the new file",
+        "unreadableMedia": "\"{{name}}\" could not be read as a video or sound file",
+        "startAfterEnd": "The start ({{start}}) is after the end of “{{name}}”, which is {{duration}} long",
+        "endBeforeStart": "The end ({{end}}) must come after the start ({{start}})",
+        "trimFromKeyFrame": "The video plays from {{start}}, but the file also holds the {{extra}} s before it, back to the nearest key frame (hidden by players). Choose “Exact” to cut there precisely, by re-encoding.",
+        "trimReencoded": "The picture was re-encoded ({{codec}}) to start exactly at {{start}}; the sound was copied."
       },
       "pdfPreview": {
         "couldDrawPage": "Could not draw the page"

@@ -56,11 +56,23 @@ const SVG_FAQ: FaqItem = {
 
 const VIDEO_MATCH_FAQ: FaqItem = {
   q: 'Why won’t some videos merge?',
-  a: 'Joining without re-encoding needs every clip to have the same video and sound format, frame size and settings, as clips from one phone or camera do. When one differs, the page names the clip and the difference. Converting clips so that they match is not supported yet.',
+  a: 'Joining without re-encoding needs every clip to have the same video and sound format, frame size and settings, as clips from one phone or camera do. When one differs, only what differs is re-encoded, by your browser, to match the first clip: the picture at the first clip’s size (other shapes get black bars), or the sound. The page says what was re-encoded and why. To never re-encode, choose “Stop” and you are told which clip differs instead.',
+};
+const VIDEO_BROWSER_FAQ: FaqItem = {
+  q: 'Which browsers can re-encode?',
+  a: 'Re-encoding uses your browser’s own video and sound encoders: recent Chrome, Edge, Firefox and Safari have them. Sound is re-encoded as AAC where the browser can (Safari, and Chrome or Edge on Windows and Mac), otherwise as Opus. To re-encode a clip, the browser must also be able to play it: HEVC (H.265) phone videos need Safari, or Chrome or Edge on Windows or Mac.',
+};
+const TRIM_FAQ: FaqItem = {
+  q: 'Fast or exact?',
+  a: 'A video can only start cleanly at a key frame, usually one every one to five seconds. A fast cut copies the video from the key frame before your start time, so no quality is lost, and marks the extra second or so to be skipped: players start where you asked. An exact cut re-encodes the picture so that the file starts on the very frame; the sound is still copied.',
+};
+const AUDIO_MATCH_FAQ: FaqItem = {
+  q: 'Is the sound re-encoded?',
+  a: 'Not when the files have the same format, sample rate and channels, as recordings from one app or one album usually do: they are copied end to end, with no loss. Otherwise the sound is re-encoded by your browser to match the first file. Browsers can’t write MP3, so MP3s that need re-encoding are saved as M4A.',
 };
 const VIDEO_SIZE_FAQ: FaqItem = {
   q: 'Is there a size limit?',
-  a: 'Only your device’s storage. Clips are read in pieces, and long merges are written to your device’s storage as they go, not held in memory.',
+  a: 'Only your device’s storage. Files are read in pieces, and long videos and recordings are written to your device’s storage as they go, not held in memory.',
 };
 const VIDEO_JOINS_FAQ: FaqItem = {
   q: 'Will I notice the joins?',
@@ -89,6 +101,8 @@ const ACCEPT = {
   pdf: '.pdf,application/pdf',
   video: '.mp4,.m4v,.mov,video/mp4,video/quicktime',
   mp4: '.mp4,.m4v,video/mp4',
+  audio: '.m4a,.m4b,.mp3,.wav,audio/mp4,audio/mpeg,audio/wav,audio/x-wav',
+  mp3: '.mp3,audio/mpeg',
   zip: '.zip,application/zip',
   xlsx: '.xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 } as const;
@@ -488,32 +502,114 @@ export const LANDINGS: Landing[] = [
     opId: 'video.merge',
     primary: true,
     title: 'Merge videos',
-    description: 'Join MP4 and MOV clips into one video in your browser, without uploading them and without re-encoding: every frame stays as it was. Free and private.',
+    description: 'Join MP4 and MOV clips into one video in your browser, without uploading. Clips from one phone or camera join without re-encoding; others are re-encoded to match.',
     inputLabel: 'videos',
     accept: ACCEPT.video,
     highlights: [
-      'Clips are joined without re-encoding, so picture and sound lose no quality, and it takes seconds.',
+      'Clips recorded with the same settings are joined without re-encoding, so picture and sound lose no quality, and it takes seconds.',
       'Put the clips in any order with the arrows. Phone videos recorded upright stay upright.',
-      'Works with clips recorded with the same settings, usually from one phone, camera or app. If one differs, you are told which and how.',
+      'Clips that differ in size, shape or sound are re-encoded by your browser to match the first one, and only in what differs.',
       'The location and other details recorded in the clips are not copied into the merged video.',
     ],
-    faq: [PRIVACY_FAQ, VIDEO_MATCH_FAQ, VIDEO_SIZE_FAQ, VIDEO_JOINS_FAQ],
-    related: ['merge-mp4', 'merge-pdf', 'zip-files'],
+    faq: [PRIVACY_FAQ, VIDEO_MATCH_FAQ, VIDEO_BROWSER_FAQ, VIDEO_SIZE_FAQ, VIDEO_JOINS_FAQ],
+    related: ['merge-mp4', 'trim-video', 'extract-audio-from-video'],
   },
   {
     slug: 'merge-mp4',
     opId: 'video.merge',
     title: 'Merge MP4 files',
-    description: 'Join MP4 videos into one file in your browser. No upload, no re-encoding and no quality loss: the clips are copied end to end. Free and private.',
+    description: 'Join MP4 videos into one file in your browser, without uploading them. Clips from the same phone or camera are copied end to end, with no quality loss. Free and private.',
     inputLabel: 'MP4 videos',
     accept: ACCEPT.mp4,
     highlights: [
-      'The clips are copied end to end, not re-encoded: no quality is lost.',
+      'Clips recorded with the same settings are copied end to end, not re-encoded: no quality is lost.',
       'Long videos are fine: they are read in pieces and written to your device as they go.',
       'Location and other details from the clips are left out of the merged file.',
     ],
     faq: [PRIVACY_FAQ, VIDEO_MATCH_FAQ, VIDEO_JOINS_FAQ],
-    related: ['merge-videos', 'zip-files'],
+    related: ['merge-videos', 'trim-video', 'zip-files'],
+  },
+  {
+    slug: 'trim-video',
+    opId: 'video.trim',
+    primary: true,
+    title: 'Trim a video',
+    description: 'Cut the start and end off an MP4 or MOV video in your browser, without uploading it. Fast cuts lose no quality; exact cuts re-encode only the picture.',
+    inputLabel: 'videos',
+    accept: ACCEPT.video,
+    highlights: [
+      'Type the start and end, in minutes and seconds (1:30) or seconds (90). Leave the end empty to keep the rest.',
+      'A fast cut copies the video as it is: no quality is lost, and it takes seconds.',
+      'An exact cut starts on the very frame, by re-encoding the picture; the sound is copied.',
+      'Trim several videos at once with the same times. Location and other details are left out.',
+    ],
+    faq: [PRIVACY_FAQ, TRIM_FAQ, VIDEO_SIZE_FAQ],
+    related: ['merge-videos', 'extract-audio-from-video', 'trim-audio'],
+  },
+  {
+    slug: 'extract-audio-from-video',
+    opId: 'video.extract-audio',
+    primary: true,
+    title: 'Extract audio from a video',
+    description: 'Save the sound of an MP4 or MOV video as an M4A file in your browser, without uploading it. Copied, not re-encoded: no quality is lost. Free and private.',
+    inputLabel: 'videos',
+    accept: ACCEPT.video,
+    highlights: [
+      'The sound is copied as it is, so nothing is lost, and it takes seconds even for long videos.',
+      'M4A plays on phones, computers and in music apps. Uncompressed sound, as some cameras record, is saved as WAV.',
+      'Extract from several videos at once: one audio file each.',
+    ],
+    faq: [PRIVACY_FAQ, { q: 'Can I get an MP3?', a: 'Not yet: browsers can’t write MP3, and converting would lose quality. M4A (AAC) sounds the same or better at the same size, and plays nearly everywhere MP3 does.' }],
+    related: ['trim-audio', 'merge-audio', 'trim-video'],
+  },
+
+  // --- Audio -----------------------------------------------------------------
+  {
+    slug: 'merge-audio',
+    opId: 'audio.merge',
+    primary: true,
+    title: 'Merge audio files',
+    description: 'Join MP3, M4A or WAV files into one in your browser, without uploading them. Files with the same format and settings join without re-encoding. Free and private.',
+    inputLabel: 'audio files',
+    accept: ACCEPT.audio,
+    highlights: [
+      'Put the files in any order with the arrows: chapters, voice memos, parts of a recording.',
+      'Files with the same format and settings are joined end to end, without re-encoding or loss.',
+      'Others are re-encoded by your browser to match the first file.',
+    ],
+    faq: [PRIVACY_FAQ, AUDIO_MATCH_FAQ, VIDEO_SIZE_FAQ],
+    related: ['merge-mp3', 'trim-audio', 'merge-videos'],
+  },
+  {
+    slug: 'merge-mp3',
+    opId: 'audio.merge',
+    title: 'Merge MP3 files',
+    description: 'Join MP3 files into one MP3 in your browser, without uploading them. MP3s with the same sample rate are joined without re-encoding: no quality is lost.',
+    inputLabel: 'MP3 files',
+    accept: ACCEPT.mp3,
+    highlights: [
+      'MP3s with the same sample rate and channels are joined frame by frame, without re-encoding, whatever their bitrate.',
+      'Put the files in any order with the arrows.',
+      'Nothing is uploaded: the files never leave your device.',
+    ],
+    faq: [PRIVACY_FAQ, AUDIO_MATCH_FAQ],
+    related: ['merge-audio', 'trim-audio', 'zip-files'],
+  },
+  {
+    slug: 'trim-audio',
+    opId: 'audio.trim',
+    primary: true,
+    title: 'Trim audio',
+    description: 'Cut an MP3, M4A or WAV file to the part you want, in your browser, without uploading it and without re-encoding. Free and private.',
+    inputLabel: 'audio files',
+    accept: ACCEPT.audio,
+    highlights: [
+      'Type the start and end, in minutes and seconds (1:30) or seconds (90).',
+      'Cut without re-encoding: MP3 and M4A to within a few hundredths of a second, WAV to the sample.',
+      'Make a ringtone, or keep the part of a recording that matters.',
+    ],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['merge-audio', 'extract-audio-from-video', 'trim-video'],
   },
 
   // --- Archives ------------------------------------------------------------

@@ -17,6 +17,9 @@
     },
     "video": {
       "title": "Video"
+    },
+    "audio": {
+      "title": "Audio"
     }
   },
   "ops": {
@@ -546,11 +549,83 @@
     "video": {
       "merge": {
         "title": "Gabungkan video",
-        "description": "Gabungkan klip MP4 atau MOV menjadi satu video, sesuai urutan yang ditampilkan, tanpa encoding ulang: kualitasnya tidak berkurang.",
+        "description": "Gabungkan klip MP4 atau MOV menjadi satu video, sesuai urutan yang ditampilkan. Klip yang direkam dengan pengaturan yang sama digabungkan tanpa encoding ulang, jadi kualitasnya tidak berkurang; klip lain di-encode ulang agar cocok.",
         "params": {
           "fileName": {
             "label": "Nama berkas keluaran",
             "help": "Video disimpan dalam format klip pertama (MP4 atau MOV)."
+          },
+          "whenDifferent": {
+            "label": "Jika klip berbeda",
+            "help": "Klip yang direkam dengan pengaturan yang sama selalu digabungkan tanpa encoding ulang. Jika tidak, hanya gambar atau suara yang berbeda yang di-encode ulang, agar cocok dengan klip pertama.",
+            "options": {
+              "reencode": "Encode ulang yang berbeda",
+              "stop": "Berhenti: gabungkan hanya tanpa encoding ulang"
+            }
+          }
+        }
+      },
+      "trim": {
+        "title": "Pangkas video",
+        "description": "Simpan sebagian video, dari waktu awal hingga waktu akhir. Potongan cepat tidak mengurangi kualitas; potongan tepat meng-encode ulang gambarnya.",
+        "params": {
+          "start": {
+            "label": "Awal",
+            "help": "Menit dan detik (1:30), detik (90), atau dengan jam (1:02:03).",
+            "placeholder": "0:00"
+          },
+          "end": {
+            "label": "Akhir",
+            "help": "Kosongkan untuk mempertahankan semuanya setelah awal.",
+            "placeholder": "Akhir video"
+          },
+          "precision": {
+            "label": "Potongan",
+            "help": "Potongan cepat menyalin videonya: berkas juga menyimpan sekitar satu detik sebelum awal (pemutar melewatinya). Potongan tepat meng-encode ulang gambar agar berkas dimulai tepat pada frame tersebut.",
+            "options": {
+              "fast": "Cepat, tanpa kehilangan kualitas",
+              "exact": "Tepat (meng-encode ulang gambar)"
+            }
+          }
+        }
+      },
+      "extract-audio": {
+        "title": "Ambil audio",
+        "description": "Simpan suara sebuah video sebagai berkas audio (M4A), disalin apa adanya: kualitasnya tidak berkurang."
+      }
+    },
+    "audio": {
+      "merge": {
+        "title": "Gabungkan berkas audio",
+        "description": "Gabungkan berkas M4A, MP3, atau WAV menjadi satu, sesuai urutan yang ditampilkan. Berkas dengan format dan pengaturan yang sama digabungkan tanpa encoding ulang, jadi kualitasnya tidak berkurang.",
+        "params": {
+          "whenDifferent": {
+            "label": "Jika berkas berbeda",
+            "help": "Berkas dengan format dan pengaturan yang sama selalu digabungkan tanpa encoding ulang. Jika tidak, suaranya di-encode ulang agar cocok dengan berkas pertama.",
+            "options": {
+              "reencode": "Encode ulang yang berbeda",
+              "stop": "Berhenti: gabungkan hanya tanpa encoding ulang"
+            }
+          },
+          "fileName": {
+            "label": "Nama berkas keluaran",
+            "help": "Disimpan dalam format berkas pertama. MP3 yang perlu di-encode ulang disimpan sebagai M4A: peramban tidak dapat menulis MP3."
+          }
+        }
+      },
+      "trim": {
+        "title": "Pangkas audio",
+        "description": "Simpan sebagian berkas M4A, MP3, atau WAV, dari waktu awal hingga waktu akhir, tanpa encoding ulang.",
+        "params": {
+          "start": {
+            "label": "Awal",
+            "help": "Menit dan detik (1:30), detik (90), atau dengan jam (1:02:03).",
+            "placeholder": "0:00"
+          },
+          "end": {
+            "label": "Akhir",
+            "help": "Kosongkan untuk mempertahankan semuanya setelah awal.",
+            "placeholder": "Akhir berkas"
           }
         }
       }
@@ -1891,24 +1966,28 @@
         },
         "1": {
           "q": "Mengapa beberapa video tidak bisa digabungkan?",
-          "a": "Menggabungkan tanpa encoding ulang mengharuskan setiap klip memiliki format video dan suara, ukuran frame, dan pengaturan yang sama, seperti klip dari satu ponsel atau kamera. Jika ada yang berbeda, halaman ini menyebutkan klipnya dan bedanya. Mengonversi klip agar cocok belum didukung."
+          "a": "Menggabungkan tanpa encoding ulang mengharuskan setiap klip memiliki format video dan suara, ukuran frame, dan pengaturan yang sama, seperti klip dari satu ponsel atau kamera. Jika ada yang berbeda, hanya bagian yang berbeda yang di-encode ulang oleh peramban Anda agar cocok dengan klip pertama: gambar pada ukuran klip pertama (bentuk lain mendapat bilah hitam), atau suaranya. Halaman ini menyebutkan apa yang di-encode ulang dan alasannya. Agar tidak pernah di-encode ulang, pilih “Berhenti”, dan Anda akan diberi tahu klip mana yang berbeda."
         },
         "2": {
-          "q": "Apakah ada batas ukuran?",
-          "a": "Hanya ruang penyimpanan perangkat Anda. Klip dibaca sedikit demi sedikit, dan penggabungan yang panjang ditulis ke penyimpanan perangkat Anda selama prosesnya, bukan disimpan di memori."
+          "q": "Peramban mana yang dapat meng-encode ulang?",
+          "a": "Encoding ulang memakai encoder video dan suara milik peramban Anda sendiri: Chrome, Edge, Firefox, dan Safari versi terbaru memilikinya. Suara di-encode ulang sebagai AAC jika peramban mampu (Safari, serta Chrome atau Edge di Windows dan Mac), jika tidak sebagai Opus. Untuk meng-encode ulang sebuah klip, peramban juga harus dapat memutarnya: video ponsel HEVC (H.265) memerlukan Safari, atau Chrome atau Edge di Windows atau Mac."
         },
         "3": {
+          "q": "Apakah ada batas ukuran?",
+          "a": "Hanya ruang penyimpanan perangkat Anda. Berkas dibaca sedikit demi sedikit, dan video serta rekaman yang panjang ditulis ke penyimpanan perangkat Anda selama prosesnya, bukan disimpan di memori."
+        },
+        "4": {
           "q": "Apakah sambungannya akan terasa?",
           "a": "Gambar dan suara tetap sinkron di setiap sambungan. Paling-paling terdengar bunyi klik samar saat suara sebuah klip dimulai, karena sepersekian detik pertama suaranya diputar tanpa momen sebelumnya."
         }
       },
       "title": "Gabungkan video",
-      "description": "Gabungkan klip MP4 dan MOV menjadi satu video di peramban Anda, tanpa mengunggahnya dan tanpa encoding ulang: setiap frame tetap seperti aslinya. Gratis dan privat.",
+      "description": "Gabungkan klip MP4 dan MOV menjadi satu video di peramban Anda, tanpa unggahan. Klip dari satu ponsel atau kamera digabung tanpa encoding ulang; lainnya di-encode ulang agar cocok.",
       "inputLabel": "video",
       "highlights": {
-        "0": "Klip digabungkan tanpa encoding ulang, jadi gambar dan suara tidak kehilangan kualitas, dan prosesnya hanya beberapa detik.",
+        "0": "Klip yang direkam dengan pengaturan yang sama digabungkan tanpa encoding ulang, jadi gambar dan suara tidak kehilangan kualitas, dan prosesnya hanya beberapa detik.",
         "1": "Atur klip dalam urutan apa pun dengan tanda panah. Video ponsel yang direkam tegak tetap tegak.",
-        "2": "Berfungsi untuk klip yang direkam dengan pengaturan yang sama, biasanya dari satu ponsel, kamera, atau aplikasi. Jika ada yang berbeda, Anda diberi tahu klip mana dan bedanya.",
+        "2": "Klip yang berbeda ukuran, bentuk, atau suaranya di-encode ulang oleh peramban Anda agar cocok dengan klip pertama, dan hanya pada bagian yang berbeda.",
         "3": "Lokasi dan detail lain yang terekam di klip tidak disalin ke video gabungan."
       }
     },
@@ -1920,7 +1999,7 @@
         },
         "1": {
           "q": "Mengapa beberapa video tidak bisa digabungkan?",
-          "a": "Menggabungkan tanpa encoding ulang mengharuskan setiap klip memiliki format video dan suara, ukuran frame, dan pengaturan yang sama, seperti klip dari satu ponsel atau kamera. Jika ada yang berbeda, halaman ini menyebutkan klipnya dan bedanya. Mengonversi klip agar cocok belum didukung."
+          "a": "Menggabungkan tanpa encoding ulang mengharuskan setiap klip memiliki format video dan suara, ukuran frame, dan pengaturan yang sama, seperti klip dari satu ponsel atau kamera. Jika ada yang berbeda, hanya bagian yang berbeda yang di-encode ulang oleh peramban Anda agar cocok dengan klip pertama: gambar pada ukuran klip pertama (bentuk lain mendapat bilah hitam), atau suaranya. Halaman ini menyebutkan apa yang di-encode ulang dan alasannya. Agar tidak pernah di-encode ulang, pilih “Berhenti”, dan Anda akan diberi tahu klip mana yang berbeda."
         },
         "2": {
           "q": "Apakah sambungannya akan terasa?",
@@ -1928,12 +2007,121 @@
         }
       },
       "title": "Gabungkan berkas MP4",
-      "description": "Gabungkan video MP4 menjadi satu berkas di peramban Anda. Tanpa unggahan, tanpa encoding ulang, dan tanpa kehilangan kualitas: klip disalin berurutan. Gratis dan privat.",
+      "description": "Gabungkan video MP4 menjadi satu berkas di peramban Anda, tanpa mengunggahnya. Klip dari ponsel atau kamera yang sama disalin berurutan, tanpa kehilangan kualitas. Gratis dan privat.",
       "inputLabel": "video MP4",
       "highlights": {
-        "0": "Klip disalin berurutan, bukan di-encode ulang: kualitasnya tidak berkurang.",
+        "0": "Klip yang direkam dengan pengaturan yang sama disalin berurutan, bukan di-encode ulang: kualitasnya tidak berkurang.",
         "1": "Video panjang pun tidak masalah: dibaca sedikit demi sedikit dan ditulis ke perangkat Anda selama prosesnya.",
         "2": "Lokasi dan detail lain dari klip tidak dimasukkan ke berkas gabungan."
+      }
+    },
+    "trim-video": {
+      "title": "Pangkas video",
+      "description": "Potong awal dan akhir video MP4 atau MOV di peramban Anda, tanpa mengunggahnya. Potongan cepat tidak mengurangi kualitas; potongan tepat hanya meng-encode ulang gambar.",
+      "inputLabel": "video",
+      "highlights": {
+        "0": "Ketik awal dan akhirnya, dalam menit dan detik (1:30) atau detik (90). Kosongkan akhir untuk mempertahankan sisanya.",
+        "1": "Potongan cepat menyalin video apa adanya: kualitasnya tidak berkurang, dan prosesnya hanya beberapa detik.",
+        "2": "Potongan tepat dimulai tepat pada frame tersebut, dengan meng-encode ulang gambarnya; suaranya disalin.",
+        "3": "Pangkas beberapa video sekaligus dengan waktu yang sama. Lokasi dan detail lainnya tidak disertakan."
+      },
+      "faq": {
+        "1": {
+          "q": "Cepat atau tepat?",
+          "a": "Video hanya dapat dimulai dengan rapi pada key frame, biasanya satu setiap satu hingga lima detik. Potongan cepat menyalin video dari key frame sebelum waktu awal Anda, jadi kualitasnya tidak berkurang, dan menandai sekitar satu detik tambahan itu untuk dilewati: pemutar mulai di tempat yang Anda minta. Potongan tepat meng-encode ulang gambar agar berkas dimulai tepat pada frame tersebut; suaranya tetap disalin."
+        },
+        "2": {
+          "q": "Apakah ada batas ukuran?",
+          "a": "Hanya ruang penyimpanan perangkat Anda. Berkas dibaca sedikit demi sedikit, dan video serta rekaman yang panjang ditulis ke penyimpanan perangkat Anda selama prosesnya, bukan disimpan di memori."
+        },
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        }
+      }
+    },
+    "extract-audio-from-video": {
+      "title": "Ambil audio dari video",
+      "description": "Simpan suara video MP4 atau MOV sebagai berkas M4A di peramban Anda, tanpa mengunggahnya. Disalin, bukan di-encode ulang: kualitasnya tidak berkurang. Gratis dan privat.",
+      "inputLabel": "video",
+      "highlights": {
+        "0": "Suaranya disalin apa adanya, jadi tidak ada yang hilang, dan prosesnya hanya beberapa detik bahkan untuk video panjang.",
+        "1": "M4A dapat diputar di ponsel, komputer, dan aplikasi musik. Suara tanpa kompresi, seperti yang direkam sebagian kamera, disimpan sebagai WAV.",
+        "2": "Ambil dari beberapa video sekaligus: satu berkas audio untuk masing-masing."
+      },
+      "faq": {
+        "1": {
+          "q": "Bisakah saya mendapatkan MP3?",
+          "a": "Belum: peramban tidak dapat menulis MP3, dan mengonversinya akan mengurangi kualitas. M4A (AAC) terdengar sama atau lebih baik pada ukuran yang sama, dan dapat diputar hampir di mana pun MP3 dapat diputar."
+        },
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        }
+      }
+    },
+    "merge-audio": {
+      "title": "Gabungkan berkas audio",
+      "description": "Gabungkan berkas MP3, M4A, atau WAV menjadi satu di peramban Anda, tanpa mengunggahnya. Berkas dengan format dan pengaturan sama digabung tanpa encoding ulang. Gratis dan privat.",
+      "inputLabel": "berkas audio",
+      "highlights": {
+        "0": "Atur berkas dalam urutan apa pun dengan tanda panah: bab, memo suara, bagian-bagian sebuah rekaman.",
+        "1": "Berkas dengan format dan pengaturan yang sama digabungkan berurutan, tanpa encoding ulang dan tanpa kehilangan kualitas.",
+        "2": "Berkas lainnya di-encode ulang oleh peramban Anda agar cocok dengan berkas pertama."
+      },
+      "faq": {
+        "1": {
+          "q": "Apakah suaranya di-encode ulang?",
+          "a": "Tidak, jika berkasnya memiliki format, laju sampel, dan jumlah kanal yang sama, seperti rekaman dari satu aplikasi atau satu album pada umumnya: berkas disalin berurutan, tanpa kehilangan apa pun. Jika tidak, suaranya di-encode ulang oleh peramban Anda agar cocok dengan berkas pertama. Peramban tidak dapat menulis MP3, jadi MP3 yang perlu di-encode ulang disimpan sebagai M4A."
+        },
+        "2": {
+          "q": "Apakah ada batas ukuran?",
+          "a": "Hanya ruang penyimpanan perangkat Anda. Berkas dibaca sedikit demi sedikit, dan video serta rekaman yang panjang ditulis ke penyimpanan perangkat Anda selama prosesnya, bukan disimpan di memori."
+        },
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        }
+      }
+    },
+    "merge-mp3": {
+      "title": "Gabungkan berkas MP3",
+      "description": "Gabungkan berkas MP3 menjadi satu MP3 di peramban Anda, tanpa mengunggahnya. MP3 dengan laju sampel yang sama digabungkan tanpa encoding ulang: kualitasnya tidak berkurang.",
+      "inputLabel": "berkas MP3",
+      "highlights": {
+        "0": "MP3 dengan laju sampel dan jumlah kanal yang sama digabungkan per frame, tanpa encoding ulang, apa pun bitrate-nya.",
+        "1": "Atur berkas dalam urutan apa pun dengan tanda panah.",
+        "2": "Tidak ada yang diunggah: berkas tidak pernah meninggalkan perangkat Anda."
+      },
+      "faq": {
+        "1": {
+          "q": "Apakah suaranya di-encode ulang?",
+          "a": "Tidak, jika berkasnya memiliki format, laju sampel, dan jumlah kanal yang sama, seperti rekaman dari satu aplikasi atau satu album pada umumnya: berkas disalin berurutan, tanpa kehilangan apa pun. Jika tidak, suaranya di-encode ulang oleh peramban Anda agar cocok dengan berkas pertama. Peramban tidak dapat menulis MP3, jadi MP3 yang perlu di-encode ulang disimpan sebagai M4A."
+        },
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        }
+      }
+    },
+    "trim-audio": {
+      "title": "Pangkas audio",
+      "description": "Potong berkas MP3, M4A, atau WAV ke bagian yang Anda inginkan, di peramban Anda, tanpa mengunggahnya dan tanpa encoding ulang. Gratis dan privat.",
+      "inputLabel": "berkas audio",
+      "highlights": {
+        "0": "Ketik awal dan akhirnya, dalam menit dan detik (1:30) atau detik (90).",
+        "1": "Dipotong tanpa encoding ulang: MP3 dan M4A hingga beberapa perseratus detik, WAV hingga tiap sampel.",
+        "2": "Buat nada dering, atau simpan bagian rekaman yang penting."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
       }
     }
   },
@@ -2154,7 +2342,7 @@
       "usedFor": "XML dan Excel"
     },
     "Mediabunny": {
-      "usedFor": "Menggabungkan video"
+      "usedFor": "Menggabungkan dan memangkas video dan audio, mengambil suara"
     }
   },
   "tools": {
@@ -2225,7 +2413,8 @@
       "filesImpl": {
         "extensionMismatch_other": "{{count}} berkas memiliki ekstensi yang tidak sesuai dengan isinya (lihat extension_matches_content).",
         "gps_other": "{{count}} foto berisi lokasi GPS. Gunakan Kompres atau Konversi dengan \"Metadata: Hapus\" sebelum membagikannya.",
-        "videoUnreadable": "Struktur video tidak dapat dibaca"
+        "videoUnreadable": "Struktur video tidak dapat dibaca",
+        "audioUnreadable": "Struktur berkas audio tidak dapat dibaca"
       },
       "files": {
         "find": "Cari: {{error}}"
@@ -2369,8 +2558,27 @@
         "stereo": "stereo",
         "channels": "{{count}} kanal",
         "diffSound": "Suara “{{name}}” ({{sound}}) berbeda dari “{{first}}” ({{firstSound}})",
-        "cannotJoin": "Video-video ini tidak dapat digabungkan tanpa encoding ulang: {{why}}. Unsent menggabungkan klip yang direkam dengan pengaturan yang sama, biasanya dari ponsel, kamera, atau aplikasi yang sama, tanpa mengubah satu frame pun.",
-        "extraTracks": "Hanya trek video dan suara utama yang dipertahankan. Trek lain (seperti subtitel, timecode, atau trek suara kedua) tidak disertakan."
+        "cannotJoin": "Video-video ini tidak dapat digabungkan tanpa encoding ulang: {{why}}. Pilih “Encode ulang yang berbeda” untuk tetap menggabungkannya.",
+        "extraTracks": "Hanya trek video dan suara utama yang dipertahankan. Trek lain (seperti subtitel, timecode, atau trek suara kedua) tidak disertakan.",
+        "noVideoEncoder": "Peramban ini tidak dapat meng-encode video, jadi klip yang berbeda tidak dapat di-encode ulang. Coba versi terbaru Chrome, Edge, Firefox, atau Safari.",
+        "noAudioEncoder": "Peramban ini tidak dapat meng-encode suara, jadi berkas yang berbeda tidak dapat di-encode ulang. Coba versi terbaru Chrome, Edge, Firefox, atau Safari.",
+        "unreadableAudio": "\"{{name}}\" tidak dapat dibaca sebagai berkas M4A, MP3, atau WAV",
+        "noAudio": "\"{{name}}\" tidak memiliki suara",
+        "cannotDecode": "“{{name}}” berformat {{codec}}, yang tidak dapat didekode oleh peramban ini, jadi tidak dapat di-encode ulang agar cocok dengan berkas lain. Peramban lain mungkin bisa: Safari, atau Chrome atau Edge di Windows atau Mac.",
+        "cannotJoinAudio": "Berkas-berkas ini tidak dapat digabungkan tanpa encoding ulang: {{why}}. Pilih “Encode ulang yang berbeda” untuk tetap menggabungkannya.",
+        "savedAsM4a": "Disimpan sebagai M4A: peramban tidak dapat menulis berkas MP3, dan suaranya harus di-encode ulang.",
+        "reencodedVideo": "Gambar di-encode ulang ({{codec}}, {{size}}) karena {{why}}. Encoding ulang sedikit mengurangi kualitas; klip dengan bentuk lain mendapat bilah hitam.",
+        "reencodedAudio": "Suara di-encode ulang ({{codec}}) karena {{why}}.",
+        "badTime": "Masukkan waktu seperti 1:30 atau 90 (detik), atau 1:02:03",
+        "trackCannotDecode": "“{{name}}” memakai format yang tidak dapat didekode oleh peramban ini, jadi tidak dapat di-encode ulang. Peramban lain mungkin bisa: Safari, atau Chrome atau Edge di Windows atau Mac.",
+        "trackCannotEncode": "Peramban ini tidak dapat meng-encode format yang diperlukan untuk “{{name}}”. Coba versi terbaru Chrome, Edge, Firefox, atau Safari.",
+        "trackCannotCopy": "Sebagian dari “{{name}}” tidak dapat disalin ke berkas baru.",
+        "nothingToWrite": "“{{name}}” tidak memiliki apa pun yang dapat ditulis ke berkas baru",
+        "unreadableMedia": "\"{{name}}\" tidak dapat dibaca sebagai berkas video atau suara",
+        "startAfterEnd": "Awal ({{start}}) berada setelah akhir “{{name}}”, yang panjangnya {{duration}}",
+        "endBeforeStart": "Akhir ({{end}}) harus setelah awal ({{start}})",
+        "trimFromKeyFrame": "Video diputar dari {{start}}, tetapi berkas juga menyimpan {{extra}} detik sebelumnya, mundur ke key frame terdekat (dilewati oleh pemutar). Pilih “Tepat” untuk memotong persis di sana, dengan encoding ulang.",
+        "trimReencoded": "Gambar di-encode ulang ({{codec}}) agar dimulai tepat pada {{start}}; suaranya disalin."
       }
     },
     "params": {

@@ -15,6 +15,7 @@ export const MODULES = [
   { id: 'pdf', title: 'PDF' },
   { id: 'image', title: 'Images' },
   { id: 'video', title: 'Video' },
+  { id: 'audio', title: 'Audio' },
   { id: 'archive', title: 'Archives' },
   { id: 'data', title: 'Data' },
   { id: 'file', title: 'Files' },
