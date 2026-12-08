@@ -26,7 +26,7 @@ Unsent (formerly Universal File Studio) is a browser application that handles co
 ### Non-goals (for now)
 - Server-side processing of any kind.
 - Office document conversion (DOCX/XLSX/PPTX ↔ PDF). Doing this well in a browser means shipping LibreOffice compiled to WASM (≈50 MB+). Deferred to a possible desktop build (§10, Phase 4). Editing a Word document's text is Intact's job, the family's private .docx editor (§4.2).
-- Full video transcoding. Deferred to Phase 3, behind its own module and fidelity suite.
+- Video transcoding (re-encoding, trimming, changing size or format). Deferred to Phase 3, behind its own fidelity suite. Lossless merging of matching clips is done (§7.6).
 - Accounts, cloud sync, collaboration.
 
 ## 3. Users and key journeys
@@ -44,7 +44,7 @@ Unsent (formerly Universal File Studio) is a browser application that handles co
 - Binary files are identified by **content** (magic bytes), never by extension. `src/core/detect.ts`
 - Text formats (CSV, JSON, XML, YAML) have no magic bytes. A file is first checked to be text (valid UTF-8 or UTF-16 with a BOM, no control bytes). Then the extension is used as a hint **that must agree with the content**: a `.json` that doesn't start with `{` or `[` is plain text. Without a usable extension, content decides (`<?xml`, `---`, consistent delimiters).
 - A `%PDF-` marker counts only at the start of a file or after binary junk, so a note that mentions "%PDF-1.7" stays text.
-- AVIF and HEIC share the HEIF container (`ftyp`). The major brand decides (`avif`/`avis`; `heic`, `heix`, `hevc`…); a generic major brand (`mif1`, `msf1`) is resolved from the compatible brands. Other `ftyp` files (MP4 video) stay unknown.
+- AVIF and HEIC share the HEIF container (`ftyp`). The major brand decides (`avif`/`avis`; `heic`, `heix`, `hevc`…); a generic major brand (`mif1`, `msf1`) is resolved from the compatible brands. Other `ftyp` files are MP4 video when a known MP4 brand is present (`isom`, `iso2`–`iso6`, `mp41`, `mp42`, `avc1`, `M4V `…), QuickTime when the brand is `qt  `; audio-only brands (`M4A `, `M4B `, `M4P `) stay unknown. Old QuickTime files without `ftyp` (first box `moov`, `mdat` or `wide`) are QuickTime.
 - An operation can narrow when it is **suggested** (`suggestWhen`) without narrowing what it accepts: Combine into one PDF is suggested for a mix of PDFs and images only, since Merge PDFs and Images to PDF are the better fits for PDFs or images alone. It stays usable on its own page and in recipes.
 - The studio offers only the operations that accept **every** dropped file, `registry.operationsFor(kinds)`.
 - Suggestions are ordered most specific first. Type-specific tools ("Merge PDFs") come before **universal** tools (Create ZIP, Batch rename, Checksums, File info), which accept any file, including unrecognised ones. A mixed selection gets the universal tools plus a hint that type-specific tools need files of one type.
@@ -334,21 +334,39 @@ Roadmap: JSON Schema validation; query/filter (JSONPath); `.xls` import.
 |---|---|---|
 | Batch rename | `file.rename` | Pattern tokens `{name} {ext} {n} {n:3} {date} {time} {type}`; find/replace (plain or regex) on `{name}`; case: keep / lower / UPPER / web-safe-slug. Folder paths are kept, characters invalid on any OS are replaced, collisions get ` (2)`. Bytes are not copied or re-encoded. |
 | Checksums | `file.hash` | SHA-256/512/384/1, MD5 and CRC-32, **streamed**: files are read chunk by chunk (`Blob.stream()`) into incremental WebAssembly hashers (hash-wasm, MIT), so memory stays constant for multi-GB files. Progress is reported by bytes, including inside a single file, and hashing can be cancelled mid-file. Output is a `sha256sum -c`-compatible `SHA256SUMS.txt`, or a CSV/JSON report that can verify against a pasted expected value. |
-| File info | `file.info` | One row per file: true type, MIME, **whether the extension matches the content**, size and date. Images: dimensions read from headers (no decoding, works on huge images). JPEG and HEIC: camera, date taken, orientation, **GPS present** (HEIC also: colour profile). PDF: pages, title, author, producer, encrypted. ZIP: entries, uncompressed size. Text: encoding, lines, line endings. Warns about disguised files and about photos that reveal location. |
+| File info | `file.info` | One row per file: true type, MIME, **whether the extension matches the content**, size and date. Images: dimensions read from headers (no decoding, works on huge images). JPEG and HEIC: camera, date taken, orientation, **GPS present** (HEIC also: colour profile). MP4 and MOV: dimensions as shown, duration, video and audio codec, rotation. PDF: pages, title, author, producer, encrypted. ZIP: entries, uncompressed size. Text: encoding, lines, line endings. Warns about disguised files and about photos that reveal location. |
 
 Hashing used to rely on WebCrypto, which needs the whole file in one buffer and fails for files of a few GB; it no longer does. e2e coverage: a 512 MB file built in the browser hashes to the same SHA-256 as Node's, with progress shown mid-file.
 
-### 7.6 Later modules
+### 7.6 Video (Stage 1 — lossless merge, implemented)
+
+| Operation | id | Notes |
+|---|---|---|
+| Merge videos | `video.merge` | Joins MP4 (also M4V) and MOV clips into one, in the order shown, **without re-encoding**: every video and audio packet is copied as it is. The result is MP4, or MOV when the first clip is MOV. |
+
+**How it works (`src/modules/video/merge.ts`).** Built on **Mediabunny** (MPL-2.0), which reads and writes the containers; no codec is shipped or used, so there is no patent-encumbered code and nothing is decoded. Each clip is read (packet headers only), then the clips are compared: an MP4 track has one sample description, so the clips must share the video codec, coded size, rotation and the exact decoder configuration (`avcC`/`hvcC` bytes), and, if they have sound, the audio codec, sample rate, channels and configuration. If they don't, the operation fails with a message naming the first clip that differs and how ("“wide.mp4” is 320×180 and “clip-1.mp4” is 160×90"). Clips match when they come from the same phone, camera or app with the same settings, the common case.
+
+- **Timing.** Each clip starts where the previous clip's video ended. Packets are shifted, never rewritten, and video and audio are interleaved by time.
+- **AAC priming.** Encoders add a priming packet before time zero (hidden by an edit list). For the first clip it is kept, so the result's edit list hides it again; for later clips, audio packets that start before the previous clip's audio ended are dropped, so sound doesn't overlap at the joins (a loss of ≈21 ms per join, inaudible).
+- **Memory.** The output is written as it is produced, in 4 MB chunks, to the output writer, which may be on disk (OPFS, §5.3). `fastStart: 'reserve'` reserves room for the index at the start of the file (sized from packet counts), so the result plays while downloading, without holding the whole video in memory. For this, output writers gained positional writes (`writeAt`): OPFS writes at an offset, the in-memory writer patches its parts.
+- **Privacy.** Only the audio and video tracks are copied: location, device and other metadata tags are not, and other tracks (subtitles, timecode) are left out with a warning.
+- **Preview.** A single video result is shown in a `<video>` player (CSP: `media-src 'self' blob:`).
+
+**Tests.** Reproducible fixtures (`scripts/make-video-fixtures.sh`, ffmpeg with x264, x265 and AAC; MP4, MOV, portrait HEVC, mismatching size, rotation, sound and settings). Unit tests check with ffmpeg (required in CI) that the merged packets' MD5s equal the inputs' (less the dropped priming packets), that the output decodes without errors and starts at zero, that rotation is kept and that location tags are not copied. e2e: merge in Chromium, in memory and on disk, and the mismatch message.
+
+**Next (Stage 2).** Clips that don't match need re-encoding with WebCodecs (where the browser has the encoders), trimming, and audio-only files.
+
+### 7.7 Later modules
 
 | Module | Operations | Libraries |
 |---|---|---|
 | Documents | Markdown editor/preview, text extraction | markdown-it, PDF.js text layer |
 
-### 7.7 Hard modules (separate fidelity suites)
+### 7.8 Hard modules (separate fidelity suites)
 
 | Module | Approach | Risks |
 |---|---|---|
-| Media | WebCodecs for encode and decode, plus Mediabunny or mp4box.js for muxing | Codec availability differs by browser. ffmpeg.wasm is large, slow and GPL/LGPL. Patent-encumbered codecs. |
+| Media | WebCodecs for encode and decode, plus Mediabunny for muxing (used by the lossless merge, §7.6) | Codec availability differs by browser. ffmpeg.wasm is large, slow and GPL/LGPL. Patent-encumbered codecs. |
 | Office | LibreOffice WASM, desktop build only | Download size, memory, layout fidelity |
 
 ## 8. Quality strategy
@@ -396,6 +414,7 @@ Unsent is free software (MPL-2.0), and **every feature is free**: no tiers, no a
 | **2l. HEIC details** | HEIC colour profiles (ICC and nclx) converted to sRGB, checked against LittleCMS; File info reads HEIC camera, date, GPS, orientation and colour profile | **Done** |
 | 2h. Corpus, continued | Real phone photos with GPS and rotation (JPEG and HEIC); Excel-saved workbooks; damaged files | Next |
 | **2i. PDF pages** | Images to PDF (3 landing pages); PDF page thumbnails (PDF.js) in the file list, a click-to-pick page picker for delete, rotate, reorder and split, and a preview of PDF results | **Done** |
+| **2o. Video merge** | Lossless MP4/MOV merge with Mediabunny (no codec shipped); MP4/MOV detection and file info; video preview; positional output writes (OPFS); 2 landing pages | **Done** |
 | 3. Depth | Annotate and forms, media metadata, first media operations | |
 | 4. Desktop | Tauri build, Office conversion | |
 

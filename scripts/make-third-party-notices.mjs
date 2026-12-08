@@ -212,6 +212,7 @@ const CATALOGUE = [
   },
 
   // --- Data and files ---
+  { name: 'Mediabunny', npm: 'mediabunny', license: 'MPL-2.0', source: 'https://github.com/Vanilagy/mediabunny', usedFor: 'Merging videos', texts: ['node_modules/mediabunny/LICENSE'] },
   { name: 'fflate', npm: 'fflate', license: 'MIT', source: 'https://github.com/101arrowz/fflate', usedFor: 'ZIP archives', texts: ['node_modules/fflate/LICENSE'] },
   { name: 'hash-wasm', npm: 'hash-wasm', license: 'MIT', source: 'https://github.com/Daninet/hash-wasm', usedFor: 'Checksums', texts: ['node_modules/hash-wasm/LICENSE'] },
   { name: 'Papa Parse', npm: 'papaparse', license: 'MIT', source: 'https://github.com/mholt/PapaParse', usedFor: 'CSV', texts: ['node_modules/papaparse/LICENSE'] },

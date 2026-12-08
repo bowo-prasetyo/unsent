@@ -54,6 +54,19 @@ const SVG_FAQ: FaqItem = {
   a: 'SVGs are drawn the way browsers show them in web pages, which keeps them safe: scripts never run, and nothing is loaded from other files or websites. Text shows in the font named in the SVG if your device has it, otherwise in a similar one, and pictures linked from other files are left out. Fonts and pictures embedded in the SVG itself are drawn. The page tells you when an SVG links to other files.',
 };
 
+const VIDEO_MATCH_FAQ: FaqItem = {
+  q: 'Why won’t some videos merge?',
+  a: 'Joining without re-encoding needs every clip to have the same video and sound format, frame size and settings, as clips from one phone or camera do. When one differs, the page names the clip and the difference. Converting clips so that they match is not supported yet.',
+};
+const VIDEO_SIZE_FAQ: FaqItem = {
+  q: 'Is there a size limit?',
+  a: 'Only your device’s storage. Clips are read in pieces, and long merges are written to your device’s storage as they go, not held in memory.',
+};
+const VIDEO_JOINS_FAQ: FaqItem = {
+  q: 'Will I notice the joins?',
+  a: 'Picture and sound stay in sync at every join. At most, a faint click can be heard where a clip’s sound begins, because its first fraction of a second of sound is played without the moment before it.',
+};
+
 const BATCH_FAQ: FaqItem = {
   q: 'Can I process many files at once?',
   a: 'Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP.',
@@ -74,6 +87,8 @@ const ACCEPT = {
   svg: '.svg,image/svg+xml',
   image: 'image/*,.heic,.heif,.svg',
   pdf: '.pdf,application/pdf',
+  video: '.mp4,.m4v,.mov,video/mp4,video/quicktime',
+  mp4: '.mp4,.m4v,video/mp4',
   zip: '.zip,application/zip',
   xlsx: '.xlsx,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 } as const;
@@ -466,6 +481,40 @@ export const LANDINGS: Landing[] = [
   imageConversion('svg', 'jpeg', ['svg-to-png', 'resize-images', 'convert-images']),
   imageConversion('heic', 'jpeg', ['heic-to-png', 'heic-to-pdf', 'compress-images']),
   imageConversion('heic', 'png', ['heic-to-jpg', 'heic-to-pdf', 'convert-images']),
+
+  // --- Video ---------------------------------------------------------------
+  {
+    slug: 'merge-videos',
+    opId: 'video.merge',
+    primary: true,
+    title: 'Merge videos',
+    description: 'Join MP4 and MOV clips into one video in your browser, without uploading them and without re-encoding: every frame stays as it was. Free and private.',
+    inputLabel: 'videos',
+    accept: ACCEPT.video,
+    highlights: [
+      'Clips are joined without re-encoding, so picture and sound lose no quality, and it takes seconds.',
+      'Put the clips in any order with the arrows. Phone videos recorded upright stay upright.',
+      'Works with clips recorded with the same settings, usually from one phone, camera or app. If one differs, you are told which and how.',
+      'The location and other details recorded in the clips are not copied into the merged video.',
+    ],
+    faq: [PRIVACY_FAQ, VIDEO_MATCH_FAQ, VIDEO_SIZE_FAQ, VIDEO_JOINS_FAQ],
+    related: ['merge-mp4', 'merge-pdf', 'zip-files'],
+  },
+  {
+    slug: 'merge-mp4',
+    opId: 'video.merge',
+    title: 'Merge MP4 files',
+    description: 'Join MP4 videos into one file in your browser. No upload, no re-encoding and no quality loss: the clips are copied end to end. Free and private.',
+    inputLabel: 'MP4 videos',
+    accept: ACCEPT.mp4,
+    highlights: [
+      'The clips are copied end to end, not re-encoded: no quality is lost.',
+      'Long videos are fine: they are read in pieces and written to your device as they go.',
+      'Location and other details from the clips are left out of the merged file.',
+    ],
+    faq: [PRIVACY_FAQ, VIDEO_MATCH_FAQ, VIDEO_JOINS_FAQ],
+    related: ['merge-videos', 'zip-files'],
+  },
 
   // --- Archives ------------------------------------------------------------
   {

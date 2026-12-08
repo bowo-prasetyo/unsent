@@ -27,6 +27,10 @@ export type FileKind =
   | 'heic'
   /** SVG vector images. Read only: drawn into pixels at the size asked for. */
   | 'svg'
+  /** MP4 video (MPEG-4 Part 14), and M4V. */
+  | 'mp4'
+  /** QuickTime video (.mov), as iPhones and many cameras record. The same box structure as MP4. */
+  | 'mov'
   | 'zip'
   /** Excel workbook (Office Open XML). A ZIP inside, recognised by its xl/workbook.xml part. */
   | 'xlsx'
@@ -39,7 +43,7 @@ export type FileKind =
   | 'unknown';
 
 export const ALL_KINDS = [
-  'pdf', 'png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic', 'svg', 'zip', 'xlsx', 'csv', 'json', 'xml', 'yaml', 'text', 'unknown',
+  'pdf', 'png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic', 'svg', 'mp4', 'mov', 'zip', 'xlsx', 'csv', 'json', 'xml', 'yaml', 'text', 'unknown',
 ] as const satisfies readonly FileKind[];
 
 /** Structured data formats the data module converts between. */
@@ -55,6 +59,9 @@ export type OutputKind = FileKind | typeof DYNAMIC;
 
 /** Images made of pixels. SVG is drawn into pixels first, so the image operations that can take it list it themselves. */
 export const IMAGE_KINDS = ['png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic'] as const satisfies readonly FileKind[];
+
+/** Videos in the MP4/QuickTime family (ISO base media file format). */
+export const VIDEO_KINDS = ['mp4', 'mov'] as const satisfies readonly FileKind[];
 export type ImageKind = (typeof IMAGE_KINDS)[number];
 
 /** Image formats the studio can write (PNG/JPEG/WebP via canvas or WASM; AVIF via WASM only). */
@@ -157,6 +164,11 @@ export interface RunContext {
 /** A sink for an output written in chunks. `write` is synchronous so streaming encoders can call it from callbacks. */
 export interface OutputWriter {
   write(chunk: Uint8Array): void;
+  /**
+   * Write at a byte position, for formats that go back to fill in sizes (MP4). Writing past the
+   * end extends the output; writing over earlier bytes replaces them. `write` appends at the end.
+   */
+  writeAt(chunk: Uint8Array, position: number): void;
   /** Finish and return the bytes written, as a Blob of this MIME type. */
   close(type: string): Promise<Blob>;
   /** Give up and discard what was written. */

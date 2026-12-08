@@ -49,7 +49,8 @@ export function opfsSpillTarget(session: string): SpillTarget {
         throw new Error(tm('tools.code.spill.browserWriteDevice', 'This browser cannot write to on-device storage'));
       }
       const handle = await createSync.call(fileHandle);
-      let at = 0;
+      /** The end of the file, which positional writes can move. */
+      let size = 0;
       let open = true;
       const finish = () => {
         if (open) handle.close();
@@ -57,9 +58,14 @@ export function opfsSpillTarget(session: string): SpillTarget {
       };
       return {
         write(chunk) {
-          const written = handle.write(chunk as Uint8Array<ArrayBuffer>, { at });
+          const written = handle.write(chunk as Uint8Array<ArrayBuffer>, { at: size });
           if (written !== chunk.byteLength) throw new Error(tm('tools.code.spill.enoughStorageSpace', 'Not enough storage space'));
-          at += written;
+          size += written;
+        },
+        writeAt(chunk, position) {
+          const written = handle.write(chunk as Uint8Array<ArrayBuffer>, { at: position });
+          if (written !== chunk.byteLength) throw new Error(tm('tools.code.spill.enoughStorageSpace', 'Not enough storage space'));
+          size = Math.max(size, position + written);
         },
         async close(type) {
           handle.flush();

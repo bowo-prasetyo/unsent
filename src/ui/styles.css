@@ -1327,3 +1327,12 @@ input[aria-invalid='true'] {
 /* Notes that offer another app of the family (Intact for Word documents): a sentence, then its buttons. */
 .family-note p { margin: 0; }
 .family-note .family-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* Merged video preview */
+.video-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 22rem;
+  border-radius: var(--radius-sm);
+  background: #000;
+}

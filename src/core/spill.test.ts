@@ -4,7 +4,7 @@ import { zipFiles } from './archive';
 import { InlineExecutor } from './executor';
 import { runRecipe } from './pipeline';
 import { OperationRegistry } from './registry';
-import { normaliseStored, pathsToCollect, shouldSpill, spillWarning, spillOutputs, unusedStored, type SpillTarget, type StoredWriter } from './spill';
+import { normaliseStored, pathsToCollect, shouldSpill, spillWarning, spillOutputs, unusedStored, type SpillTarget, type StoredWriter, memoryWriter } from './spill';
 import { fakeOp, readText, textFile } from './testing';
 import type { StudioFile } from './types';
 
@@ -20,16 +20,19 @@ class FakeDisk implements SpillTarget {
   async open(): Promise<StoredWriter> {
     if (this.opened >= this.capacity) throw new Error('QuotaExceededError');
     const path = `${this.session}/${++this.opened}`;
-    const parts: Uint8Array[] = [];
+    let bytes = new Uint8Array(0);
+    const writeAt = (c: Uint8Array, at: number) => {
+      if (at + c.length > bytes.length) {
+        const grown = new Uint8Array(at + c.length);
+        grown.set(bytes);
+        bytes = grown;
+      }
+      bytes.set(c, at);
+    };
     return {
-      write: (c) => void parts.push(c.slice()),
+      write: (c) => writeAt(c, bytes.length),
+      writeAt,
       close: async (type) => {
-        const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
-        let o = 0;
-        for (const p of parts) {
-          bytes.set(p, o);
-          o += p.length;
-        }
         this.files.set(path, bytes);
         return { blob: new Blob([bytes], { type }), path };
       },
@@ -143,3 +146,31 @@ describe('spill bookkeeping', () => {
     expect(shouldSpill(setting, available, bytes, 2e9)).toBe(expected);
   });
 });
+
+describe('memoryWriter, written at positions (as MP4 muxers do)', () => {
+  const text = async (w: ReturnType<typeof memoryWriter>) => new TextDecoder().decode(await (await w.close('text/plain')).arrayBuffer());
+  const enc = (s: string) => new TextEncoder().encode(s);
+
+  it('appends, overwrites across parts, extends past the end and fills gaps with zeros', async () => {
+    const w = memoryWriter();
+    w.write(enc('hello '));
+    w.write(enc('world'));
+    w.writeAt(enc('J'), 0);
+    w.writeAt(enc('o W'), 4); // spans both parts
+    expect(await text(w)).toBe('Jello World');
+    w.writeAt(enc('!!'), 10); // half inside, half past the end
+    expect(await text(w)).toBe('Jello Worl!!');
+    w.writeAt(enc('x'), 14); // past the end, leaving a gap
+    expect([...new Uint8Array(await (await w.close('')).arrayBuffer()).slice(12)]).toEqual([0, 0, 120]);
+  });
+
+  it('does not change a caller’s buffer that was written earlier', async () => {
+    const mine = enc('abcdef');
+    const w = memoryWriter();
+    w.write(mine);
+    w.writeAt(enc('XY'), 2);
+    expect(await text(w)).toBe('abXYef');
+    expect(new TextDecoder().decode(mine)).toBe('abcdef');
+  });
+});
+
