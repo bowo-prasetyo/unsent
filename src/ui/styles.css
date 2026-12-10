@@ -1341,3 +1341,23 @@ input[aria-invalid='true'] {
   border-radius: var(--radius-sm);
   background: #000;
 }
+
+/* A picture setting (a watermark's logo): preview, file picker and Remove. */
+.image-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.image-pick input[type='file'] {
+  max-width: 100%;
+}
+.image-pick-preview {
+  max-width: 6rem;
+  max-height: 3rem;
+  object-fit: contain;
+  border: 1px solid var(--border, #d0d4dc);
+  border-radius: 4px;
+  /* A checkerboard, so transparent logos show their shape. */
+  background: repeating-conic-gradient(#e6e8ec 0% 25%, #fff 0% 50%) 50% / 12px 12px;
+}

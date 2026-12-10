@@ -17,7 +17,7 @@ describe('OperationRegistry', () => {
 
     expect(ids(['pdf'])).toEqual(['pdf.split', 'pdf.rotate', 'pdf.reorder', 'pdf.delete-pages', ...universal]);
     expect(ids(['pdf', 'pdf'])[0]).toBe('pdf.merge');
-    expect(ids(['png', 'jpeg'])).toEqual(['image.strip-metadata', 'pdf.from-images', 'image.resize', 'image.convert', 'image.compress', 'image.canvas', ...universal]);
+    expect(ids(['png', 'jpeg'])).toEqual(['image.strip-metadata', 'pdf.from-images', 'image.resize', 'image.convert', 'image.compress', 'image.canvas', 'image.watermark', ...universal]);
     expect(ids(['svg'])).toEqual(['image.resize', 'image.convert', ...universal]);
     expect(ids(['svg', 'png'])).toEqual(['image.resize', 'image.convert', ...universal]);
     expect(ids(['csv', 'json'])).toEqual(['data.convert', 'data.combine-workbook', ...universal]);
@@ -41,7 +41,8 @@ describe('OperationRegistry', () => {
   it('every registered operation has valid default params', () => {
     for (const op of createRegistry().list()) {
       for (const p of op.params) {
-        if (p.type === 'text' && p.validate && !['pdf.reorder', 'pdf.delete-pages'].includes(op.id)) {
+        // Settings the user must fill in themselves: the pages to keep or delete, a watermark's text.
+        if (p.type === 'text' && p.validate && !['pdf.reorder', 'pdf.delete-pages', 'image.watermark'].includes(op.id)) {
           expect(p.validate(p.default), `${op.id}.${p.key}`).toBeNull();
         }
       }

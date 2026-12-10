@@ -396,6 +396,87 @@
             }
           }
         }
+      },
+      "watermark": {
+        "title": "Tambahkan watermark",
+        "description": "Tambahkan teks atau logo ke foto: di sudut, di tengah, atau diulang di seluruh gambar agar tidak bisa dipotong. Tandai salinan KTP dengan tujuan penggunaannya.",
+        "params": {
+          "kind": {
+            "label": "Watermark",
+            "options": {
+              "text": "Teks",
+              "logo": "Logo"
+            }
+          },
+          "text": {
+            "label": "Teks",
+            "placeholder": "© Nama Anda, atau “Hanya untuk pembukaan rekening bank”"
+          },
+          "logo": {
+            "label": "Logo",
+            "help": "PNG dengan latar transparan paling bagus. Hingga 1 MB; disimpan bersama alur kerja yang disimpan."
+          },
+          "layout": {
+            "label": "Posisi",
+            "options": {
+              "bottom-right": "Kanan bawah",
+              "bottom-left": "Kiri bawah",
+              "top-right": "Kanan atas",
+              "top-left": "Kiri atas",
+              "center": "Tengah",
+              "tiled": "Diulang di seluruh gambar"
+            }
+          },
+          "size": {
+            "label": "Ukuran",
+            "help": "Tinggi, sebagai bagian dari sisi terpendek gambar.",
+            "unit": "%"
+          },
+          "opacity": {
+            "label": "Opasitas",
+            "help": "Makin rendah, makin banyak gambar yang terlihat di baliknya.",
+            "unit": "%"
+          },
+          "colour": {
+            "label": "Warna",
+            "help": "Garis tepi tipis membuatnya tetap terbaca di foto terang maupun gelap."
+          },
+          "format": {
+            "label": "Format keluaran",
+            "options": {
+              "same": "Sama dengan masukan",
+              "webp": "WebP",
+              "jpeg": "JPEG",
+              "png": "PNG",
+              "avif": "AVIF (terkecil, lebih lambat)"
+            }
+          },
+          "quality": {
+            "label": "Kualitas",
+            "help": "Semakin tinggi, semakin baik kualitasnya dan semakin besar berkasnya. Diabaikan untuk PNG.",
+            "unit": "%"
+          },
+          "background": {
+            "label": "Latar belakang",
+            "help": "Mengisi area transparan saat menyimpan sebagai JPEG."
+          },
+          "metadata": {
+            "label": "Metadata",
+            "help": "EXIF (kamera, tanggal, lokasi GPS) dan profil warna. Hapus sebelum membagikan foto secara publik.",
+            "options": {
+              "keep": "Pertahankan jika memungkinkan",
+              "strip": "Hapus"
+            }
+          },
+          "encoder": {
+            "label": "Encoder",
+            "help": "Terkecil memakai MozJPEG dan OxiPNG: JPEG sekitar sepertiga lebih kecil, PNG sekitar 40% lebih kecil, tetapi lebih lambat.",
+            "options": {
+              "browser": "Cepat",
+              "wasm": "Berkas terkecil"
+            }
+          }
+        }
       }
     },
     "archive": {
@@ -2374,6 +2455,77 @@
           "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
         }
       }
+    },
+    "add-watermark": {
+      "title": "Tambahkan watermark ke foto",
+      "description": "Tambahkan nama atau logo Anda ke foto di peramban: di sudut, atau diulang di seluruh gambar agar tidak bisa dipotong. Ratusan foto sekaligus. Tanpa unggahan.",
+      "inputLabel": "foto",
+      "highlights": {
+        "0": "Teks atau logo, di sudut, di tengah, atau diulang miring di seluruh gambar.",
+        "1": "Pilih ukuran, warna, dan opasitasnya. Garis tepi tipis membuat teks tetap terbaca di foto terang maupun gelap.",
+        "2": "Simpan sebagai alur kerja, termasuk logonya, lalu beri watermark ke batch berikutnya dalam dua klik.",
+        "3": "Ubah ukuran foto atau jadikan persegi dalam alur kerja yang sama, sebelum watermark ditambahkan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah watermark bisa dihapus?",
+          "a": "Watermark di sudut bisa dipotong, dan watermark apa pun bisa ditimpa dengan cukup usaha. Watermark yang diulang di seluruh gambar paling sulit dihapus, jadi gunakan itu untuk foto yang paling ingin Anda lindungi."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "add-logo-to-photos": {
+      "title": "Tambahkan logo ke foto",
+      "description": "Pasang logo Anda di foto lewat peramban, di sudut atau di seluruh gambar, dengan ukuran dan opasitas pilihan Anda. Foto dan logo tetap di perangkat Anda.",
+      "inputLabel": "foto",
+      "highlights": {
+        "0": "Pilih logo PNG, JPEG, atau WebP; PNG dengan latar transparan paling bagus.",
+        "1": "Letakkan di sudut, di tengah, atau diulang di seluruh gambar, dengan ukuran dan opasitas pilihan Anda.",
+        "2": "Simpan sebagai alur kerja: logonya ikut disimpan, di peramban ini.",
+        "3": "Bisa untuk ratusan foto produk sekaligus."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "watermark-id-card": {
+      "title": "Beri watermark pada salinan KTP",
+      "description": "Tulis tujuan salinan KTP atau paspor Anda di atasnya, agar tidak bisa dipakai untuk hal lain. Di peramban Anda: KTP Anda tidak pernah keluar dari perangkat.",
+      "inputLabel": "foto atau pindaian KTP Anda",
+      "highlights": {
+        "0": "Tulis untuk siapa salinan itu, untuk apa, dan tanggalnya, misalnya “Hanya untuk lamaran kerja PT Contoh, 10/12/2026”.",
+        "1": "Teks diulang miring di seluruh gambar, sehingga tidak bisa dipotong atau dihapus begitu saja.",
+        "2": "Lokasi dan detail kamera dihapus dari foto.",
+        "3": "Tidak ada yang diunggah: halaman ini tidak diizinkan mengirim KTP Anda ke mana pun, dan bisa dipakai luring."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Mengapa salinan KTP perlu diberi watermark?",
+          "a": "Salinan KTP tanpa tanda bisa dipakai untuk membuka rekening atau meminjam uang atas nama Anda. Salinan yang ditandai untuk siapa, untuk apa, dan tanggalnya hanya berlaku untuk keperluan itu."
+        },
+        "2": {
+          "q": "Apakah KTP masih bisa dibaca?",
+          "a": "Ya: pada opasitas awal, kartu tetap terlihat di balik teks. Perkecil watermark atau buat lebih transparan jika menutupi detail yang dibutuhkan penerima."
+        }
+      }
     }
   },
   "recipes": {
@@ -2835,6 +2987,11 @@
         "endBeforeStart": "Akhir ({{end}}) harus setelah awal ({{start}})",
         "trimFromKeyFrame": "Video diputar dari {{start}}, tetapi berkas juga menyimpan {{extra}} detik sebelumnya, mundur ke key frame terdekat (dilewati oleh pemutar). Pilih “Tepat” untuk memotong persis di sana, dengan encoding ulang.",
         "trimReencoded": "Gambar di-encode ulang ({{codec}}) agar dimulai tepat pada {{start}}; suaranya disalin."
+      },
+      "watermark": {
+        "noText": "Ketik teks watermark.",
+        "longText": "Buat watermark kurang dari 200 karakter.",
+        "noLogo": "Pilih gambar logo."
       }
     },
     "params": {
@@ -2844,7 +3001,9 @@
       "max": "{{label}} paling banyak {{max}}",
       "oneOf": "{{label}} harus salah satu dari {{values}}",
       "onOff": "{{label}} harus true atau false",
-      "text": "{{label}} harus berupa teks"
+      "text": "{{label}} harus berupa teks",
+      "image": "{{label}} harus berupa gambar PNG, JPEG, atau WebP",
+      "imageSize": "{{label}} paling besar {{size}} KB"
     },
     "pipeline": {
       "previousError": "Langkah sebelumnya memiliki galat",
@@ -3023,7 +3182,12 @@
     }
   },
   "paramForm": {
-    "none": "Tidak perlu pengaturan."
+    "none": "Tidak perlu pengaturan.",
+    "imageType": "Pilih gambar PNG, JPEG, atau WebP.",
+    "imageTooLarge": "Pilih gambar paling besar {{size}} KB.",
+    "imageUnreadable": "Gambar itu tidak bisa dibaca.",
+    "imageChosen": "Gambar yang dipilih",
+    "imageRemove": "Hapus gambar"
   },
   "pages": {
     "loadError": "{{problem}} Ketik nomor halaman di atas sebagai gantinya.",
