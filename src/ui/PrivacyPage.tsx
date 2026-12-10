@@ -7,6 +7,8 @@ import { T } from './T';
 
 /** The counter's host, e.g. "unsent.goatcounter.com", or "" when this copy counts nothing. */
 const COUNTER_HOST = COUNTER_URL ? new URL(COUNTER_URL).host : '';
+/** The counter's public dashboard: its site's address (docs/SPEC.md §6.2 requires it to be viewable by anyone). */
+const DASHBOARD_URL = COUNTER_URL ? new URL('/', COUNTER_URL).href : '';
 
 /**
  * What leaves the device, and the switch for the only thing that does: page
@@ -37,6 +39,18 @@ export function PrivacyPage() {
                 />
               </p>
               <p>{tm('privacy.counts.not', 'It never sends your files, their names, the page you came from, a cookie or anything that could tell you apart from anyone else. Like any website, GoatCounter receives the request from your internet address and browser; Unsent’s GoatCounter site is set to keep only the number of times each page was shown.')}</p>
+              <p>
+                <T
+                  text={tm('privacy.counts.dashboard', 'The counts are public: see them on {{dashboard}}.')}
+                  p={{
+                    dashboard: (
+                      <a href={DASHBOARD_URL} rel="noopener" translate="no" data-testid="counts-dashboard">
+                        {tm('privacy.counts.dashboardLink', 'Unsent’s GoatCounter dashboard')}
+                      </a>
+                    ),
+                  }}
+                />
+              </p>
               <p>{tm('privacy.counts.skipped', 'Nothing is counted when your browser asks sites not to track you (Global Privacy Control or Do Not Track), or when you turn counting off below.')}</p>
               <CountSwitch state={state} />
             </>

@@ -2743,6 +2743,8 @@
       "title": "Hitungan halaman",
       "what": "Untuk mengetahui alat mana yang dipakai orang, Unsent menghitung seberapa sering setiap halaman ditampilkan. Saat halaman dibuka, peramban ini mengirim satu permintaan ke {{host}} (GoatCounter) yang isinya hanya nama halaman, misalnya {{example}}.",
       "not": "Permintaan itu tidak pernah memuat berkas Anda, namanya, halaman asal Anda, cookie, atau apa pun yang bisa membedakan Anda dari orang lain. Seperti situs web mana pun, GoatCounter menerima permintaan itu dari alamat internet dan peramban Anda; situs GoatCounter milik Unsent diatur untuk hanya menyimpan berapa kali setiap halaman ditampilkan.",
+      "dashboard": "Hitungannya terbuka untuk umum: lihat di {{dashboard}}.",
+      "dashboardLink": "dasbor GoatCounter Unsent",
       "skipped": "Tidak ada yang dihitung bila peramban Anda meminta situs untuk tidak melacak Anda (Global Privacy Control atau Do Not Track), atau bila Anda mematikan penghitungan di bawah ini.",
       "none": "Salinan Unsent ini tidak menghitung apa pun: tidak ada permintaan yang dikirim ke situs lain.",
       "browserOff": "Peramban Anda meminta situs untuk tidak melacak Anda, jadi kunjungan dari peramban ini tidak dihitung.",

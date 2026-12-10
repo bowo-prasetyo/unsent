@@ -2828,6 +2828,8 @@
       "title": "Page counts",
       "what": "To learn which tools people use, Unsent counts how often each page is shown. When a page opens, this browser sends one request to {{host}} (GoatCounter) whose only content is the page’s name, such as {{example}}.",
       "not": "It never sends your files, their names, the page you came from, a cookie or anything that could tell you apart from anyone else. Like any website, GoatCounter receives the request from your internet address and browser; Unsent’s GoatCounter site is set to keep only the number of times each page was shown.",
+      "dashboard": "The counts are public: see them on {{dashboard}}.",
+      "dashboardLink": "Unsent’s GoatCounter dashboard",
       "skipped": "Nothing is counted when your browser asks sites not to track you (Global Privacy Control or Do Not Track), or when you turn counting off below.",
       "none": "This copy of Unsent counts nothing: it sends no request to any other site.",
       "browserOff": "Your browser asks sites not to track you, so this browser’s visits are not counted.",
