@@ -55,7 +55,7 @@ async function processOne(page: Page, name: string) {
 }
 
 test.describe('Fit on canvas', () => {
-  test('the Shopee page makes a 1024 × 1024 JPEG under 2 MB, centred, nothing cropped', async ({ page }) => {
+  test('the Shopee page makes a 1280 × 1280 JPEG under 2 MB, centred, nothing cropped', async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto('tools/shopee-product-image-size');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shopee product image size');
@@ -66,10 +66,31 @@ test.describe('Fit on canvas', () => {
     await addFiles(page, [{ name: 'product.png', mimeType: 'image/jpeg', buffer: photo }]);
     const out = await processOne(page, 'product.jpg');
     expect(detectKindFromBytes(out)).toBe('jpeg');
-    expect(await imageSize(page, out)).toMatchObject({ width: 1024, height: 1024 });
+    expect(await imageSize(page, out)).toMatchObject({ width: 1280, height: 1280 });
     expect(out.length).toBeLessThan(2 * 1024 * 1024);
-    // Scaled by 0.64 and centred vertically (y + 224): the box is at x 640–896, y 352–672.
-    const [top, box, left, bottom] = await pixels(page, out, [[512, 100], [768, 512], [600, 512], [512, 950]]);
+    // Scaled by 0.8 and centred vertically (y + 280): the box is at x 800–1120, y 440–840.
+    const [top, box, left, bottom] = await pixels(page, out, [[640, 100], [960, 640], [700, 640], [640, 1200]]);
+    expect(near(top!, [255, 255, 255, 255]), `top ${top}`).toBe(true);
+    expect(near(box!, [200, 20, 20, 255]), `box ${box}`).toBe(true);
+    expect(near(left!, [255, 255, 255, 255]), `left ${left}`).toBe(true);
+    expect(near(bottom!, [255, 255, 255, 255]), `bottom ${bottom}`).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test('the Shopee 3:4 page makes a 960 × 1280 portrait JPEG, centred, nothing cropped', async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.goto('tools/shopee-3-4-product-photo-size');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shopee 3:4 product photo size');
+    await expect(page.getByLabel('Shape')).toHaveCount(0);
+    await expect(page.getByText('Square or 3:4?')).toBeVisible();
+    const photo = await picture(page, { width: 1600, height: 900, bg: '#ffffff', box: [1000, 200, 400, 500], colour: '#c81414', type: 'image/jpeg' });
+    await addFiles(page, [{ name: 'product.jpg', mimeType: 'image/jpeg', buffer: photo }]);
+    const out = await processOne(page, 'product.jpg');
+    expect(detectKindFromBytes(out)).toBe('jpeg');
+    expect(await imageSize(page, out)).toMatchObject({ width: 960, height: 1280 });
+    expect(out.length).toBeLessThan(2 * 1024 * 1024);
+    // Scaled by 0.6 to the canvas's width, centred vertically (y + 370): the box is at x 600–840, y 490–790.
+    const [top, box, left, bottom] = await pixels(page, out, [[480, 200], [720, 640], [550, 640], [480, 1100]]);
     expect(near(top!, [255, 255, 255, 255]), `top ${top}`).toBe(true);
     expect(near(box!, [200, 20, 20, 255]), `box ${box}`).toBe(true);
     expect(near(left!, [255, 255, 255, 255]), `left ${left}`).toBe(true);
