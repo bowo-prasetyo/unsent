@@ -706,6 +706,45 @@
           }
         }
       },
+      "columns": {
+        "title": "Edit columns",
+        "description": "Keep, reorder, rename or remove the columns of a CSV or Excel file, and remove extra spaces, empty rows and duplicate rows. Values stay exactly as written.",
+        "params": {
+          "mode": {
+            "label": "Columns",
+            "options": {
+              "keep": "Keep only these, in this order",
+              "remove": "Remove these"
+            }
+          },
+          "columns": {
+            "label": "Column names",
+            "help": "Separated by commas. Rename with “>”. Empty: every column, as it is.",
+            "placeholder": "e.g. SKU, Name > Title, Price"
+          },
+          "trim": {
+            "label": "Remove extra spaces",
+            "help": "At the start and end of cells, and repeated spaces inside them."
+          },
+          "dropEmpty": {
+            "label": "Remove empty rows"
+          },
+          "dedupe": {
+            "label": "Remove duplicate rows",
+            "help": "The first of each is kept."
+          },
+          "key": {
+            "label": "Duplicates have the same",
+            "help": "A column such as SKU: rows with the same value in it are duplicates, whatever the rest.",
+            "placeholder": "Every column"
+          },
+          "sheet": {
+            "label": "Sheet",
+            "help": "Sheet name or number. The result has this sheet only.",
+            "placeholder": "First sheet"
+          }
+        }
+      },
       "split-sheets": {
         "title": "Excel sheets to CSV",
         "description": "Save every sheet of an Excel workbook as its own CSV or JSON file. Dates come out as ISO dates and values keep Excel’s precision.",
@@ -781,6 +820,33 @@
           },
           "start": {
             "label": "Start number"
+          }
+        }
+      },
+      "rename-from-list": {
+        "title": "Rename files from a list",
+        "description": "Rename files from a CSV or Excel list of their current and new names, such as product photos by SKU. Add the files and the list together.",
+        "params": {
+          "from": {
+            "label": "Current names",
+            "help": "The list’s column with the files’ names (with or without extensions), by name or number.",
+            "placeholder": "Found automatically"
+          },
+          "to": {
+            "label": "New names",
+            "help": "The column with the new names, such as SKU. Files with the same new name are numbered: SKU, SKU-2, SKU-3.",
+            "placeholder": "The first other column"
+          },
+          "keepExtension": {
+            "label": "Keep the extension",
+            "help": "Add “.jpg” and the like when the new name has none."
+          },
+          "unmatched": {
+            "label": "Files not in the list",
+            "options": {
+              "keep": "Keep their names",
+              "skip": "Leave them out"
+            }
           }
         }
       },
@@ -2553,6 +2619,52 @@
         }
       }
     },
+    "edit-csv-columns": {
+      "title": "Remove, reorder and rename CSV columns",
+      "description": "Keep the columns you need, in the order you want, under new names, in CSV or Excel files. Trim spaces and drop empty rows. In your browser, no upload.",
+      "inputLabel": "CSV or Excel files",
+      "highlights": {
+        "0": "Write the columns to keep, in order: “SKU, Name > Title, Price” keeps three and renames Name to Title. Or list the ones to remove.",
+        "1": "Values stay exactly as written: IDs, prices and leading zeros (“00123”) are not turned into numbers.",
+        "2": "Removes spaces around values and empty rows, as exports and pasted lists often have. Optionally removes duplicate rows too.",
+        "3": "Keeps the file’s delimiter and encoding: a semicolon CSV from Excel stays one. Save it as a workflow for next month’s export."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What if a column name has a comma in it?",
+          "a": "Put it in double quotes, as in a CSV: “\"Size, cm\" > Size”. Columns can also be given by number: 1 is the first."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "remove-duplicate-rows": {
+      "title": "Remove duplicate rows from a CSV",
+      "description": "Remove repeated rows from CSV or Excel files, or keep one row per SKU, email or other value, and the first of each. In your browser, no upload.",
+      "inputLabel": "CSV or Excel files",
+      "highlights": {
+        "0": "Rows that match in every column are duplicates; or name one column, such as SKU, for one row per value.",
+        "1": "The first row of each is kept, and the order stays as it was.",
+        "2": "By SKU or another column, spaces around values and letter case don’t hide a duplicate: “ab-1 ” and “AB-1” are the same.",
+        "3": "Values stay exactly as written, so leading zeros and long IDs survive."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
     "bulk-rename-files": {
       "title": "Bulk rename files",
       "description": "Rename many files at once with patterns, numbering, dates, find and replace, and case changes. In your browser, with no upload. Download as a ZIP.",
@@ -2568,6 +2680,31 @@
           "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
         },
         "1": {
+          "q": "Does renaming change the files?",
+          "a": "No. Only the names change; the contents are byte-for-byte identical."
+        }
+      }
+    },
+    "rename-files-from-csv": {
+      "title": "Rename files from a CSV or Excel list",
+      "description": "Rename photos and other files from a spreadsheet of their current and new names, such as product photos by SKU. In your browser, no upload.",
+      "inputLabel": "files and a CSV or Excel list",
+      "highlights": {
+        "0": "Add the files and the list together. The column with the files’ names is found by itself, with or without extensions; the new names come from the first other column, or the one you choose.",
+        "1": "Several photos of one product are numbered: SKU.jpg, SKU-2.jpg, SKU-3.jpg.",
+        "2": "Files keep their extension and their contents: only the names change.",
+        "3": "Files the list doesn’t name keep their names, or are left out if you choose."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "What should the list look like?",
+          "a": "A first row with column names, then a row per file: for example “photo,sku” and “IMG_0412.jpg,MUG-RED”. Any CSV or the first sheet of an Excel workbook works, and other columns are ignored."
+        },
+        "2": {
           "q": "Does renaming change the files?",
           "a": "No. Only the names change; the contents are byte-for-byte identical."
         }
@@ -2926,6 +3063,19 @@
         "zipArchivesOver": "ZIP64 archives (over 4 GB or 65,535 entries) are not supported yet.",
         "zipCentralDirectory": "The ZIP central directory is damaged."
       },
+      "columns": {
+        "quote": "A double quote is not closed.",
+        "item": "Write each column as “name” or “name > new name”, separated by commas.",
+        "unknown": "No column called {{missing}}. The columns are: {{columns}}.",
+        "empty": "The file has no rows.",
+        "trimmed_one": "Removed extra spaces from {{count}} cell.",
+        "trimmed_other": "Removed extra spaces from {{count}} cells.",
+        "emptyRows_one": "Removed {{count}} empty row.",
+        "emptyRows_other": "Removed {{count}} empty rows.",
+        "duplicateRows_one": "Removed {{count}} duplicate row.",
+        "duplicateRows_other": "Removed {{count}} duplicate rows.",
+        "renameRemoved": "Columns can only be renamed when they are kept."
+      },
       "data": {
         "invalidJson": "Invalid JSON: {{problem}}",
         "invalidYaml": "Invalid YAML: {{problem}}",
@@ -2970,6 +3120,24 @@
         "extensionMismatch_other": "{{count}} files have an extension that does not match their content (see extension_matches_content).",
         "gps_one": "{{count}} photo contains GPS location. Use Compress or Convert with \"Metadata: Remove\" before sharing it.",
         "gps_other": "{{count}} photos contain GPS location. Use Compress or Convert with \"Metadata: Remove\" before sharing them."
+      },
+      "renameList": {
+        "noList": "Add the list too: a CSV or Excel file with the files’ current names and their new names.",
+        "manyLists": "Add only one list (CSV or Excel file); these are lists: {{names}}.",
+        "renamed_one": "Renamed {{count}} file, from the columns “{{from}}” and “{{to}}”.",
+        "renamed_other": "Renamed {{count}} files, from the columns “{{from}}” and “{{to}}”.",
+        "leftOut_one": "{{count}} file is not in the list and was left out.",
+        "leftOut_other": "{{count}} files are not in the list and were left out.",
+        "kept_one": "{{count}} file is not in the list and kept its name.",
+        "kept_other": "{{count}} files are not in the list and kept their names.",
+        "emptyNames_one": "{{count}} file has an empty new name in the list and kept its name.",
+        "emptyNames_other": "{{count}} files have an empty new name in the list and kept their names.",
+        "noColumn": "The list has no column “{{name}}” ({{which}}). Its columns are: {{columns}}.",
+        "currentNames": "current names",
+        "noMatch": "No column of the list holds these files’ names. Its columns are: {{columns}}. Check the names, or choose the column in “Current names”.",
+        "newNames": "new names",
+        "oneColumn": "The list has only one column: add one with the new names.",
+        "sameColumn": "Choose different columns for the current and the new names."
       },
       "files": {
         "find": "Find: {{error}}"

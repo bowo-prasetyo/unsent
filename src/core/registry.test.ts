@@ -21,7 +21,8 @@ describe('OperationRegistry', () => {
     expect(ids(['svg'])).toEqual(['image.resize', 'image.convert', ...universal]);
     expect(ids(['svg', 'png'])).toEqual(['image.resize', 'image.convert', ...universal]);
     expect(ids(['csv', 'json'])).toEqual(['data.convert', 'data.combine-workbook', ...universal]);
-    expect(ids(['xlsx'])).toEqual(['data.split-sheets', 'data.convert', 'data.combine-workbook', ...universal]);
+    expect(ids(['xlsx'])).toEqual(['data.split-sheets', 'data.columns', 'data.convert', 'data.combine-workbook', ...universal]);
+    expect(ids(['csv'])).toEqual(['data.columns', 'data.convert', 'data.combine-workbook', ...universal]);
     expect(ids(['zip'])).toEqual(['archive.extract', 'archive.inspect', ...universal]);
     // PDFs and images together can be combined into one PDF.
     expect(ids(['png', 'pdf'])).toEqual(['pdf.combine', ...universal]);
@@ -29,8 +30,14 @@ describe('OperationRegistry', () => {
     // Finding duplicates takes two photos or more.
     expect(ids(['jpeg'])).not.toContain('image.duplicates');
     expect(ids(['jpeg', 'jpeg'])).toContain('image.duplicates');
+    // Files with one list among them can be renamed from it.
+    expect(ids(['jpeg', 'jpeg', 'csv'])).toEqual(['archive.create', 'file.rename', 'file.rename-from-list', 'file.hash', 'file.info']);
+    expect(ids(['png', 'xlsx'])).toContain('file.rename-from-list');
+    expect(ids(['png', 'csv', 'csv'])).not.toContain('file.rename-from-list');
+    expect(ids(['csv', 'json'])).not.toContain('file.rename-from-list');
+    expect(ids(['csv', 'pdf'])).toEqual(['archive.create', 'file.rename', 'file.rename-from-list', 'file.hash', 'file.info']);
     // Other mixes, and unrecognised files, get the generic file tools.
-    expect(ids(['csv', 'pdf'])).toEqual(universal);
+    expect(ids(['json', 'pdf'])).toEqual(universal);
     expect(ids(['unknown'])).toEqual(universal);
     expect(ids([])).toEqual([]);
   });

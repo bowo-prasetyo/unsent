@@ -664,6 +664,45 @@
             "help": "Angka menjadi angka Excel sungguhan; \"00123\" tetap teks."
           }
         }
+      },
+      "columns": {
+        "title": "Edit kolom",
+        "description": "Pertahankan, urutkan ulang, ganti nama, atau hapus kolom file CSV atau Excel, dan hapus spasi berlebih, baris kosong, dan baris duplikat. Nilai tetap persis seperti yang tertulis.",
+        "params": {
+          "mode": {
+            "label": "Kolom",
+            "options": {
+              "keep": "Pertahankan hanya ini, dengan urutan ini",
+              "remove": "Hapus ini"
+            }
+          },
+          "columns": {
+            "label": "Nama kolom",
+            "help": "Pisahkan dengan koma. Ganti nama dengan “>”. Kosong: semua kolom, apa adanya.",
+            "placeholder": "mis. SKU, Nama > Judul, Harga"
+          },
+          "trim": {
+            "label": "Hapus spasi berlebih",
+            "help": "Di awal dan akhir sel, dan spasi berulang di dalamnya."
+          },
+          "dropEmpty": {
+            "label": "Hapus baris kosong"
+          },
+          "dedupe": {
+            "label": "Hapus baris duplikat",
+            "help": "Yang pertama dari masing-masing disimpan."
+          },
+          "key": {
+            "label": "Duplikat jika sama di",
+            "help": "Kolom seperti SKU: baris dengan nilai yang sama di kolom itu adalah duplikat, apa pun isi kolom lainnya.",
+            "placeholder": "Semua kolom"
+          },
+          "sheet": {
+            "label": "Lembar",
+            "help": "Nama atau nomor sheet. Hasilnya hanya berisi sheet ini.",
+            "placeholder": "Lembar pertama"
+          }
+        }
       }
     },
     "file": {
@@ -738,6 +777,33 @@
             "options": {
               "csv": "CSV (terbuka di Excel, Sheets)",
               "json": "JSON"
+            }
+          }
+        }
+      },
+      "rename-from-list": {
+        "title": "Ganti nama file dari daftar",
+        "description": "Ganti nama file dari daftar CSV atau Excel berisi nama sekarang dan nama barunya, misalnya foto produk berdasarkan SKU. Tambahkan file dan daftarnya bersamaan.",
+        "params": {
+          "from": {
+            "label": "Nama sekarang",
+            "help": "Kolom daftar yang berisi nama file (dengan atau tanpa ekstensi), berdasarkan nama atau nomor.",
+            "placeholder": "Ditemukan otomatis"
+          },
+          "to": {
+            "label": "Nama baru",
+            "help": "Kolom berisi nama baru, misalnya SKU. File dengan nama baru yang sama diberi nomor: SKU, SKU-2, SKU-3.",
+            "placeholder": "Kolom lain yang pertama"
+          },
+          "keepExtension": {
+            "label": "Pertahankan ekstensi",
+            "help": "Tambahkan “.jpg” dan sejenisnya jika nama baru tidak punya."
+          },
+          "unmatched": {
+            "label": "File yang tidak ada di daftar",
+            "options": {
+              "keep": "Pertahankan namanya",
+              "skip": "Tinggalkan"
             }
           }
         }
@@ -2669,6 +2735,77 @@
           "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
         }
       }
+    },
+    "edit-csv-columns": {
+      "title": "Hapus, urutkan ulang, dan ganti nama kolom CSV",
+      "description": "Pertahankan kolom yang Anda perlukan, dengan urutan yang Anda mau, dengan nama baru, di file CSV atau Excel. Rapikan spasi dan hapus baris kosong. Di peramban Anda, tanpa unggahan.",
+      "inputLabel": "file CSV atau Excel",
+      "highlights": {
+        "0": "Tulis kolom yang dipertahankan, berurutan: “SKU, Nama > Judul, Harga” mempertahankan tiga kolom dan mengganti nama Nama menjadi Judul. Atau sebutkan kolom yang dihapus.",
+        "1": "Nilai tetap persis seperti yang tertulis: ID, harga, dan nol di depan (“00123”) tidak diubah menjadi angka.",
+        "2": "Menghapus spasi di sekitar nilai dan baris kosong, yang sering ada di hasil ekspor dan daftar yang ditempel. Bisa juga menghapus baris duplikat.",
+        "3": "Mempertahankan pemisah dan encoding file: CSV titik koma dari Excel tetap begitu. Simpan sebagai alur kerja untuk ekspor bulan depan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bagaimana jika nama kolom berisi koma?",
+          "a": "Tulis dalam tanda kutip ganda, seperti di CSV: “\"Ukuran, cm\" > Ukuran”. Kolom juga bisa disebut dengan nomor: 1 adalah yang pertama."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "remove-duplicate-rows": {
+      "title": "Hapus baris duplikat dari CSV",
+      "description": "Hapus baris berulang dari file CSV atau Excel, atau simpan satu baris per SKU, email, atau nilai lain, yaitu yang pertama. Di peramban Anda, tanpa unggahan.",
+      "inputLabel": "file CSV atau Excel",
+      "highlights": {
+        "0": "Baris yang sama di semua kolom adalah duplikat; atau sebutkan satu kolom, misalnya SKU, untuk satu baris per nilai.",
+        "1": "Baris pertama dari masing-masing disimpan, dan urutannya tetap.",
+        "2": "Berdasarkan SKU atau kolom lain, spasi di sekitar nilai dan huruf besar-kecil tidak menyembunyikan duplikat: “ab-1 ” dan “AB-1” sama.",
+        "3": "Nilai tetap persis seperti yang tertulis, jadi nol di depan dan ID panjang tetap utuh."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "rename-files-from-csv": {
+      "title": "Ganti nama file dari daftar CSV atau Excel",
+      "description": "Ganti nama foto dan file lain dari spreadsheet berisi nama sekarang dan nama barunya, misalnya foto produk berdasarkan SKU. Di peramban Anda, tanpa unggahan.",
+      "inputLabel": "file dan daftar CSV atau Excel",
+      "highlights": {
+        "0": "Tambahkan file dan daftarnya bersamaan. Kolom berisi nama file ditemukan sendiri, dengan atau tanpa ekstensi; nama baru diambil dari kolom lain yang pertama, atau yang Anda pilih.",
+        "1": "Beberapa foto dari satu produk diberi nomor: SKU.jpg, SKU-2.jpg, SKU-3.jpg.",
+        "2": "File mempertahankan ekstensi dan isinya: hanya namanya yang berubah.",
+        "3": "File yang tidak disebut di daftar tetap dengan namanya, atau ditinggalkan jika Anda memilihnya."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Seperti apa bentuk daftarnya?",
+          "a": "Baris pertama berisi nama kolom, lalu satu baris per file: misalnya “photo,sku” dan “IMG_0412.jpg,MUG-RED”. CSV apa pun atau sheet pertama buku kerja Excel bisa dipakai, dan kolom lain diabaikan."
+        },
+        "2": {
+          "q": "Apakah mengganti nama mengubah berkasnya?",
+          "a": "Tidak. Hanya namanya yang berubah; isinya identik byte demi byte."
+        }
+      }
     }
   },
   "recipes": {
@@ -3144,6 +3281,30 @@
         "none": "Tidak ditemukan duplikat.",
         "found_other": "Ditemukan {{count}} salinan tambahan, dalam {{groups}}.",
         "groups_other": "{{count}} kumpulan"
+      },
+      "columns": {
+        "quote": "Tanda kutip ganda belum ditutup.",
+        "item": "Tulis setiap kolom sebagai “nama” atau “nama > nama baru”, dipisahkan koma.",
+        "unknown": "Tidak ada kolom bernama {{missing}}. Kolomnya adalah: {{columns}}.",
+        "empty": "File tidak memiliki baris.",
+        "trimmed_other": "Spasi berlebih dihapus dari {{count}} sel.",
+        "emptyRows_other": "{{count}} baris kosong dihapus.",
+        "duplicateRows_other": "{{count}} baris duplikat dihapus.",
+        "renameRemoved": "Kolom hanya bisa diganti namanya jika dipertahankan."
+      },
+      "renameList": {
+        "noList": "Tambahkan juga daftarnya: file CSV atau Excel berisi nama file sekarang dan nama barunya.",
+        "manyLists": "Tambahkan hanya satu daftar (file CSV atau Excel); ini semua daftar: {{names}}.",
+        "renamed_other": "{{count}} file diganti namanya, dari kolom “{{from}}” dan “{{to}}”.",
+        "leftOut_other": "{{count}} file tidak ada di daftar dan ditinggalkan.",
+        "kept_other": "{{count}} file tidak ada di daftar dan tetap dengan namanya.",
+        "emptyNames_other": "{{count}} file memiliki nama baru yang kosong di daftar dan tetap dengan namanya.",
+        "noColumn": "Daftar tidak memiliki kolom “{{name}}” ({{which}}). Kolomnya adalah: {{columns}}.",
+        "currentNames": "nama sekarang",
+        "noMatch": "Tidak ada kolom daftar yang berisi nama file-file ini. Kolomnya adalah: {{columns}}. Periksa namanya, atau pilih kolomnya di “Nama sekarang”.",
+        "newNames": "nama baru",
+        "oneColumn": "Daftar hanya memiliki satu kolom: tambahkan kolom berisi nama baru.",
+        "sameColumn": "Pilih kolom yang berbeda untuk nama sekarang dan nama baru."
       }
     },
     "params": {

@@ -2,6 +2,7 @@ import { tm } from '../../i18n/messages';
 import type { InputInfo } from '../../core/memory';
 import { DATA_KINDS, type OperationDef, type OutputKind, type ParamValues } from '../../core/types';
 import { xmlName } from './model';
+import { parseColumnList, validateColumnList } from './columns';
 
 const MODULE = 'data';
 
@@ -182,4 +183,63 @@ export const combineWorkbook: OperationDef = {
   run: async (inputs, params, ctx) => (await impl()).combineWorkbook(inputs, params, ctx),
 };
 
-export const dataOperations: OperationDef[] = [convertData, splitSheets, combineWorkbook];
+export const editColumns: OperationDef = {
+  id: 'data.columns',
+  module: MODULE,
+  title: 'Edit columns',
+  description: 'Keep, reorder, rename or remove the columns of a CSV or Excel file, and remove extra spaces, empty rows and duplicate rows. Values stay exactly as written.',
+  keywords: ['columns', 'remove columns', 'delete columns', 'reorder columns', 'rename columns', 'select columns', 'duplicate rows', 'remove duplicates', 'dedupe', 'trim', 'clean csv', 'product list', 'sku'],
+  accepts: ['csv', 'xlsx'],
+  cardinality: 'each',
+  params: [
+    {
+      key: 'mode',
+      type: 'select',
+      label: 'Columns',
+      default: 'keep',
+      options: [
+        { value: 'keep', label: 'Keep only these, in this order' },
+        { value: 'remove', label: 'Remove these' },
+      ],
+    },
+    {
+      key: 'columns',
+      type: 'text',
+      label: 'Column names',
+      default: '',
+      placeholder: 'e.g. SKU, Name > Title, Price',
+      help: 'Separated by commas. Rename with “>”. Empty: every column, as it is.',
+      validate: (v, values) => {
+        const error = validateColumnList(v);
+        if (error) return error;
+        return values?.mode === 'remove' && parseColumnList(v).some((c) => c.to !== c.from) ? tm('tools.code.columns.renameRemoved', 'Columns can only be renamed when they are kept.') : null;
+      },
+    },
+    { key: 'trim', type: 'boolean', label: 'Remove extra spaces', help: 'At the start and end of cells, and repeated spaces inside them.', default: true },
+    { key: 'dropEmpty', type: 'boolean', label: 'Remove empty rows', default: true },
+    { key: 'dedupe', type: 'boolean', label: 'Remove duplicate rows', help: 'The first of each is kept.', default: false },
+    {
+      key: 'key',
+      type: 'text',
+      label: 'Duplicates have the same',
+      default: '',
+      placeholder: 'Every column',
+      help: 'A column such as SKU: rows with the same value in it are duplicates, whatever the rest.',
+      visibleWhen: (v) => Boolean(v.dedupe),
+    },
+    {
+      key: 'sheet',
+      type: 'text',
+      label: 'Sheet',
+      default: '',
+      placeholder: 'First sheet',
+      help: 'Sheet name or number. The result has this sheet only.',
+      visibleWhen: inputIs('xlsx'),
+    },
+  ],
+  memory: ([i]) => dataMemory(i),
+  outputKind: (input) => input,
+  run: async (inputs, params, ctx) => (await impl()).editColumns(inputs, params, ctx),
+};
+
+export const dataOperations: OperationDef[] = [convertData, editColumns, splitSheets, combineWorkbook];

@@ -43,7 +43,7 @@ export function validateRegex(source: string): string | null {
 
 const pad = (n: number, width = 2) => String(n).padStart(width, '0');
 
-function splitPath(path: string): { dir: string; base: string; ext: string } {
+export function splitPath(path: string): { dir: string; base: string; ext: string } {
   const slash = path.lastIndexOf('/');
   const dir = path.slice(0, slash + 1);
   const file = path.slice(slash + 1);
@@ -52,7 +52,7 @@ function splitPath(path: string): { dir: string; base: string; ext: string } {
 }
 
 /** Characters that are invalid in file names on Windows, macOS or Linux. */
-const UNSAFE = /[\\/:*?"<>|\u0000-\u001f]/g;
+export const UNSAFE = /[\\/:*?"<>|\u0000-\u001f]/g;
 
 function applyCase(name: string, mode: RenameOptions['caseMode']): string {
   switch (mode) {

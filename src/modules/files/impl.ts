@@ -310,3 +310,52 @@ function exifOrientation(props: { type: string; quarterTurns?: number; axis?: nu
   // 4 (top to bottom), 7 (transverse).
   return mirrored ? [2, 5, 4, 7][turns]! : [1, 8, 3, 6][turns]!;
 }
+
+/** The rows of a list, as text: a CSV, or the first visible sheet of a workbook. */
+async function readList(file: StudioFile): Promise<string[][]> {
+  if (file.kind === 'xlsx') {
+    const { readWorkbook, pickSheet } = await import('../data/xlsx');
+    const { sheets } = readWorkbook(new Uint8Array(await file.blob.arrayBuffer()));
+    return pickSheet(sheets, '').rows.map((r) => r.map((c) => (c === null ? '' : String(c))));
+  }
+  const [{ default: Papa }, { decodeText }] = await Promise.all([import('papaparse'), import('../../core/detect')]);
+  const text = decodeText(new Uint8Array(await file.blob.arrayBuffer())).replace(/^\uFEFF/, '');
+  return Papa.parse<string[]>(text, { skipEmptyLines: 'greedy', delimiter: '' }).data;
+}
+
+/** Rename files from a list: a CSV or Excel file among the inputs, with their current and new names. */
+export async function renameFromList(inputs: StudioFile[], params: ParamValues, ctx: RunContext): Promise<StudioFile[]> {
+  const { chooseColumns, planRenames } = await import('./renameFromList');
+  const lists = inputs.filter((f) => f.kind === 'csv' || f.kind === 'xlsx');
+  if (lists.length === 0) throw new Error(tm('tools.code.renameList.noList', 'Add the list too: a CSV or Excel file with the files’ current names and their new names.'));
+  if (lists.length > 1) throw new Error(tm('tools.code.renameList.manyLists', 'Add only one list (CSV or Excel file); these are lists: {{names}}.', { names: lists.map((f) => `“${f.name}”`).join(', ') }));
+  const list = lists[0]!;
+  const files = inputs.filter((f) => f !== list);
+  let rows: string[][];
+  try {
+    rows = await readList(list);
+  } catch (err) {
+    throw new Error(`"${list.name}": ${err instanceof Error ? err.message : String(err)}`);
+  }
+  const [header = [], ...body] = rows;
+  const columns = chooseColumns(header, body, files.map((f) => f.name), String(params.from), String(params.to));
+  const plan = planRenames(files.map((f) => f.name), body, columns, {
+    keepExtension: Boolean(params.keepExtension),
+    unmatched: params.unmatched === 'skip' ? 'skip' : 'keep',
+  });
+  ctx.warn(
+    tmn('tools.code.renameList.renamed', 'Renamed {{count}} file, from the columns “{{from}}” and “{{to}}”.', 'Renamed {{count}} files, from the columns “{{from}}” and “{{to}}”.', plan.renamed, {
+      from: header[columns.from] ?? '',
+      to: header[columns.to] ?? '',
+    }),
+  );
+  if (plan.notInList)
+    ctx.warn(
+      params.unmatched === 'skip'
+        ? tmn('tools.code.renameList.leftOut', '{{count}} file is not in the list and was left out.', '{{count}} files are not in the list and were left out.', plan.notInList)
+        : tmn('tools.code.renameList.kept', '{{count}} file is not in the list and kept its name.', '{{count}} files are not in the list and kept their names.', plan.notInList),
+    );
+  if (plan.emptyNames) ctx.warn(tmn('tools.code.renameList.emptyNames', '{{count}} file has an empty new name in the list and kept its name.', '{{count}} files have an empty new name in the list and kept their names.', plan.emptyNames));
+  // Same bytes, new names: nothing is copied or re-encoded.
+  return files.flatMap((f, i) => (plan.names[i] === null ? [] : [{ ...f, name: plan.names[i]! }]));
+}

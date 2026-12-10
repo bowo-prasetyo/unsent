@@ -287,3 +287,49 @@ export async function combineWorkbook(inputs: StudioFile[], params: ParamValues,
   const name = raw.toLowerCase().endsWith('.xlsx') ? raw : `${raw}.xlsx`;
   return [{ name, kind: 'xlsx', blob: new Blob([result.bytes as Uint8Array<ArrayBuffer>], { type: MIME.xlsx }), lastModified: Date.now() }];
 }
+
+/** Keep, reorder, rename or remove columns, and clean rows, of a CSV or one sheet of a workbook. */
+export async function editColumns([input]: StudioFile[], params: ParamValues, ctx: RunContext): Promise<StudioFile[]> {
+  const { editTable, parseColumnList } = await import('./columns');
+  let rows: Cell[][];
+  let delimiter = ',';
+  let bom = false;
+  if (input!.kind === 'xlsx') rows = await readSheet(input!, params, ctx.warn);
+  else {
+    const bytes = new Uint8Array(await input!.blob.arrayBuffer());
+    // Excel needs the UTF-8 byte order mark to read accents; keep it if the file had one.
+    bom = bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+    const text = decodeText(bytes);
+    // Cells as written: nothing is converted, so IDs, prices and leading zeros stay as they are.
+    const result = Papa.parse<string[]>(text.replace(/^\uFEFF/, ''), { skipEmptyLines: false, delimiter: '' });
+    const fatal = result.errors.find((e) => e.type === 'Quotes');
+    if (fatal) fail(input!, new Error(tm('tools.code.data.invalidCsvRow', 'Invalid CSV (row {{row}}): {{problem}}', { row: (fatal.row ?? 0) + 1, problem: fatal.message })));
+    delimiter = result.meta.delimiter || ',';
+    // The line after the last row is not a row.
+    rows = result.data.filter((r, i) => !(i === result.data.length - 1 && r.length === 1 && r[0] === ''));
+  }
+  if (rows.length === 0) fail(input!, new Error(tm('tools.code.columns.empty', 'The file has no rows.')));
+  let edited;
+  try {
+    edited = editTable(rows, {
+      mode: params.mode === 'remove' ? 'remove' : 'keep',
+      columns: parseColumnList(String(params.columns)),
+      trim: Boolean(params.trim),
+      dropEmpty: Boolean(params.dropEmpty),
+      dedupe: Boolean(params.dedupe),
+      key: String(params.key),
+    });
+  } catch (err) {
+    return fail(input!, err);
+  }
+  if (edited.trimmedCells) ctx.warn(tmn('tools.code.columns.trimmed', 'Removed extra spaces from {{count}} cell.', 'Removed extra spaces from {{count}} cells.', edited.trimmedCells));
+  if (edited.emptyRows) ctx.warn(tmn('tools.code.columns.emptyRows', 'Removed {{count}} empty row.', 'Removed {{count}} empty rows.', edited.emptyRows));
+  if (edited.duplicateRows) ctx.warn(tmn('tools.code.columns.duplicateRows', 'Removed {{count}} duplicate row.', 'Removed {{count}} duplicate rows.', edited.duplicateRows));
+  if (input!.kind === 'xlsx') {
+    const result = writeWorkbook([{ name: baseName(input!.name), rows: edited.rows, header: true }]);
+    result.warnings.forEach(ctx.warn);
+    return [{ name: input!.name, kind: 'xlsx', blob: new Blob([result.bytes as Uint8Array<ArrayBuffer>], { type: MIME.xlsx }), lastModified: input!.lastModified }];
+  }
+  const csv = `${bom ? '\uFEFF' : ''}${Papa.unparse(edited.rows as unknown[][], { delimiter, newline: '\r\n' })}\r\n`;
+  return [{ name: input!.name, kind: 'csv', blob: new Blob([csv], { type: MIME.csv }), lastModified: input!.lastModified }];
+}
