@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react';
 /**
  * A tiny History API router.
  * - /library             saved recipes and history (this browser only)
+ * - /privacy             what leaves the device (page counts) and the switch to turn them off
  * - /tools/<slug>        landing page (search-optimised, e.g. /tools/csv-to-json)
  * - /tools/<module.verb> operation page; same content as its primary landing, which is canonical
  */
-export type Route = { page: 'home' } | { page: 'library' } | { page: 'licences' } | { page: 'landing'; slug: string } | { page: 'tool'; opId: string } | { page: 'not-found' };
+export type Route = { page: 'home' } | { page: 'library' } | { page: 'licences' } | { page: 'privacy' } | { page: 'landing'; slug: string } | { page: 'tool'; opId: string } | { page: 'not-found' };
 
 /**
  * Where the app is served from, always ending in "/". "/" in development,
@@ -25,6 +26,7 @@ export function parseRoute(pathname: string, base = BASE): Route {
   if (path === '/library') return { page: 'library' };
   // US spelling too, for people who type it.
   if (path === '/licences' || path === '/licenses') return { page: 'licences' };
+  if (path === '/privacy') return { page: 'privacy' };
   const tool = /^\/tools\/([a-z0-9-]+\.[a-z0-9-]+)$/.exec(path);
   if (tool) return { page: 'tool', opId: tool[1]! };
   const landing = /^\/tools\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);

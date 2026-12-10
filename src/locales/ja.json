@@ -14,11 +14,12 @@
     "allTools": "すべてのツールへ"
   },
   "footer": {
-    "private": "{{app}} は Web Worker でファイルをローカルに処理します。アップロードもアカウントもトラッキングもありません。一度読み込めばオフラインでも使えます。",
-    "family": "Mozilla Public License 2.0 のフリーソフトウェア · {{source}} · {{licences}}。貼り付けたテキスト・数値・色には {{unsaid}}、Word 文書には {{intact}}、テキストファイルには {{plumb}} をどうぞ。",
+    "private": "{{app}} は Web Worker でファイルをローカルに処理します。アップロードもアカウントも Cookie もありません。一度読み込めばオフラインでも使えます。",
+    "family": "Mozilla Public License 2.0 のフリーソフトウェア · {{source}} · {{licences}} · {{privacy}}。貼り付けたテキスト・数値・色には {{unsaid}}、Word 文書には {{intact}}、テキストファイルには {{plumb}} をどうぞ。",
     "instruments": "{{name}}：Bowo Prasetyo のアプリ一覧",
     "source": "ソースコード",
     "licences": "ライセンス",
+    "privacy": "プライバシー",
     "language": "言語",
     "languageAuto": "ブラウザーと同じ（{{language}}）"
   }

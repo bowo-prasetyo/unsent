@@ -97,6 +97,14 @@ export function pageMeta(route: Route, siteUrl = ''): PageMeta {
       jsonLd: [],
     };
   }
+  if (route.page === 'privacy') {
+    return {
+      title: tm('meta.privacyTitle', 'Privacy | {{app}}', { app: SITE_NAME }),
+      description: tm('meta.privacyDescription', 'Your files never leave your device: {{app}} opens and processes them in your browser. What the site counts, and how to turn it off.', { app: SITE_NAME }),
+      canonicalPath: '/privacy',
+      jsonLd: [],
+    };
+  }
   return { title: tm('meta.notFoundTitle', 'Page not found | {{app}}', { app: SITE_NAME }), description: homeDescription(), canonicalPath: null, jsonLd: [] };
 }
 

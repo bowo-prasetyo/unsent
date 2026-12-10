@@ -10,6 +10,7 @@ describe('router', () => {
     expect(parseRoute(`${base}nope`, base)).toEqual({ page: 'not-found' });
     expect(parseRoute(`${base}licences`, base)).toEqual({ page: 'licences' });
     expect(parseRoute(`${base}licenses`, base)).toEqual({ page: 'licences' });
+    expect(parseRoute(`${base}privacy`, base)).toEqual({ page: 'privacy' });
   });
 
   it('treats paths outside the base as not found', () => {
