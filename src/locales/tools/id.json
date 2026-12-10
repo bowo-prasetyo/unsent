@@ -477,6 +477,42 @@
             }
           }
         }
+      },
+      "duplicates": {
+        "title": "Cari foto duplikat",
+        "description": "Cari salinan foto yang sama, meski diubah ukurannya atau disimpan dalam format lain, dan simpan satu dari masing-masing. Atau dapatkan daftarnya, dan simpan semua file.",
+        "params": {
+          "match": {
+            "label": "Cari",
+            "options": {
+              "exact": "Hanya file yang identik",
+              "same": "Gambar yang sama, dengan ukuran atau format apa pun",
+              "similar": "Juga foto yang nyaris sama (burst, foto ulang)"
+            }
+          },
+          "output": {
+            "label": "Hasil",
+            "options": {
+              "unique": "Foto-foto, tanpa salinan tambahan",
+              "copies": "Hanya salinan tambahan",
+              "report": "Daftar salinan (semua file disimpan)"
+            }
+          },
+          "prefer": {
+            "label": "Dari setiap kumpulan salinan, simpan",
+            "options": {
+              "largest": "Yang terbesar (piksel terbanyak, lalu file terbesar)",
+              "first": "Yang pertama dalam daftar"
+            }
+          },
+          "format": {
+            "label": "Format laporan",
+            "options": {
+              "csv": "CSV (terbuka di Excel, Sheets)",
+              "json": "JSON"
+            }
+          }
+        }
       }
     },
     "archive": {
@@ -2559,6 +2595,80 @@
           "a": "Ya: pada opasitas awal, kartu tetap terlihat di balik teks. Perkecil watermark atau buat lebih transparan jika menutupi detail yang dibutuhkan penerima."
         }
       }
+    },
+    "remove-duplicate-photos": {
+      "title": "Hapus foto duplikat",
+      "description": "Cari salinan foto yang sama, meski diubah ukurannya atau disimpan dalam format lain, dan simpan satu dari masing-masing: yang terbesar. Di peramban Anda, tanpa unggahan.",
+      "inputLabel": "foto",
+      "highlights": {
+        "0": "Menemukan file yang identik, dan gambar yang sama yang disimpan dengan ukuran, kualitas, atau format lain: JPEG dan salinan WebP-nya yang lebih kecil adalah satu foto.",
+        "1": "Menyimpan salinan terbesar dari masing-masing, atau yang pertama dalam daftar, dan meninggalkan sisanya. File Anda tidak diubah atau dihapus.",
+        "2": "Atau dapatkan hanya salinan tambahannya, untuk diperiksa, atau daftar setiap kumpulan salinan sebagai spreadsheet.",
+        "3": "Tambahkan langkah lain dalam alur kerja yang sama: hapus duplikat, lalu ubah ukuran atau kompres sisanya."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bagaimana cara mengetahui dua foto itu sama?",
+          "a": "Setiap foto diperkecil menjadi gambar abu-abu yang sangat kecil, lalu pola terang dan gelapnya dibandingkan. Pola ini hampir tidak berubah saat foto diubah ukurannya atau disimpan ulang. Warna dan proporsinya juga dibandingkan. Versi yang dipotong, diedit, atau hitam-putih tidak dihitung sebagai salinan."
+        },
+        "2": {
+          "q": "Apakah ada yang dihapus?",
+          "a": "Tidak. Peramban tidak bisa menyentuh file di perangkat Anda: Anda mengunduh foto yang disimpan, lalu Anda sendiri yang memutuskan apa yang dilakukan dengan file aslinya."
+        },
+        "3": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "find-similar-photos": {
+      "title": "Cari foto yang mirip",
+      "description": "Cari foto yang nyaris sama, seperti foto burst dan foto ulang, juga salinan persisnya, dan simpan yang terbaik dari setiap kumpulan. Di peramban Anda, tanpa unggahan.",
+      "inputLabel": "foto",
+      "highlights": {
+        "0": "Mengelompokkan foto burst, foto ulang dari tempat yang sama, dan salinan dengan ukuran atau format lain.",
+        "1": "Menyimpan yang terbesar dari setiap kumpulan, atau yang pertama dalam daftar; atau pilih untuk mendapatkan hanya sisanya, untuk ditelusuri.",
+        "2": "Pilih “Daftar salinan” untuk melihat kumpulannya sebagai spreadsheet dan memutuskan sendiri.",
+        "3": "Foto dengan subjek, framing, atau warna yang berbeda dibiarkan."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah foto yang paling tajam yang disimpan?",
+          "a": "Yang disimpan adalah yang pikselnya paling banyak, lalu file terbesar, yang tidak selalu paling tajam. Untuk foto burst, pilih “Hanya salinan tambahan” atau “Daftar salinan” dan periksa sebelum menghapus apa pun."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "list-duplicate-photos": {
+      "title": "Daftar foto duplikat",
+      "description": "Dapatkan spreadsheet foto duplikat dalam sebuah folder: setiap kumpulan salinan, mana yang disimpan, dan ukurannya. Tidak ada yang dihapus. Di peramban Anda, tanpa unggahan.",
+      "inputLabel": "foto",
+      "highlights": {
+        "0": "Satu baris per salinan: kumpulannya, namanya, apakah disimpan, cara cocoknya, dan ukurannya dalam piksel dan byte.",
+        "1": "CSV bisa dibuka di Excel atau Google Sheets; JSON tersedia untuk skrip.",
+        "2": "Semua file disimpan: gunakan daftar ini untuk merapikan folder atau katalog produk sendiri."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
     }
   },
   "recipes": {
@@ -3025,6 +3135,15 @@
         "noText": "Ketik teks watermark.",
         "longText": "Buat watermark kurang dari 200 karakter.",
         "noLogo": "Pilih gambar logo."
+      },
+      "duplicates": {
+        "undecodable": "Sebagian gambar tidak bisa didekode, jadi hanya salinan identiknya yang dicari: {{problem}}",
+        "matchExact": "file identik",
+        "matchSame": "gambar yang sama",
+        "matchSimilar": "mirip",
+        "none": "Tidak ditemukan duplikat.",
+        "found_other": "Ditemukan {{count}} salinan tambahan, dalam {{groups}}.",
+        "groups_other": "{{count}} kumpulan"
       }
     },
     "params": {

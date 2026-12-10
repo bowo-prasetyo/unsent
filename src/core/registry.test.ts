@@ -17,7 +17,7 @@ describe('OperationRegistry', () => {
 
     expect(ids(['pdf'])).toEqual(['pdf.split', 'pdf.rotate', 'pdf.reorder', 'pdf.delete-pages', ...universal]);
     expect(ids(['pdf', 'pdf'])[0]).toBe('pdf.merge');
-    expect(ids(['png', 'jpeg'])).toEqual(['image.strip-metadata', 'pdf.from-images', 'image.resize', 'image.convert', 'image.compress', 'image.canvas', 'image.watermark', ...universal]);
+    expect(ids(['png', 'jpeg'])).toEqual(['image.strip-metadata', 'pdf.from-images', 'image.resize', 'image.convert', 'image.compress', 'image.canvas', 'image.watermark', 'image.duplicates', ...universal]);
     expect(ids(['svg'])).toEqual(['image.resize', 'image.convert', ...universal]);
     expect(ids(['svg', 'png'])).toEqual(['image.resize', 'image.convert', ...universal]);
     expect(ids(['csv', 'json'])).toEqual(['data.convert', 'data.combine-workbook', ...universal]);
@@ -26,6 +26,9 @@ describe('OperationRegistry', () => {
     // PDFs and images together can be combined into one PDF.
     expect(ids(['png', 'pdf'])).toEqual(['pdf.combine', ...universal]);
     expect(ids(['heic'])).toContain('pdf.from-images');
+    // Finding duplicates takes two photos or more.
+    expect(ids(['jpeg'])).not.toContain('image.duplicates');
+    expect(ids(['jpeg', 'jpeg'])).toContain('image.duplicates');
     // Other mixes, and unrecognised files, get the generic file tools.
     expect(ids(['csv', 'pdf'])).toEqual(universal);
     expect(ids(['unknown'])).toEqual(universal);

@@ -477,6 +477,42 @@
             "help": "Removing it can change how colours look. It contains no personal data."
           }
         }
+      },
+      "duplicates": {
+        "title": "Find duplicate photos",
+        "description": "Find copies of the same photo, even resized or saved in another format, and keep one of each. Or get a list of them, and keep every file.",
+        "params": {
+          "match": {
+            "label": "Find",
+            "options": {
+              "exact": "Identical files only",
+              "same": "The same picture, at any size or in any format",
+              "similar": "Also near-identical shots (bursts, retakes)"
+            }
+          },
+          "output": {
+            "label": "Result",
+            "options": {
+              "unique": "The photos, without the extra copies",
+              "copies": "Only the extra copies",
+              "report": "A list of the copies (keeps every file)"
+            }
+          },
+          "prefer": {
+            "label": "Of each set of copies, keep",
+            "options": {
+              "largest": "The largest (most pixels, then largest file)",
+              "first": "The first in the list"
+            }
+          },
+          "format": {
+            "label": "Report format",
+            "options": {
+              "csv": "CSV (opens in Excel, Sheets)",
+              "json": "JSON"
+            }
+          }
+        }
       }
     },
     "video": {
@@ -1772,6 +1808,80 @@
         }
       }
     },
+    "remove-duplicate-photos": {
+      "title": "Remove duplicate photos",
+      "description": "Find copies of the same photo, even resized or saved as another format, and keep one of each: the largest. In your browser, with nothing uploaded.",
+      "inputLabel": "photos",
+      "highlights": {
+        "0": "Finds identical files, and the same picture saved at another size, quality or format: a JPEG and its smaller WebP copy are one photo.",
+        "1": "Keeps the largest copy of each, or the first in the list, and leaves out the rest. Your files are not changed or deleted.",
+        "2": "Get only the extra copies instead, to check them, or a list of every set of copies as a spreadsheet.",
+        "3": "Add more steps to the same workflow: remove the duplicates, then resize or compress what is left."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "How does it know two photos are the same?",
+          "a": "It shrinks each photo to a tiny grey picture and compares their overall shapes of light and dark, which hardly change when a photo is resized or saved again, and also their colours and proportions. A cropped, edited or black-and-white version is not counted as a copy."
+        },
+        "2": {
+          "q": "Does it delete anything?",
+          "a": "No. The browser can’t touch the files on your device: you get the photos to keep as a download, and decide yourself what to do with the originals."
+        },
+        "3": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "find-similar-photos": {
+      "title": "Find similar photos",
+      "description": "Find near-identical photos, such as burst shots and retakes, as well as exact copies, and keep the best of each set. In your browser, no upload.",
+      "inputLabel": "photos",
+      "highlights": {
+        "0": "Groups burst shots, retakes from the same spot and copies at other sizes or formats.",
+        "1": "Keeps the largest of each set, or the first in the list; or choose to get only the others, to look through them.",
+        "2": "Choose “A list of the copies” to see the sets as a spreadsheet and decide yourself.",
+        "3": "Photos with a different subject, framing or colours are left alone."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Will it keep the sharpest shot?",
+          "a": "It keeps the one with the most pixels, then the largest file, which is not always the sharpest. For bursts, choose “Only the extra copies” or “A list of the copies” and check them before deleting anything."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "list-duplicate-photos": {
+      "title": "List duplicate photos",
+      "description": "Get a spreadsheet of the duplicate photos in a folder: each set of copies, which one to keep, and their sizes. Nothing is removed. In your browser, no upload.",
+      "inputLabel": "photos",
+      "highlights": {
+        "0": "One row per copy: its set, its name, whether to keep it, how it matches, and its size in pixels and bytes.",
+        "1": "CSV opens in Excel or Google Sheets; JSON is there for scripts.",
+        "2": "Every file is kept: use the list to tidy up a folder or a product catalogue yourself."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
     "merge-videos": {
       "title": "Merge videos",
       "description": "Join MP4 and MOV clips into one video in your browser, without uploading. Clips from one phone or camera join without re-encoding; others are re-encoded to match.",
@@ -2896,6 +3006,17 @@
       "decode": {
         "couldDecodedImage": "\"{{name}}\" could not be decoded as an image",
         "couldReadHeic": "\"{{name}}\" could not be read as a HEIC photo: {{problem}}"
+      },
+      "duplicates": {
+        "undecodable": "Some images could not be decoded, so only identical copies of them were looked for: {{problem}}",
+        "matchExact": "identical file",
+        "matchSame": "same picture",
+        "matchSimilar": "similar",
+        "none": "No duplicates were found.",
+        "found_one": "Found {{count}} extra copy, in {{groups}}.",
+        "found_other": "Found {{count}} extra copies, in {{groups}}.",
+        "groups_one": "{{count}} group",
+        "groups_other": "{{count}} groups"
       },
       "heic": {
         "browserTRead": "this browser can’t read HEIC photos, and the HEIC decoder could not be loaded (it may not be included in this copy of Unsent, or you may be offline)",
