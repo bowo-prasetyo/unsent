@@ -4,6 +4,7 @@ import { IMAGE_KINDS, type OperationDef, type ParamDef, type ParamValues } from 
 import type { ImageJob } from './canvas';
 import type { FitMode } from './geometry';
 import { outputFormatFor } from './formats';
+import { parseRatio } from './canvasLayout';
 
 /** Canvas code is loaded on first use, inside the worker. */
 const canvas = () => import('./canvas');
@@ -221,6 +222,109 @@ export const compressImage: OperationDef = {
   },
 };
 
+/** The canvas shapes offered by Fit on canvas. */
+export const CANVAS_RATIOS = ['1:1', '4:5', '3:4', '2:3', '4:3', '3:2', '16:9'] as const;
+
+export const canvasImage: OperationDef = {
+  id: 'image.canvas',
+  module: MODULE,
+  title: 'Fit on canvas',
+  description: 'Centre each photo on a square or other canvas with a plain background, without cropping it. Optionally trim plain borders first and keep files under a size, as online shops ask.',
+  keywords: ['square', 'pad', 'padding', 'canvas', 'white background', 'product photo', 'marketplace', 'instagram', '1:1', 'aspect ratio', 'letterbox', 'border', 'trim', 'shop'],
+  accepts,
+  cardinality: 'each',
+  requiresDom: true,
+  params: [
+    {
+      key: 'ratio',
+      type: 'select',
+      label: 'Shape',
+      default: '1:1',
+      options: [
+        { value: '1:1', label: 'Square (1:1)' },
+        { value: '4:5', label: 'Portrait (4:5)' },
+        { value: '3:4', label: 'Portrait (3:4)' },
+        { value: '2:3', label: 'Portrait (2:3)' },
+        { value: '4:3', label: 'Landscape (4:3)' },
+        { value: '3:2', label: 'Landscape (3:2)' },
+        { value: '16:9', label: 'Widescreen (16:9)' },
+      ],
+    },
+    { key: 'size', type: 'number', label: 'Size', help: 'The canvas’s longest side. 0 = as large as the photo needs.', default: 0, min: 0, max: 16384, integer: true, unit: 'px' },
+    { key: 'margin', type: 'number', label: 'Margin', help: 'Space left free on each side.', default: 0, min: 0, max: 40, integer: true, unit: '%' },
+    {
+      key: 'trim',
+      type: 'boolean',
+      label: 'Trim plain borders first',
+      help: 'Removes a border of one colour around the photo, so the subject is centred and fills the canvas.',
+      default: false,
+    },
+    {
+      key: 'enlarge',
+      type: 'boolean',
+      label: 'Enlarge smaller photos to fill the size',
+      help: 'Otherwise a small photo keeps its size and the canvas is made smaller to fit it.',
+      default: false,
+      visibleWhen: (v) => Number(v.size) > 0,
+    },
+    { key: 'format', type: 'select', label: 'Output format', default: 'jpeg', options: formatOptions },
+    {
+      key: 'transparent',
+      type: 'boolean',
+      label: 'Transparent background',
+      help: 'Leaves the canvas see-through instead of filling it. Not for JPEG.',
+      default: false,
+      visibleWhen: (v) => v.format !== 'jpeg',
+    },
+    { ...backgroundParam, help: 'The canvas colour.', visibleWhen: (v) => v.format === 'jpeg' || !v.transparent },
+    { ...qualityParam, default: 90, visibleWhen: notPng },
+    {
+      key: 'maxSize',
+      type: 'number',
+      label: 'Maximum file size',
+      help: '0 = no limit. Quality is lowered as little as needed to stay under it.',
+      default: 0,
+      min: 0,
+      max: 1048576,
+      integer: true,
+      unit: 'KB',
+      visibleWhen: notPng,
+    },
+    // Product photos taken at home often carry their GPS location.
+    { ...metadataParam, default: 'strip' },
+    encoderParam('browser'),
+  ],
+  memory: (inputs, params) => {
+    const size = Number(params.size ?? 0);
+    const canvasPixels = size > 0 ? size * size : (inputs[0]?.pixels ?? 0) * 2;
+    // The decoded photo, a copy to look for a border, and the canvas twice (drawing and encoding).
+    return imageMemory(inputs, params) + (inputs[0]?.pixels ?? 0) * 4 + canvasPixels * 4 * 2;
+  },
+  outputKind: (input, params) => outputFormatFor(input, String(params.format)),
+  async run([input], params, ctx) {
+    const format = outputFormatFor(input!.kind, String(params.format));
+    const ratio = parseRatio(String(params.ratio)) ?? [1, 1];
+    return [
+      await (await canvas()).processImage(
+        input!,
+        {
+          ...job(params, format),
+          canvas: {
+            ratio,
+            size: Number(params.size ?? 0),
+            margin: Number(params.margin ?? 0) / 100,
+            enlarge: Boolean(params.enlarge),
+            trim: Boolean(params.trim),
+            transparent: Boolean(params.transparent) && format !== 'jpeg',
+          },
+          maxBytes: Number(params.maxSize ?? 0) * 1024,
+        },
+        ctx,
+      ),
+    ];
+  },
+};
+
 export const stripImageMetadata: OperationDef = {
   id: 'image.strip-metadata',
   module: MODULE,
@@ -270,4 +374,4 @@ export const stripImageMetadata: OperationDef = {
   },
 };
 
-export const imageOperations: OperationDef[] = [resizeImage, convertImage, compressImage, stripImageMetadata];
+export const imageOperations: OperationDef[] = [resizeImage, convertImage, compressImage, canvasImage, stripImageMetadata];

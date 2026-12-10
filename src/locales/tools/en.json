@@ -303,6 +303,86 @@
           }
         }
       },
+      "canvas": {
+        "title": "Fit on canvas",
+        "description": "Centre each photo on a square or other canvas with a plain background, without cropping it. Optionally trim plain borders first and keep files under a size, as online shops ask.",
+        "params": {
+          "ratio": {
+            "label": "Shape",
+            "options": {
+              "1_3a1": "Square (1:1)",
+              "4_3a5": "Portrait (4:5)",
+              "3_3a4": "Portrait (3:4)",
+              "2_3a3": "Portrait (2:3)",
+              "4_3a3": "Landscape (4:3)",
+              "3_3a2": "Landscape (3:2)",
+              "16_3a9": "Widescreen (16:9)"
+            }
+          },
+          "size": {
+            "label": "Size",
+            "help": "The canvas’s longest side. 0 = as large as the photo needs.",
+            "unit": "px"
+          },
+          "margin": {
+            "label": "Margin",
+            "help": "Space left free on each side.",
+            "unit": "%"
+          },
+          "trim": {
+            "label": "Trim plain borders first",
+            "help": "Removes a border of one colour around the photo, so the subject is centred and fills the canvas."
+          },
+          "enlarge": {
+            "label": "Enlarge smaller photos to fill the size",
+            "help": "Otherwise a small photo keeps its size and the canvas is made smaller to fit it."
+          },
+          "format": {
+            "label": "Output format",
+            "options": {
+              "same": "Same as input",
+              "webp": "WebP",
+              "jpeg": "JPEG",
+              "png": "PNG",
+              "avif": "AVIF (smallest, slower)"
+            }
+          },
+          "transparent": {
+            "label": "Transparent background",
+            "help": "Leaves the canvas see-through instead of filling it. Not for JPEG."
+          },
+          "background": {
+            "label": "Background",
+            "help": "The canvas colour."
+          },
+          "quality": {
+            "label": "Quality",
+            "help": "Higher is better quality and larger files. Ignored for PNG.",
+            "unit": "%"
+          },
+          "maxSize": {
+            "label": "Maximum file size",
+            "help": "0 = no limit. Quality is lowered as little as needed to stay under it.",
+            "unit": "KB"
+          },
+          "metadata": {
+            "label": "Metadata",
+            "help": "EXIF (camera, date, GPS location) and colour profile. Strip it before sharing photos publicly.",
+            "options": {
+              "keep": "Keep where possible",
+              "strip": "Remove"
+            }
+          },
+          "encoder": {
+            "label": "Encoder",
+            "help": "Smallest uses MozJPEG and OxiPNG: JPEGs about a third smaller, PNGs about 40% smaller, but slower.",
+            "options": {
+              "browser": "Fast",
+              "wasm": "Smallest files"
+            }
+          }
+        }
+      },
       "strip-metadata": {
         "title": "Remove photo metadata",
         "description": "Remove GPS location, camera details and other hidden data from JPEG, PNG and WebP images without re-compressing them: the picture stays exactly the same.",
@@ -1331,6 +1411,177 @@
           "a": "HEIC photos are decoded by your browser’s own decoder, on your device: Safari, and Chrome or Edge on most Mac, Windows and Android devices. Firefox can’t yet. If yours can’t, the page says so as soon as you add a photo. On an iPhone you can also take photos as JPEG: Settings → Camera → Formats → Most Compatible."
         },
         "3": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "square-image": {
+      "title": "Make images square",
+      "description": "Make photos square without cropping: centre them on a white or transparent background, in your browser. For shops, marketplaces and profiles. No upload.",
+      "inputLabel": "images",
+      "highlights": {
+        "0": "Nothing is cropped: each photo is centred and the space around it filled with a colour of your choice, or left transparent.",
+        "1": "Choose a size and a margin, or another shape such as 4:5 portrait or 16:9.",
+        "2": "Trim plain borders first, so the subject is centred and fills the picture.",
+        "3": "Keep files under a size limit: the quality is lowered only as much as needed."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "shopee-product-image-size": {
+      "title": "Shopee product image size",
+      "description": "Make product photos fit Shopee: square 1024 × 1024 px JPEG under 2 MB, nothing cropped. In your browser, no upload. Do hundreds at once.",
+      "inputLabel": "product photos",
+      "highlights": {
+        "0": "Each photo becomes a 1024 × 1024 pixel JPEG under 2 MB, centred on a plain background: nothing is cropped, and small photos are enlarged to fit.",
+        "1": "Shopee asks for square photos of at least 500 × 500 pixels, in JPG or PNG; seller guides give 2 MB as the largest file (some say 5 MB).",
+        "2": "Turn on “Trim plain borders first” to centre the product and make it fill the photo.",
+        "3": "Location and camera details are removed, so photos taken at home don’t show where you live."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Are these Shopee’s official numbers?",
+          "a": "They come from sellers’ guides to Shopee, checked in December 2026. Marketplaces change their rules, so if Shopee refuses a photo, check its seller help. Unsent is not affiliated with Shopee."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "tokopedia-product-image-size": {
+      "title": "Tokopedia product image size",
+      "description": "Make product photos fit Tokopedia: square 1200 × 1200 px JPEG under 5 MB, nothing cropped. In your browser, no upload. Do hundreds at once.",
+      "inputLabel": "product photos",
+      "highlights": {
+        "0": "Each photo becomes a 1200 × 1200 pixel JPEG under 5 MB, centred on a plain background: nothing is cropped, and small photos are enlarged to fit.",
+        "1": "Tokopedia accepts product photos up to 5 MB, from 300 × 300 to 2048 × 2048 pixels, and suggests at least 700 × 700.",
+        "2": "Turn on “Trim plain borders first” to centre the product and make it fill the photo.",
+        "3": "Location and camera details are removed, so photos taken at home don’t show where you live."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Are these Tokopedia’s official numbers?",
+          "a": "They come from Tokopedia’s help pages and sellers’ guides, checked in December 2026. Marketplaces change their rules, so if Tokopedia refuses a photo, check its seller help. Unsent is not affiliated with Tokopedia."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "lazada-product-image-size": {
+      "title": "Lazada product image size",
+      "description": "Make product photos fit Lazada: square 1200 × 1200 px JPEG under 2 MB, nothing cropped. In your browser, no upload. Do hundreds at once.",
+      "inputLabel": "product photos",
+      "highlights": {
+        "0": "Each photo becomes a 1200 × 1200 pixel JPEG under 2 MB, centred on a plain background: nothing is cropped, and small photos are enlarged to fit.",
+        "1": "Seller guides for Lazada ask for square photos between 500 × 500 (some say 800 × 800) and 2000 × 2000 pixels, up to 2 MB, with a white background for the main photo.",
+        "2": "Turn on “Trim plain borders first” to centre the product and make it fill the photo.",
+        "3": "Location and camera details are removed, so photos taken at home don’t show where you live."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Are these Lazada’s official numbers?",
+          "a": "They come from sellers’ guides to Lazada, checked in December 2026. Marketplaces change their rules, so if Lazada refuses a photo, check its seller help. Unsent is not affiliated with Lazada."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "tiktok-shop-product-image-size": {
+      "title": "TikTok Shop product image size",
+      "description": "Make product photos fit TikTok Shop: square 1200 × 1200 px JPEG under 5 MB, nothing cropped. In your browser, no upload. Do hundreds at once.",
+      "inputLabel": "product photos",
+      "highlights": {
+        "0": "Each photo becomes a 1200 × 1200 pixel JPEG under 5 MB, centred on a plain background: nothing is cropped, and small photos are enlarged to fit.",
+        "1": "TikTok Shop takes square JPG or PNG product photos larger than 300 × 300 pixels and up to 5 MB; guides suggest 800 × 800 or more.",
+        "2": "Turn on “Trim plain borders first” to centre the product and make it fill the photo.",
+        "3": "Location and camera details are removed, so photos taken at home don’t show where you live."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Are these TikTok Shop’s official numbers?",
+          "a": "They come from sellers’ guides to TikTok Shop, checked in December 2026. Marketplaces change their rules, so if TikTok Shop refuses a photo, check its seller help. Unsent is not affiliated with TikTok Shop."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "amazon-product-image-size": {
+      "title": "Amazon product image size",
+      "description": "Make product photos fit Amazon: square 2000 × 2000 px JPEG, nothing cropped. In your browser, no upload. Do hundreds at once.",
+      "inputLabel": "product photos",
+      "highlights": {
+        "0": "Each photo becomes a 2000 × 2000 pixel JPEG, centred on a plain background: nothing is cropped, and small photos are enlarged to fit.",
+        "1": "Amazon wants main images of at least 1,000 pixels on the longest side (so buyers can zoom), at most 10,000, on a pure white background with the product filling about 85% of the picture.",
+        "2": "Plain borders around the product are trimmed first, so it fills the picture.",
+        "3": "Location and camera details are removed, so photos taken at home don’t show where you live."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Are these Amazon’s official numbers?",
+          "a": "They come from Amazon’s own help pages, checked in December 2026. Marketplaces change their rules, so if Amazon refuses a photo, check its seller help. Unsent is not affiliated with Amazon."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "etsy-listing-photo-size": {
+      "title": "Etsy listing photo size",
+      "description": "Make product photos fit Etsy: square 2000 × 2000 px JPEG, nothing cropped. In your browser, no upload. Do hundreds at once.",
+      "inputLabel": "product photos",
+      "highlights": {
+        "0": "Each photo becomes a 2000 × 2000 pixel JPEG, centred on a plain background: nothing is cropped, and small photos are enlarged to fit.",
+        "1": "Etsy recommends listing photos at least 2000 pixels wide and tall; the first photo should be at least 635 pixels.",
+        "2": "Turn on “Trim plain borders first” to centre the product and make it fill the photo.",
+        "3": "Location and camera details are removed, so photos taken at home don’t show where you live."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Are these Etsy’s official numbers?",
+          "a": "They come from Etsy’s own help pages, checked in December 2026. Marketplaces change their rules, so if Etsy refuses a photo, check its seller help. Unsent is not affiliated with Etsy."
+        },
+        "2": {
           "q": "Can I process many files at once?",
           "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
         }
@@ -2438,8 +2689,13 @@
         "browserWriteItself": "This browser cannot write {{format}} itself, so the WebAssembly encoder was used.",
         "couldCreateD": "Could not create a 2D canvas context",
         "imageProcessingNeeds": "Image processing needs a browser (OffscreenCanvas is unavailable)",
+        "tooLarge": "Some images are larger than {{size}} even at the lowest quality tried. Choose a smaller size, or WebP.",
+        "qualityLowered": "Some images were saved at a lower quality to stay under {{size}}.",
+        "pngNoLimit": "PNG files have no quality setting, so the size limit was not applied. Choose JPEG or WebP to keep files under a size.",
         "exifColourProfile": "EXIF and colour-profile metadata cannot be carried into {{format}} yet; it was removed.",
-        "metadataFilesPreserved": "Metadata from {{format}} files is not preserved yet."
+        "metadataFilesPreserved": "Metadata from {{format}} files is not preserved yet.",
+        "blank": "Some images are a single plain colour, so there was nothing to trim.",
+        "limited": "Some canvases would have been larger than {{max}} pixels on a side, so they were made smaller."
       },
       "svg": {
         "notSvg": "\"{{name}}\" could not be read as an SVG image",
@@ -2449,12 +2705,12 @@
         "needsBrowser": "SVG images can only be drawn in a browser",
         "couldDraw": "The browser could not draw this SVG. It may be damaged or not valid XML."
       },
+      "geometry": {
+        "imageHasPixels": "Image has no pixels"
+      },
       "decode": {
         "couldDecodedImage": "\"{{name}}\" could not be decoded as an image",
         "couldReadHeic": "\"{{name}}\" could not be read as a HEIC photo: {{problem}}"
-      },
-      "geometry": {
-        "imageHasPixels": "Image has no pixels"
       },
       "heic": {
         "browserTRead": "this browser can’t read HEIC photos, and the HEIC decoder could not be loaded (it may not be included in this copy of Unsent, or you may be offline)",
@@ -2642,7 +2898,8 @@
   "directory": {
     "more": "More tools",
     "all": "All tools",
-    "popular": "Popular conversions"
+    "popular": "Popular conversions",
+    "shops": "Photos for online shops"
   },
   "dropZone": {
     "addMore": "+ Add more files",

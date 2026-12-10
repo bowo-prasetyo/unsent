@@ -316,6 +316,86 @@
             "help": "Menghapusnya dapat mengubah tampilan warna. Profil ini tidak berisi data pribadi."
           }
         }
+      },
+      "canvas": {
+        "title": "Taruh di kanvas",
+        "description": "Letakkan setiap foto di tengah kanvas persegi atau bentuk lain dengan latar polos, tanpa memotongnya. Bisa juga memangkas tepi polos dulu dan menjaga ukuran file, seperti yang diminta toko online.",
+        "params": {
+          "ratio": {
+            "label": "Bentuk",
+            "options": {
+              "1_3a1": "Persegi (1:1)",
+              "4_3a5": "Potret (4:5)",
+              "3_3a4": "Potret (3:4)",
+              "2_3a3": "Potret (2:3)",
+              "4_3a3": "Lanskap (4:3)",
+              "3_3a2": "Lanskap (3:2)",
+              "16_3a9": "Layar lebar (16:9)"
+            }
+          },
+          "size": {
+            "label": "Ukuran",
+            "help": "Sisi terpanjang kanvas. 0 = sebesar yang dibutuhkan foto.",
+            "unit": "px"
+          },
+          "margin": {
+            "label": "Margin",
+            "help": "Ruang kosong di setiap sisi.",
+            "unit": "%"
+          },
+          "trim": {
+            "label": "Pangkas tepi polos dulu",
+            "help": "Menghapus tepi satu warna di sekeliling foto, sehingga objek berada di tengah dan memenuhi kanvas."
+          },
+          "enlarge": {
+            "label": "Perbesar foto yang lebih kecil agar memenuhi ukuran",
+            "help": "Jika tidak, foto kecil tetap pada ukurannya dan kanvas diperkecil agar pas."
+          },
+          "format": {
+            "label": "Format keluaran",
+            "options": {
+              "same": "Sama dengan masukan",
+              "webp": "WebP",
+              "jpeg": "JPEG",
+              "png": "PNG",
+              "avif": "AVIF (terkecil, lebih lambat)"
+            }
+          },
+          "transparent": {
+            "label": "Latar transparan",
+            "help": "Membiarkan kanvas tembus pandang, bukan mengisinya. Tidak untuk JPEG."
+          },
+          "background": {
+            "label": "Latar belakang",
+            "help": "Warna kanvas."
+          },
+          "quality": {
+            "label": "Kualitas",
+            "help": "Semakin tinggi, semakin baik kualitasnya dan semakin besar berkasnya. Diabaikan untuk PNG.",
+            "unit": "%"
+          },
+          "maxSize": {
+            "label": "Ukuran file maksimal",
+            "help": "0 = tanpa batas. Kualitas diturunkan sesedikit mungkin agar tetap di bawahnya.",
+            "unit": "KB"
+          },
+          "metadata": {
+            "label": "Metadata",
+            "help": "EXIF (kamera, tanggal, lokasi GPS) dan profil warna. Hapus sebelum membagikan foto secara publik.",
+            "options": {
+              "keep": "Pertahankan jika memungkinkan",
+              "strip": "Hapus"
+            }
+          },
+          "encoder": {
+            "label": "Encoder",
+            "help": "Terkecil memakai MozJPEG dan OxiPNG: JPEG sekitar sepertiga lebih kecil, PNG sekitar 40% lebih kecil, tetapi lebih lambat.",
+            "options": {
+              "browser": "Cepat",
+              "wasm": "Berkas terkecil"
+            }
+          }
+        }
       }
     },
     "archive": {
@@ -2123,6 +2203,177 @@
           "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
         }
       }
+    },
+    "square-image": {
+      "title": "Buat gambar persegi",
+      "description": "Jadikan foto persegi tanpa memotong: letakkan di tengah latar putih atau transparan, di peramban Anda. Untuk toko, marketplace, dan profil. Tanpa unggahan.",
+      "inputLabel": "gambar",
+      "highlights": {
+        "0": "Tidak ada yang dipotong: setiap foto diletakkan di tengah dan ruang di sekelilingnya diisi warna pilihan Anda, atau dibiarkan transparan.",
+        "1": "Pilih ukuran dan margin, atau bentuk lain seperti potret 4:5 atau 16:9.",
+        "2": "Pangkas tepi polos dulu, sehingga objek berada di tengah dan memenuhi gambar.",
+        "3": "Jaga file di bawah batas ukuran: kualitas diturunkan hanya seperlunya."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "shopee-product-image-size": {
+      "title": "Ukuran foto produk Shopee",
+      "description": "Sesuaikan foto produk untuk Shopee: JPEG persegi 1024 × 1024 px di bawah 2 MB, tanpa dipotong. Di peramban Anda, tanpa unggahan. Ratusan foto sekaligus.",
+      "inputLabel": "foto produk",
+      "highlights": {
+        "0": "Setiap foto menjadi JPEG 1024 × 1024 piksel di bawah 2 MB, di tengah latar polos: tidak ada yang dipotong, dan foto kecil diperbesar agar pas.",
+        "1": "Shopee meminta foto persegi minimal 500 × 500 piksel, dalam JPG atau PNG; panduan penjual menyebut 2 MB sebagai ukuran file terbesar (sebagian menyebut 5 MB).",
+        "2": "Aktifkan “Pangkas tepi polos dulu” agar produk berada di tengah dan memenuhi foto.",
+        "3": "Lokasi dan detail kamera dihapus, sehingga foto yang diambil di rumah tidak menunjukkan tempat tinggal Anda."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah ini angka resmi Shopee?",
+          "a": "Angka ini berasal dari panduan penjual untuk Shopee, diperiksa pada Desember 2026. Marketplace bisa mengubah aturannya, jadi jika Shopee menolak foto, periksa bantuan penjualnya. Unsent tidak berafiliasi dengan Shopee."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "tokopedia-product-image-size": {
+      "title": "Ukuran foto produk Tokopedia",
+      "description": "Sesuaikan foto produk untuk Tokopedia: JPEG persegi 1200 × 1200 px di bawah 5 MB, tanpa dipotong. Di peramban Anda, tanpa unggahan. Ratusan foto sekaligus.",
+      "inputLabel": "foto produk",
+      "highlights": {
+        "0": "Setiap foto menjadi JPEG 1200 × 1200 piksel di bawah 5 MB, di tengah latar polos: tidak ada yang dipotong, dan foto kecil diperbesar agar pas.",
+        "1": "Tokopedia menerima foto produk hingga 5 MB, dari 300 × 300 sampai 2048 × 2048 piksel, dan menyarankan minimal 700 × 700.",
+        "2": "Aktifkan “Pangkas tepi polos dulu” agar produk berada di tengah dan memenuhi foto.",
+        "3": "Lokasi dan detail kamera dihapus, sehingga foto yang diambil di rumah tidak menunjukkan tempat tinggal Anda."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah ini angka resmi Tokopedia?",
+          "a": "Angka ini berasal dari halaman bantuan Tokopedia dan panduan penjual, diperiksa pada Desember 2026. Marketplace bisa mengubah aturannya, jadi jika Tokopedia menolak foto, periksa bantuan penjualnya. Unsent tidak berafiliasi dengan Tokopedia."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "lazada-product-image-size": {
+      "title": "Ukuran foto produk Lazada",
+      "description": "Sesuaikan foto produk untuk Lazada: JPEG persegi 1200 × 1200 px di bawah 2 MB, tanpa dipotong. Di peramban Anda, tanpa unggahan. Ratusan foto sekaligus.",
+      "inputLabel": "foto produk",
+      "highlights": {
+        "0": "Setiap foto menjadi JPEG 1200 × 1200 piksel di bawah 2 MB, di tengah latar polos: tidak ada yang dipotong, dan foto kecil diperbesar agar pas.",
+        "1": "Panduan penjual untuk Lazada meminta foto persegi antara 500 × 500 (sebagian menyebut 800 × 800) dan 2000 × 2000 piksel, hingga 2 MB, dengan latar putih untuk foto utama.",
+        "2": "Aktifkan “Pangkas tepi polos dulu” agar produk berada di tengah dan memenuhi foto.",
+        "3": "Lokasi dan detail kamera dihapus, sehingga foto yang diambil di rumah tidak menunjukkan tempat tinggal Anda."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah ini angka resmi Lazada?",
+          "a": "Angka ini berasal dari panduan penjual untuk Lazada, diperiksa pada Desember 2026. Marketplace bisa mengubah aturannya, jadi jika Lazada menolak foto, periksa bantuan penjualnya. Unsent tidak berafiliasi dengan Lazada."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "tiktok-shop-product-image-size": {
+      "title": "Ukuran foto produk TikTok Shop",
+      "description": "Sesuaikan foto produk untuk TikTok Shop: JPEG persegi 1200 × 1200 px di bawah 5 MB, tanpa dipotong. Di peramban Anda, tanpa unggahan. Ratusan foto sekaligus.",
+      "inputLabel": "foto produk",
+      "highlights": {
+        "0": "Setiap foto menjadi JPEG 1200 × 1200 piksel di bawah 5 MB, di tengah latar polos: tidak ada yang dipotong, dan foto kecil diperbesar agar pas.",
+        "1": "TikTok Shop menerima foto produk persegi JPG atau PNG yang lebih besar dari 300 × 300 piksel dan hingga 5 MB; panduan menyarankan 800 × 800 atau lebih.",
+        "2": "Aktifkan “Pangkas tepi polos dulu” agar produk berada di tengah dan memenuhi foto.",
+        "3": "Lokasi dan detail kamera dihapus, sehingga foto yang diambil di rumah tidak menunjukkan tempat tinggal Anda."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah ini angka resmi TikTok Shop?",
+          "a": "Angka ini berasal dari panduan penjual untuk TikTok Shop, diperiksa pada Desember 2026. Marketplace bisa mengubah aturannya, jadi jika TikTok Shop menolak foto, periksa bantuan penjualnya. Unsent tidak berafiliasi dengan TikTok Shop."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "amazon-product-image-size": {
+      "title": "Ukuran foto produk Amazon",
+      "description": "Sesuaikan foto produk untuk Amazon: JPEG persegi 2000 × 2000 px, tanpa dipotong. Di peramban Anda, tanpa unggahan. Ratusan foto sekaligus.",
+      "inputLabel": "foto produk",
+      "highlights": {
+        "0": "Setiap foto menjadi JPEG 2000 × 2000 piksel, di tengah latar polos: tidak ada yang dipotong, dan foto kecil diperbesar agar pas.",
+        "1": "Amazon meminta gambar utama minimal 1.000 piksel pada sisi terpanjang (agar pembeli bisa memperbesar), paling banyak 10.000, dengan latar putih bersih dan produk memenuhi sekitar 85% gambar.",
+        "2": "Tepi polos di sekeliling produk dipangkas dulu, sehingga produk memenuhi gambar.",
+        "3": "Lokasi dan detail kamera dihapus, sehingga foto yang diambil di rumah tidak menunjukkan tempat tinggal Anda."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah ini angka resmi Amazon?",
+          "a": "Angka ini berasal dari halaman bantuan Amazon sendiri, diperiksa pada Desember 2026. Marketplace bisa mengubah aturannya, jadi jika Amazon menolak foto, periksa bantuan penjualnya. Unsent tidak berafiliasi dengan Amazon."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "etsy-listing-photo-size": {
+      "title": "Ukuran foto listing Etsy",
+      "description": "Sesuaikan foto produk untuk Etsy: JPEG persegi 2000 × 2000 px, tanpa dipotong. Di peramban Anda, tanpa unggahan. Ratusan foto sekaligus.",
+      "inputLabel": "foto produk",
+      "highlights": {
+        "0": "Setiap foto menjadi JPEG 2000 × 2000 piksel, di tengah latar polos: tidak ada yang dipotong, dan foto kecil diperbesar agar pas.",
+        "1": "Etsy menyarankan foto listing dengan lebar dan tinggi minimal 2000 piksel; foto pertama sebaiknya minimal 635 piksel.",
+        "2": "Aktifkan “Pangkas tepi polos dulu” agar produk berada di tengah dan memenuhi foto.",
+        "3": "Lokasi dan detail kamera dihapus, sehingga foto yang diambil di rumah tidak menunjukkan tempat tinggal Anda."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah ini angka resmi Etsy?",
+          "a": "Angka ini berasal dari halaman bantuan Etsy sendiri, diperiksa pada Desember 2026. Marketplace bisa mengubah aturannya, jadi jika Etsy menolak foto, periksa bantuan penjualnya. Unsent tidak berafiliasi dengan Etsy."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
     }
   },
   "recipes": {
@@ -2430,7 +2681,12 @@
         "couldCreateD": "Tidak dapat membuat konteks kanvas 2D",
         "imageProcessingNeeds": "Pemrosesan gambar memerlukan peramban (OffscreenCanvas tidak tersedia)",
         "exifColourProfile": "Metadata EXIF dan profil warna belum dapat dibawa ke {{format}}; metadata tersebut dihapus.",
-        "metadataFilesPreserved": "Metadata dari berkas {{format}} belum dipertahankan."
+        "metadataFilesPreserved": "Metadata dari berkas {{format}} belum dipertahankan.",
+        "tooLarge": "Beberapa gambar lebih besar dari {{size}} bahkan pada kualitas terendah yang dicoba. Pilih ukuran lebih kecil, atau WebP.",
+        "qualityLowered": "Beberapa gambar disimpan dengan kualitas lebih rendah agar tetap di bawah {{size}}.",
+        "pngNoLimit": "File PNG tidak punya pengaturan kualitas, jadi batas ukuran tidak diterapkan. Pilih JPEG atau WebP agar file tetap di bawah suatu ukuran.",
+        "blank": "Beberapa gambar hanya satu warna polos, jadi tidak ada yang dipangkas.",
+        "limited": "Beberapa kanvas akan lebih besar dari {{max}} piksel per sisi, jadi dibuat lebih kecil."
       },
       "decode": {
         "couldDecodedImage": "\"{{name}}\" tidak dapat didekode sebagai gambar",
@@ -2629,7 +2885,8 @@
   "directory": {
     "more": "Alat lainnya",
     "all": "Semua alat",
-    "popular": "Konversi populer"
+    "popular": "Konversi populer",
+    "shops": "Foto untuk toko online"
   },
   "dropZone": {
     "addMore": "+ Tambah berkas lagi",

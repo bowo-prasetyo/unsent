@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { LANDINGS, landingBySlug, popularLandings, primaryLanding, type Landing } from '../landing/landings';
+import { LANDINGS, landingBySlug, marketplaceLandings, popularLandings, primaryLanding, type Landing } from '../landing/landings';
 import { INTACT_URL, PLUMB_URL, UNSAID_PAGES, UNSAID_URL, unsaidPage } from '../landing/sister';
 import { MODULES } from '../modules';
 import { pageMeta, landingFor, SITE_NAME } from './meta';
@@ -204,6 +204,7 @@ function LandingPage({ landing }: { landing: Landing }) {
 /** Links to every tool. Also the site's internal linking for search engines. */
 function ToolDirectory({ current }: { current?: string }) {
   const popular = useMemo(() => popularLandings(), []);
+  const shops = useMemo(() => marketplaceLandings(), []);
   const lang = useLanguage();
   const link = (slug: string, title: string) => (
     <a href={landingPath(slug)} onClick={onLinkClick} aria-current={slug === current ? 'page' : undefined}>
@@ -237,6 +238,12 @@ function ToolDirectory({ current }: { current?: string }) {
       <ul className="popular-list">
         {popular.map((l) => (
           <li key={l.slug}>{link(l.slug, lang === 'en' ? l.title.replace(/ (converter|calculator)$/, '') : landingText(l, 'title'))}</li>
+        ))}
+      </ul>
+      <h3 className="directory-subheading">{tm('directory.shops', 'Photos for online shops')}</h3>
+      <ul className="popular-list">
+        {shops.map((l) => (
+          <li key={l.slug}>{link(l.slug, landingText(l, 'title'))}</li>
         ))}
       </ul>
     </section>
