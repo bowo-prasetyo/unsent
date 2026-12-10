@@ -383,6 +383,68 @@
           }
         }
       },
+      "background": {
+        "title": "Replace a plain background",
+        "description": "Make the plain backdrop of product photos pure white, another colour or transparent. For photos taken against a white sheet, wall or light box; nothing is uploaded.",
+        "params": {
+          "fill": {
+            "label": "New background",
+            "options": {
+              "colour": "A colour",
+              "transparent": "Transparent"
+            }
+          },
+          "colour": {
+            "label": "Colour",
+            "help": "Pure white, #ffffff, is what Amazon asks for in main product images."
+          },
+          "tolerance": {
+            "label": "Tolerance",
+            "help": "How different from the backdrop a colour may be and still be removed. Raise it for shadows and uneven light; lower it if parts of the product disappear.",
+            "unit": "%"
+          },
+          "holes": {
+            "label": "Also remove the background inside gaps",
+            "help": "Such as inside a mug handle. May remove white parts of the product too."
+          },
+          "smooth": {
+            "label": "Smooth edges",
+            "help": "Blends the outline, and takes the backdrop’s colour out of it."
+          },
+          "format": {
+            "label": "Output format",
+            "help": "A transparent background is saved as PNG when the photo would be a JPEG.",
+            "options": {
+              "same": "Same as input",
+              "webp": "WebP",
+              "jpeg": "JPEG",
+              "png": "PNG",
+              "avif": "AVIF (smallest, slower)"
+            }
+          },
+          "quality": {
+            "label": "Quality",
+            "help": "Higher is better quality and larger files. Ignored for PNG.",
+            "unit": "%"
+          },
+          "metadata": {
+            "label": "Metadata",
+            "help": "EXIF (camera, date, GPS location) and colour profile. Strip it before sharing photos publicly.",
+            "options": {
+              "keep": "Keep where possible",
+              "strip": "Remove"
+            }
+          },
+          "encoder": {
+            "label": "Encoder",
+            "help": "Smallest uses MozJPEG and OxiPNG: JPEGs about a third smaller, PNGs about 40% smaller, but slower.",
+            "options": {
+              "browser": "Fast",
+              "wasm": "Smallest files"
+            }
+          }
+        }
+      },
       "watermark": {
         "title": "Add a watermark",
         "description": "Add text or a logo to photos: in a corner, in the middle, or repeated across the whole picture so it can’t be cropped off. Mark a copy of an ID card with what it is for.",
@@ -1803,6 +1865,85 @@
         }
       }
     },
+    "white-background-product-photos": {
+      "title": "Make product photo backgrounds pure white",
+      "description": "Turn the grey, uneven backdrop of product photos into pure white, as Amazon and other shops ask. In your browser: nothing is uploaded. Hundreds at once.",
+      "inputLabel": "product photos",
+      "highlights": {
+        "0": "The backdrop becomes pure white (#ffffff), the colour Amazon asks for in main images, and the product is left as it was.",
+        "1": "For photos taken against a plain backdrop: a white sheet, a wall, a light box or a paper sweep, even with uneven light.",
+        "2": "Smooth edges: the outline is blended, with the backdrop’s grey taken out of it.",
+        "3": "Then make them square, or the size a marketplace asks for, in the same workflow."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Does it work on any photo?",
+          "a": "It works on photos taken against a plain backdrop, such as a white sheet, a wall or a light box, which is how shop photos are best taken anyway. It finds the backdrop’s colour at the edges of the photo and removes what matches it. It doesn’t use AI, so there is nothing to download and nothing is guessed, but a photo with a busy background, such as a room or a carpet, is left as it was, and the page says so."
+        },
+        "2": {
+          "q": "What about shadows, or parts of the product that disappear?",
+          "a": "Raise the tolerance to remove soft shadows and uneven light. Lower it if light parts of the product, such as a white label, are removed with the backdrop. For the best results, light the backdrop evenly and keep the product a little away from it."
+        },
+        "3": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "remove-plain-background": {
+      "title": "Remove a plain background from photos",
+      "description": "Make the plain background of product photos and logos transparent, saved as PNG. In your browser, with nothing uploaded and nothing to install.",
+      "inputLabel": "photos",
+      "highlights": {
+        "0": "The backdrop becomes transparent; JPEG photos are saved as PNG, which can keep it.",
+        "1": "For photos and scans with a plain background: products on a white sheet or wall, logos and signatures on paper.",
+        "2": "Gaps inside the subject, such as inside a mug handle, can be made transparent too.",
+        "3": "A photo with a busy background is left as it was, and the page says so."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Does it work on any photo?",
+          "a": "It works on photos taken against a plain backdrop, such as a white sheet, a wall or a light box, which is how shop photos are best taken anyway. It finds the backdrop’s colour at the edges of the photo and removes what matches it. It doesn’t use AI, so there is nothing to download and nothing is guessed, but a photo with a busy background, such as a room or a carpet, is left as it was, and the page says so."
+        },
+        "2": {
+          "q": "What about shadows, or parts of the product that disappear?",
+          "a": "Raise the tolerance to remove soft shadows and uneven light. Lower it if light parts of the product, such as a white label, are removed with the backdrop. For the best results, light the backdrop evenly and keep the product a little away from it."
+        }
+      }
+    },
+    "change-background-colour": {
+      "title": "Change the background colour of product photos",
+      "description": "Replace the plain backdrop of product photos with any colour, such as your brand’s, the same on every photo. In your browser, with nothing uploaded.",
+      "inputLabel": "product photos",
+      "highlights": {
+        "0": "Choose any colour as a hex code, such as #f5efe6, and every photo gets the same background.",
+        "1": "For photos taken against a plain backdrop; the product itself is left as it was.",
+        "2": "Smooth edges: the outline is blended into the new colour.",
+        "3": "Save it as a workflow to give the next batch the same background in two clicks."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Does it work on any photo?",
+          "a": "It works on photos taken against a plain backdrop, such as a white sheet, a wall or a light box, which is how shop photos are best taken anyway. It finds the backdrop’s colour at the edges of the photo and removes what matches it. It doesn’t use AI, so there is nothing to download and nothing is guessed, but a photo with a busy background, such as a room or a carpet, is left as it was, and the page says so."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
     "add-watermark": {
       "title": "Add a watermark to photos",
       "description": "Add your name or logo to photos in your browser: in a corner, or repeated across the picture so it can’t be cropped off. Hundreds at once. No upload.",
@@ -3159,6 +3300,11 @@
         "metadataFilesPreserved": "Metadata from {{format}} files is not preserved yet.",
         "blank": "Some images are a single plain colour, so there was nothing to trim.",
         "limited": "Some canvases would have been larger than {{max}} pixels on a side, so they were made smaller."
+      },
+      "background": {
+        "notPlain": "Some photos don’t have a plain background, so they were left as they were. This tool works on photos taken against a plain backdrop, such as a white sheet or wall.",
+        "empty": "Some pictures are all background colour, so they were left as they were.",
+        "little": "Little or no background was found around some photos. Check them, or raise the tolerance."
       },
       "svg": {
         "notSvg": "\"{{name}}\" could not be read as an SVG image",

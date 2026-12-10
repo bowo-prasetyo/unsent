@@ -46,6 +46,17 @@ export const PRIVACY_FAQ: FaqItem = {
   a: 'No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline.',
 };
 
+/** What the background tool can and can't do (image.background). */
+const BACKGROUND_FAQ: FaqItem = {
+  q: 'Does it work on any photo?',
+  a: 'It works on photos taken against a plain backdrop, such as a white sheet, a wall or a light box, which is how shop photos are best taken anyway. It finds the backdrop’s colour at the edges of the photo and removes what matches it. It doesn’t use AI, so there is nothing to download and nothing is guessed, but a photo with a busy background, such as a room or a carpet, is left as it was, and the page says so.',
+};
+
+const SHADOW_FAQ: FaqItem = {
+  q: 'What about shadows, or parts of the product that disappear?',
+  a: 'Raise the tolerance to remove soft shadows and uneven light. Lower it if light parts of the product, such as a white label, are removed with the backdrop. For the best results, light the backdrop evenly and keep the product a little away from it.',
+};
+
 /** Where HEIC photos open: the default build relies on the browser's decoder (README, "HEIC and patents"). */
 const HEIC_FAQ: FaqItem = { q: 'Which browsers can open HEIC photos?', a: 'HEIC photos are decoded by your browser’s own decoder, on your device: Safari, and Chrome or Edge on most Mac, Windows and Android devices. Firefox can’t yet. If yours can’t, the page says so as soon as you add a photo. On an iPhone you can also take photos as JPEG: Settings → Camera → Formats → Most Compatible.' };
 
@@ -560,9 +571,61 @@ export const LANDINGS: Landing[] = [
       'Keep files under a size limit: the quality is lowered only as much as needed.',
     ],
     faq: [PRIVACY_FAQ, BATCH_FAQ],
-    related: ['resize-images', 'shopee-product-image-size', 'amazon-product-image-size', 'compress-images'],
+    related: ['resize-images', 'white-background-product-photos', 'shopee-product-image-size', 'amazon-product-image-size'],
   },
   ...MARKETPLACES.map(marketplaceLanding),
+  {
+    slug: 'white-background-product-photos',
+    opId: 'image.background',
+    primary: true,
+    params: { fill: 'colour', colour: '#ffffff' },
+    title: 'Make product photo backgrounds pure white',
+    description: 'Turn the grey, uneven backdrop of product photos into pure white, as Amazon and other shops ask. In your browser: nothing is uploaded. Hundreds at once.',
+    inputLabel: 'product photos',
+    accept: ACCEPT.image,
+    highlights: [
+      'The backdrop becomes pure white (#ffffff), the colour Amazon asks for in main images, and the product is left as it was.',
+      'For photos taken against a plain backdrop: a white sheet, a wall, a light box or a paper sweep, even with uneven light.',
+      'Smooth edges: the outline is blended, with the backdrop’s grey taken out of it.',
+      'Then make them square, or the size a marketplace asks for, in the same workflow.',
+    ],
+    faq: [PRIVACY_FAQ, BACKGROUND_FAQ, SHADOW_FAQ, BATCH_FAQ],
+    related: ['remove-plain-background', 'change-background-colour', 'amazon-product-image-size', 'square-image'],
+  },
+  {
+    slug: 'remove-plain-background',
+    opId: 'image.background',
+    params: { fill: 'transparent' },
+    title: 'Remove a plain background from photos',
+    description: 'Make the plain background of product photos and logos transparent, saved as PNG. In your browser, with nothing uploaded and nothing to install.',
+    inputLabel: 'photos',
+    accept: ACCEPT.image,
+    highlights: [
+      'The backdrop becomes transparent; JPEG photos are saved as PNG, which can keep it.',
+      'For photos and scans with a plain background: products on a white sheet or wall, logos and signatures on paper.',
+      'Gaps inside the subject, such as inside a mug handle, can be made transparent too.',
+      'A photo with a busy background is left as it was, and the page says so.',
+    ],
+    faq: [PRIVACY_FAQ, BACKGROUND_FAQ, SHADOW_FAQ],
+    related: ['white-background-product-photos', 'change-background-colour', 'add-logo-to-photos', 'square-image'],
+  },
+  {
+    slug: 'change-background-colour',
+    opId: 'image.background',
+    params: { fill: 'colour' },
+    title: 'Change the background colour of product photos',
+    description: 'Replace the plain backdrop of product photos with any colour, such as your brand’s, the same on every photo. In your browser, with nothing uploaded.',
+    inputLabel: 'product photos',
+    accept: ACCEPT.image,
+    highlights: [
+      'Choose any colour as a hex code, such as #f5efe6, and every photo gets the same background.',
+      'For photos taken against a plain backdrop; the product itself is left as it was.',
+      'Smooth edges: the outline is blended into the new colour.',
+      'Save it as a workflow to give the next batch the same background in two clicks.',
+    ],
+    faq: [PRIVACY_FAQ, BACKGROUND_FAQ, BATCH_FAQ],
+    related: ['white-background-product-photos', 'remove-plain-background', 'square-image', 'add-watermark'],
+  },
   {
     slug: 'add-watermark',
     opId: 'image.watermark',

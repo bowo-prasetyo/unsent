@@ -513,6 +513,68 @@
             }
           }
         }
+      },
+      "background": {
+        "title": "Ganti latar polos",
+        "description": "Ubah latar polos foto produk menjadi putih bersih, warna lain, atau transparan. Untuk foto yang diambil dengan latar kain putih, dinding, atau light box; tidak ada yang diunggah.",
+        "params": {
+          "fill": {
+            "label": "Latar baru",
+            "options": {
+              "colour": "Sebuah warna",
+              "transparent": "Transparan"
+            }
+          },
+          "colour": {
+            "label": "Warna",
+            "help": "Putih bersih, #ffffff, adalah yang diminta Amazon untuk gambar utama produk."
+          },
+          "tolerance": {
+            "label": "Toleransi",
+            "help": "Seberapa berbeda sebuah warna dari latar dan masih ikut dihapus. Naikkan untuk bayangan dan cahaya tidak rata; turunkan jika bagian produk ikut hilang.",
+            "unit": "%"
+          },
+          "holes": {
+            "label": "Hapus juga latar di dalam celah",
+            "help": "Seperti di dalam gagang mug. Bagian putih produk bisa ikut terhapus."
+          },
+          "smooth": {
+            "label": "Haluskan tepi",
+            "help": "Membaurkan garis tepi, dan menghilangkan warna latar darinya."
+          },
+          "format": {
+            "label": "Format keluaran",
+            "help": "Latar transparan disimpan sebagai PNG jika fotonya akan menjadi JPEG.",
+            "options": {
+              "same": "Sama dengan masukan",
+              "webp": "WebP",
+              "jpeg": "JPEG",
+              "png": "PNG",
+              "avif": "AVIF (terkecil, lebih lambat)"
+            }
+          },
+          "quality": {
+            "label": "Kualitas",
+            "help": "Semakin tinggi, semakin baik kualitasnya dan semakin besar berkasnya. Diabaikan untuk PNG.",
+            "unit": "%"
+          },
+          "metadata": {
+            "label": "Metadata",
+            "help": "EXIF (kamera, tanggal, lokasi GPS) dan profil warna. Hapus sebelum membagikan foto secara publik.",
+            "options": {
+              "keep": "Pertahankan jika memungkinkan",
+              "strip": "Hapus"
+            }
+          },
+          "encoder": {
+            "label": "Encoder",
+            "help": "Terkecil memakai MozJPEG dan OxiPNG: JPEG sekitar sepertiga lebih kecil, PNG sekitar 40% lebih kecil, tetapi lebih lambat.",
+            "options": {
+              "browser": "Cepat",
+              "wasm": "Berkas terkecil"
+            }
+          }
+        }
       }
     },
     "archive": {
@@ -2806,6 +2868,85 @@
           "a": "Tidak. Hanya namanya yang berubah; isinya identik byte demi byte."
         }
       }
+    },
+    "white-background-product-photos": {
+      "title": "Buat latar foto produk putih bersih",
+      "description": "Ubah latar foto produk yang abu-abu dan tidak rata menjadi putih bersih, seperti yang diminta Amazon dan toko lain. Di browser Anda: tidak ada yang diunggah. Ratusan sekaligus.",
+      "inputLabel": "foto produk",
+      "highlights": {
+        "0": "Latar menjadi putih bersih (#ffffff), warna yang diminta Amazon untuk gambar utama, dan produknya dibiarkan apa adanya.",
+        "1": "Untuk foto yang diambil dengan latar polos: kain putih, dinding, light box, atau kertas latar, bahkan dengan cahaya yang tidak rata.",
+        "2": "Tepi halus: garis tepi dibaurkan, dan warna abu-abu latar dihilangkan darinya.",
+        "3": "Lalu jadikan persegi, atau ukuran yang diminta marketplace, dalam alur kerja yang sama."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah bisa untuk foto apa saja?",
+          "a": "Bisa untuk foto yang diambil dengan latar polos, seperti kain putih, dinding, atau light box, yang memang cara terbaik memotret produk untuk toko. Alat ini mencari warna latar di tepi foto dan menghapus bagian yang cocok dengannya. Alat ini tidak memakai AI, jadi tidak ada yang perlu diunduh dan tidak ada yang ditebak, tetapi foto dengan latar ramai, seperti ruangan atau karpet, dibiarkan apa adanya, dan halaman ini memberi tahu Anda."
+        },
+        "2": {
+          "q": "Bagaimana dengan bayangan, atau bagian produk yang ikut hilang?",
+          "a": "Naikkan toleransi untuk menghapus bayangan lembut dan cahaya yang tidak rata. Turunkan jika bagian produk yang terang, seperti label putih, ikut terhapus bersama latarnya. Untuk hasil terbaik, terangi latar dengan rata dan beri sedikit jarak antara produk dan latar."
+        },
+        "3": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
+    },
+    "remove-plain-background": {
+      "title": "Hapus latar polos dari foto",
+      "description": "Buat latar polos foto produk dan logo menjadi transparan, disimpan sebagai PNG. Di browser Anda, tanpa ada yang diunggah dan tanpa perlu memasang apa pun.",
+      "inputLabel": "foto",
+      "highlights": {
+        "0": "Latar menjadi transparan; foto JPEG disimpan sebagai PNG, yang bisa menyimpannya.",
+        "1": "Untuk foto dan pindaian dengan latar polos: produk di atas kain putih atau dinding, logo dan tanda tangan di atas kertas.",
+        "2": "Celah di dalam objek, seperti di dalam gagang mug, juga bisa dibuat transparan.",
+        "3": "Foto dengan latar ramai dibiarkan apa adanya, dan halaman ini memberi tahu Anda."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah bisa untuk foto apa saja?",
+          "a": "Bisa untuk foto yang diambil dengan latar polos, seperti kain putih, dinding, atau light box, yang memang cara terbaik memotret produk untuk toko. Alat ini mencari warna latar di tepi foto dan menghapus bagian yang cocok dengannya. Alat ini tidak memakai AI, jadi tidak ada yang perlu diunduh dan tidak ada yang ditebak, tetapi foto dengan latar ramai, seperti ruangan atau karpet, dibiarkan apa adanya, dan halaman ini memberi tahu Anda."
+        },
+        "2": {
+          "q": "Bagaimana dengan bayangan, atau bagian produk yang ikut hilang?",
+          "a": "Naikkan toleransi untuk menghapus bayangan lembut dan cahaya yang tidak rata. Turunkan jika bagian produk yang terang, seperti label putih, ikut terhapus bersama latarnya. Untuk hasil terbaik, terangi latar dengan rata dan beri sedikit jarak antara produk dan latar."
+        }
+      }
+    },
+    "change-background-colour": {
+      "title": "Ganti warna latar foto produk",
+      "description": "Ganti latar polos foto produk dengan warna apa pun, seperti warna merek Anda, sama di setiap foto. Di browser Anda, tanpa ada yang diunggah.",
+      "inputLabel": "foto produk",
+      "highlights": {
+        "0": "Pilih warna apa pun sebagai kode hex, seperti #f5efe6, dan setiap foto mendapat latar yang sama.",
+        "1": "Untuk foto yang diambil dengan latar polos; produknya sendiri dibiarkan apa adanya.",
+        "2": "Tepi halus: garis tepi dibaurkan ke warna baru.",
+        "3": "Simpan sebagai alur kerja agar batch berikutnya mendapat latar yang sama dalam dua klik."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah bisa untuk foto apa saja?",
+          "a": "Bisa untuk foto yang diambil dengan latar polos, seperti kain putih, dinding, atau light box, yang memang cara terbaik memotret produk untuk toko. Alat ini mencari warna latar di tepi foto dan menghapus bagian yang cocok dengannya. Alat ini tidak memakai AI, jadi tidak ada yang perlu diunduh dan tidak ada yang ditebak, tetapi foto dengan latar ramai, seperti ruangan atau karpet, dibiarkan apa adanya, dan halaman ini memberi tahu Anda."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
     }
   },
   "recipes": {
@@ -3305,6 +3446,11 @@
         "newNames": "nama baru",
         "oneColumn": "Daftar hanya memiliki satu kolom: tambahkan kolom berisi nama baru.",
         "sameColumn": "Pilih kolom yang berbeda untuk nama sekarang dan nama baru."
+      },
+      "background": {
+        "notPlain": "Beberapa foto tidak berlatar polos, jadi dibiarkan apa adanya. Alat ini bekerja pada foto yang diambil dengan latar polos, seperti kain putih atau dinding.",
+        "empty": "Beberapa gambar seluruhnya berwarna latar, jadi dibiarkan apa adanya.",
+        "little": "Hampir tidak ada latar yang ditemukan di sekitar beberapa foto. Periksa foto tersebut, atau naikkan toleransi."
       }
     },
     "params": {
