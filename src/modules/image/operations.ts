@@ -1,5 +1,6 @@
 import { tm } from '../../i18n/messages';
 import type { InputInfo } from '../../core/memory';
+import { REPORT_FORMAT_PARAM } from '../../core/report';
 import { IMAGE_KINDS, type OperationDef, type ParamDef, type ParamValues } from '../../core/types';
 import type { ImageJob } from './canvas';
 import type { FitMode } from './geometry';
@@ -468,4 +469,57 @@ export const stripImageMetadata: OperationDef = {
   },
 };
 
-export const imageOperations: OperationDef[] = [resizeImage, convertImage, compressImage, canvasImage, watermarkImage, stripImageMetadata];
+export const findDuplicateImages: OperationDef = {
+  id: 'image.duplicates',
+  module: MODULE,
+  title: 'Find duplicate photos',
+  description: 'Find copies of the same photo, even resized or saved in another format, and keep one of each. Or get a list of them, and keep every file.',
+  keywords: ['duplicate', 'duplicates', 'dedupe', 'deduplicate', 'remove duplicates', 'duplicate finder', 'same photo', 'similar photos', 'copies', 'clean up photos'],
+  accepts,
+  cardinality: 'all-to-many',
+  minInputs: 2,
+  requiresDom: true,
+  params: [
+    {
+      key: 'match',
+      type: 'select',
+      label: 'Find',
+      default: 'same',
+      options: [
+        { value: 'exact', label: 'Identical files only' },
+        { value: 'same', label: 'The same picture, at any size or in any format' },
+        { value: 'similar', label: 'Also near-identical shots (bursts, retakes)' },
+      ],
+    },
+    {
+      key: 'output',
+      type: 'select',
+      label: 'Result',
+      default: 'unique',
+      options: [
+        { value: 'unique', label: 'The photos, without the extra copies' },
+        { value: 'copies', label: 'Only the extra copies' },
+        { value: 'report', label: 'A list of the copies (keeps every file)' },
+      ],
+    },
+    {
+      key: 'prefer',
+      type: 'select',
+      label: 'Of each set of copies, keep',
+      default: 'largest',
+      options: [
+        { value: 'largest', label: 'The largest (most pixels, then largest file)' },
+        { value: 'first', label: 'The first in the list' },
+      ],
+    },
+    { ...REPORT_FORMAT_PARAM, visibleWhen: (v) => v.output === 'report' },
+  ],
+  // One photo at a time: its file, its decoded pixels and a small copy to measure.
+  memory: (inputs) => Math.max(0, ...inputs.map((i) => (i.pixels ? i.pixels * 4 + i.size * 2 : i.size * 20))),
+  outputKind: (input, params) => (params.output === 'report' ? (params.format === 'json' ? 'json' : 'csv') : input),
+  async run(inputs, params, ctx) {
+    return (await import('./findDuplicates')).findDuplicates(inputs, params, ctx);
+  },
+};
+
+export const imageOperations: OperationDef[] = [resizeImage, convertImage, compressImage, canvasImage, watermarkImage, stripImageMetadata, findDuplicateImages];
