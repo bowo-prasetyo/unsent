@@ -29,3 +29,42 @@ describe('params', () => {
     });
   });
 });
+
+describe('picture settings', () => {
+  // A 1×1 transparent PNG.
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  const defs: ParamDef[] = [
+    { key: 'kind', type: 'select', label: 'Kind', default: 'text', options: [{ value: 'text', label: 'Text' }, { value: 'logo', label: 'Logo' }] },
+    { key: 'logo', type: 'image', label: 'Logo', default: '', maxBytes: 100, validate: (v, values) => (values?.kind === 'logo' && !v ? 'Choose a logo' : null) },
+  ];
+
+  it('accepts none, or a PNG, JPEG or WebP data: URL', () => {
+    expect(paramErrors(defs, { kind: 'text', logo: '' })).toEqual({});
+    expect(paramErrors(defs, { kind: 'logo', logo: png })).toEqual({});
+  });
+
+  it('refuses other kinds of value', () => {
+    for (const bad of ['data:image/svg+xml;base64,PHN2Zy8+', 'data:text/html;base64,PGI+', 'https://example.org/logo.png', 'data:image/png,raw', 'data:image/png;base64,ab c', 42]) {
+      expect(paramErrors(defs, { kind: 'logo', logo: bad as string }).logo, String(bad)).toMatch(/PNG, JPEG or WebP/);
+    }
+  });
+
+  it('refuses a picture larger than allowed', () => {
+    const big = `data:image/png;base64,${'A'.repeat(200)}`;
+    expect(paramErrors(defs, { kind: 'logo', logo: big }).logo).toMatch(/at most 0 KB/);
+  });
+
+  it('lets a setting check the others', () => {
+    expect(paramErrors(defs, { kind: 'logo', logo: '' }).logo).toBe('Choose a logo');
+    expect(() => resolveParams(defs, { kind: 'logo' })).toThrow('Choose a logo');
+    expect(resolveParams(defs, { kind: 'text' })).toEqual({ kind: 'text', logo: '' });
+  });
+
+  it('reads the size and bytes of a data: URL', async () => {
+    const { dataUrlBytes, dataUrlToBlob } = await import('./params');
+    const blob = dataUrlToBlob(png);
+    expect(blob.type).toBe('image/png');
+    expect(blob.size).toBe(dataUrlBytes(png));
+    expect(new Uint8Array(await blob.arrayBuffer()).slice(1, 4)).toEqual(new TextEncoder().encode('PNG'));
+  });
+});

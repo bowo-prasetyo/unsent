@@ -5,6 +5,7 @@ import type { ImageJob } from './canvas';
 import type { FitMode } from './geometry';
 import { outputFormatFor } from './formats';
 import { parseRatio } from './canvasLayout';
+import type { WatermarkLayout } from './watermarkLayout';
 
 /** Canvas code is loaded on first use, inside the worker. */
 const canvas = () => import('./canvas');
@@ -325,6 +326,99 @@ export const canvasImage: OperationDef = {
   },
 };
 
+const hexColour = (v: string) => (/^#[0-9a-f]{6}$/i.test(v) ? null : tm('tools.code.hexColour', 'Use a hex colour such as #ffffff'));
+
+export const watermarkImage: OperationDef = {
+  id: 'image.watermark',
+  module: MODULE,
+  title: 'Add a watermark',
+  description: 'Add text or a logo to photos: in a corner, in the middle, or repeated across the whole picture so it can’t be cropped off. Mark a copy of an ID card with what it is for.',
+  keywords: ['watermark', 'logo', 'copyright', 'stamp', 'text on image', 'overlay', 'protect photos', 'id card', 'ktp', 'passport', 'brand'],
+  accepts,
+  cardinality: 'each',
+  requiresDom: true,
+  params: [
+    {
+      key: 'kind',
+      type: 'select',
+      label: 'Watermark',
+      default: 'text',
+      options: [
+        { value: 'text', label: 'Text' },
+        { value: 'logo', label: 'Logo' },
+      ],
+    },
+    {
+      key: 'text',
+      type: 'text',
+      label: 'Text',
+      default: '',
+      placeholder: '© Your name, or “For bank account opening only”',
+      validate: (v, values) => {
+        if (values?.kind === 'logo') return null;
+        if (!v.trim()) return tm('tools.code.watermark.noText', 'Type the text of the watermark.');
+        return v.length > 200 ? tm('tools.code.watermark.longText', 'Keep the watermark under 200 characters.') : null;
+      },
+      visibleWhen: (v) => v.kind !== 'logo',
+    },
+    {
+      key: 'logo',
+      type: 'image',
+      label: 'Logo',
+      help: 'PNG with a transparent background works best. Up to 1 MB; kept with saved workflows.',
+      default: '',
+      maxBytes: 1024 * 1024,
+      validate: (v, values) => (values?.kind === 'logo' && !v ? tm('tools.code.watermark.noLogo', 'Choose a logo image.') : null),
+      visibleWhen: (v) => v.kind === 'logo',
+    },
+    {
+      key: 'layout',
+      type: 'select',
+      label: 'Position',
+      default: 'bottom-right',
+      options: [
+        { value: 'bottom-right', label: 'Bottom right' },
+        { value: 'bottom-left', label: 'Bottom left' },
+        { value: 'top-right', label: 'Top right' },
+        { value: 'top-left', label: 'Top left' },
+        { value: 'center', label: 'Centre' },
+        { value: 'tiled', label: 'Repeated across the picture' },
+      ],
+    },
+    { key: 'size', type: 'number', label: 'Size', help: 'Height, as a share of the picture’s shorter side.', default: 6, min: 1, max: 50, integer: true, unit: '%' },
+    { key: 'opacity', type: 'number', label: 'Opacity', help: 'Lower lets more of the picture show through.', default: 50, min: 5, max: 100, integer: true, unit: '%' },
+    { key: 'colour', type: 'text', label: 'Colour', help: 'A thin outline keeps it readable on light and dark photos.', default: '#ffffff', validate: hexColour, visibleWhen: (v) => v.kind !== 'logo' },
+    { key: 'format', type: 'select', label: 'Output format', default: 'same', options: formatOptions },
+    { ...qualityParam, default: 90, visibleWhen: notPng },
+    backgroundParam,
+    metadataParam,
+    encoderParam('browser'),
+  ],
+  memory: (inputs, params) => imageMemory(inputs, params) + String(params.logo ?? '').length * 8,
+  outputKind: (input, params) => outputFormatFor(input, String(params.format)),
+  async run([input], params, ctx) {
+    const format = outputFormatFor(input!.kind, String(params.format));
+    return [
+      await (await canvas()).processImage(
+        input!,
+        {
+          ...job(params, format),
+          watermark: {
+            kind: params.kind === 'logo' ? 'logo' : 'text',
+            text: String(params.text ?? ''),
+            logo: String(params.logo ?? ''),
+            layout: String(params.layout) as WatermarkLayout,
+            size: Number(params.size),
+            opacity: Number(params.opacity) / 100,
+            colour: String(params.colour),
+          },
+        },
+        ctx,
+      ),
+    ];
+  },
+};
+
 export const stripImageMetadata: OperationDef = {
   id: 'image.strip-metadata',
   module: MODULE,
@@ -374,4 +468,4 @@ export const stripImageMetadata: OperationDef = {
   },
 };
 
-export const imageOperations: OperationDef[] = [resizeImage, convertImage, compressImage, canvasImage, stripImageMetadata];
+export const imageOperations: OperationDef[] = [resizeImage, convertImage, compressImage, canvasImage, watermarkImage, stripImageMetadata];

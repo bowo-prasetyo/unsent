@@ -147,11 +147,24 @@ export interface TextParam extends ParamBase {
   type: 'text';
   default: string;
   placeholder?: string;
-  /** Returns an error message, or null when valid. */
-  validate?: (value: string) => string | null;
+  /** Returns an error message, or null when valid. `values` are the step's other settings, when known. */
+  validate?: (value: string, values?: ParamValues) => string | null;
 }
 
-export type ParamDef = NumberParam | SelectParam | BooleanParam | TextParam;
+/**
+ * A small picture chosen by the user, such as a watermark's logo, kept as a
+ * `data:` URL so that saved workflows carry it with them. "" = none.
+ */
+export interface ImageParam extends ParamBase {
+  type: 'image';
+  default: '';
+  /** Largest file accepted, in bytes. */
+  maxBytes: number;
+  /** Returns an error message, or null when valid. `values` are the step's other settings, when known. */
+  validate?: (value: string, values?: ParamValues) => string | null;
+}
+
+export type ParamDef = NumberParam | SelectParam | BooleanParam | TextParam | ImageParam;
 export type ParamValues = Record<string, number | string | boolean>;
 
 // ---------------------------------------------------------------------------

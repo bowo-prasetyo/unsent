@@ -9,6 +9,8 @@ import { throwIfAborted } from '../../core/executor';
 import type { EncodableImageKind, RunContext, StudioFile } from '../../core/types';
 import { decodeImage } from './decode';
 import { downscaleSteps, planResize, type FitMode } from './geometry';
+import { dataUrlToBlob } from '../../core/params';
+import { markHeight, outlineFor, placeWatermark, TILE_ANGLE, type WatermarkLayout } from './watermarkLayout';
 import { findContentBox, fitQuality, MAX_CANVAS_SIDE, planCanvas, type Box, type CanvasOptions } from './canvasLayout';
 import { extractMetadata, hasMetadata, injectMetadata, readSegments, isExif, isIcc } from './jpegMetadata';
 
@@ -42,6 +44,22 @@ export interface ImageJob {
   };
   /** Lower the quality until the file is at most this many bytes (not PNG). 0 or absent = no limit. */
   maxBytes?: number;
+  /** Add a watermark (image.watermark), after any resizing. */
+  watermark?: Watermark;
+}
+
+export interface Watermark {
+  kind: 'text' | 'logo';
+  text: string;
+  /** The logo, as a data: URL (image settings keep pictures that way). */
+  logo: string;
+  layout: WatermarkLayout;
+  /** Height as a percentage of the picture's shorter side. */
+  size: number;
+  /** 0..1 */
+  opacity: number;
+  /** Text colour, #rrggbb. */
+  colour: string;
 }
 
 const hasDom = (): boolean => typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined';
@@ -97,6 +115,7 @@ export async function processImage(input: StudioFile, job: ImageJob, ctx: RunCon
 
   try {
     const canvas = job.canvas ? drawOnCanvas(bitmap, job, job.canvas, ctx) : drawResized(bitmap, job, input, ctx);
+    if (job.watermark) await drawWatermark(canvas, job.watermark);
 
     const finish = async (quality: number): Promise<Blob> => {
       const blob = await encode(canvas, job.format, quality, job.encoder, ctx);
@@ -211,6 +230,51 @@ function drawOnCanvas(bitmap: ImageBitmap, job: ImageJob, opts: NonNullable<Imag
   const fromBox = photo === bitmap ? box : { x: 0, y: 0, width: plan.dw, height: plan.dh };
   c.drawImage(photo, fromBox.x, fromBox.y, fromBox.width, fromBox.height, plan.dx, plan.dy, plan.dw, plan.dh);
   return canvas;
+}
+
+/** Draw a text or logo watermark onto a finished picture. */
+async function drawWatermark(canvas: OffscreenCanvas, wm: Watermark): Promise<void> {
+  const c = context(canvas);
+  const picture = { width: canvas.width, height: canvas.height };
+  const h = markHeight(picture, wm.size);
+  const logo = wm.kind === 'logo' ? await createImageBitmap(dataUrlToBlob(wm.logo)) : null;
+  try {
+    const font = (px: number) => `bold ${px}px sans-serif`;
+    const text = wm.text.trim();
+    let width: number;
+    if (logo) {
+      width = (logo.width * h) / logo.height;
+    } else {
+      c.font = font(h);
+      width = c.measureText(text).width;
+    }
+    const place = placeWatermark(picture, { width, height: h }, wm.layout);
+    const draw = (x: number, y: number) => {
+      const s = place.scale;
+      if (logo) {
+        c.drawImage(logo, x, y, width * s, h * s);
+        return;
+      }
+      c.font = font(h * s);
+      c.textBaseline = 'middle';
+      c.lineJoin = 'round';
+      c.lineWidth = Math.max(1, h * s * 0.08);
+      c.strokeStyle = outlineFor(wm.colour);
+      c.fillStyle = wm.colour;
+      c.strokeText(text, x, y + (h * s) / 2);
+      c.fillText(text, x, y + (h * s) / 2);
+    };
+    c.save();
+    c.globalAlpha = wm.opacity;
+    if (wm.layout === 'tiled') {
+      c.translate(picture.width / 2, picture.height / 2);
+      c.rotate(TILE_ANGLE);
+    }
+    for (const p of place.positions) draw(p.x, p.y);
+    c.restore();
+  } finally {
+    logo?.close();
+  }
 }
 
 /**

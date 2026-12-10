@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import type { OutputKind, ParamDef, ParamValues } from '../core/types';
 import { useLanguage } from '../i18n/i18n';
 import { tm } from '../i18n/messages';
@@ -67,6 +67,10 @@ function Field({
     </span>
   );
 
+  if (def.type === 'image') {
+    return <ImageField id={id} label={label} value={String(value)} maxBytes={def.maxBytes} disabled={disabled} describedBy={describedBy} help={help} onChange={onChange} />;
+  }
+
   if (def.type === 'boolean') {
     return (
       <div className="field field-checkbox">
@@ -120,6 +124,78 @@ function Field({
         />
       )}
       {help}
+    </div>
+  );
+}
+
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+
+/** A picture setting (a watermark's logo): chosen from a file, shown, and kept as a data: URL. */
+function ImageField({
+  id,
+  label,
+  value,
+  maxBytes,
+  disabled,
+  describedBy,
+  help,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  maxBytes: number;
+  disabled?: boolean;
+  describedBy?: string;
+  help: React.ReactNode;
+  onChange: (v: string) => void;
+}) {
+  const [problem, setProblem] = useState<string | null>(null);
+  const pick = (file: File | undefined) => {
+    if (!file) return;
+    if (!IMAGE_TYPES.includes(file.type)) {
+      setProblem(tm('paramForm.imageType', 'Choose a PNG, JPEG or WebP image.'));
+      return;
+    }
+    if (file.size > maxBytes) {
+      setProblem(tm('paramForm.imageTooLarge', 'Choose an image of at most {{size}} KB.', { size: Math.floor(maxBytes / 1024) }));
+      return;
+    }
+    setProblem(null);
+    const reader = new FileReader();
+    reader.onload = () => onChange(String(reader.result));
+    reader.onerror = () => setProblem(tm('paramForm.imageUnreadable', 'That image could not be read.'));
+    reader.readAsDataURL(file);
+  };
+  return (
+    <div className="field field-image">
+      <label htmlFor={id}>{label}</label>
+      <div className="image-pick">
+        {value ? <img src={value} alt={tm('paramForm.imageChosen', 'The chosen image')} className="image-pick-preview" data-testid="image-param-preview" /> : null}
+        <input
+          id={id}
+          type="file"
+          accept={IMAGE_TYPES.join(',')}
+          disabled={disabled}
+          aria-describedby={describedBy}
+          onChange={(e) => {
+            pick(e.target.files?.[0]);
+            e.target.value = '';
+          }}
+        />
+        {value ? (
+          <button type="button" className="btn btn-small" disabled={disabled} onClick={() => onChange('')}>
+            {tm('paramForm.imageRemove', 'Remove image')}
+          </button>
+        ) : null}
+      </div>
+      {problem ? (
+        <span className="field-error" role="alert">
+          {problem}
+        </span>
+      ) : (
+        help
+      )}
     </div>
   );
 }
