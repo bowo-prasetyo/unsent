@@ -27,8 +27,8 @@ Live at https://bowo-prasetyo.github.io/unsent/
 | Video | Merge MP4 and MOV clips (copied without loss when they match; otherwise only the picture or sound that differs is re-encoded by the browser), trim (fast and lossless, or exact), extract the sound as M4A |
 | Audio | Merge and trim M4A, MP3 and WAV, without re-encoding when the files match |
 | Archives | Create ZIP, extract ZIP (with zip-slip and zip-bomb protection), list ZIP contents |
-| Data | Convert between Excel (XLSX), CSV, JSON, XML and YAML, or reformat (keeps `00123` and IDs exact); export every Excel sheet; combine files into one workbook |
-| Files | Batch rename with patterns, streaming checksums for files of any size (SHA-256/1/512, MD5, CRC-32; `sha256sum`-compatible), file info (true type, dimensions, video and audio length and codecs, PDF details, EXIF and GPS, also for iPhone HEIC photos) |
+| Data | Convert between Excel (XLSX), CSV, JSON, XML and YAML, or reformat (keeps `00123` and IDs exact); export every Excel sheet; combine files into one workbook; keep, reorder, rename or remove columns and remove duplicate or empty rows (e.g. a product list before a marketplace upload) |
+| Files | Batch rename with patterns or from a CSV or Excel list (e.g. photos named by SKU), streaming checksums for files of any size (SHA-256/1/512, MD5, CRC-32; `sha256sum`-compatible), file info (true type, dimensions, video and audio length and codecs, PDF details, EXIF and GPS, also for iPhone HEIC photos) |
 
 - **Universal drop:** files are identified by content, and only the operations that apply are offered. A mix of PDFs and images can be combined into one PDF.
 - **Results are not lost by accident:** while results haven't been downloaded, leaving the page (a link, or the Back or Forward button) asks first, and so does closing or reloading the tab.

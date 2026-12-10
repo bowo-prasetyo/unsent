@@ -941,6 +941,48 @@ export const LANDINGS: Landing[] = [
     related: ['json-formatter', 'json-to-csv'],
   },
 
+
+  {
+    slug: 'edit-csv-columns',
+    opId: 'data.columns',
+    primary: true,
+    title: 'Remove, reorder and rename CSV columns',
+    description: 'Keep the columns you need, in the order you want, under new names, in CSV or Excel files. Trim spaces and drop empty rows. In your browser, no upload.',
+    inputLabel: 'CSV or Excel files',
+    accept: `${ACCEPT.csv},${ACCEPT.xlsx}`,
+    highlights: [
+      'Write the columns to keep, in order: “SKU, Name > Title, Price” keeps three and renames Name to Title. Or list the ones to remove.',
+      'Values stay exactly as written: IDs, prices and leading zeros (“00123”) are not turned into numbers.',
+      'Removes spaces around values and empty rows, as exports and pasted lists often have. Optionally removes duplicate rows too.',
+      'Keeps the file’s delimiter and encoding: a semicolon CSV from Excel stays one. Save it as a workflow for next month’s export.',
+    ],
+    faq: [
+      PRIVACY_FAQ,
+      {
+        q: 'What if a column name has a comma in it?',
+        a: 'Put it in double quotes, as in a CSV: “"Size, cm" > Size”. Columns can also be given by number: 1 is the first.',
+      },
+      BATCH_FAQ,
+    ],
+    related: ['remove-duplicate-rows', 'rename-files-from-csv', 'csv-to-excel', 'excel-to-csv'],
+  },
+  {
+    slug: 'remove-duplicate-rows',
+    opId: 'data.columns',
+    params: { dedupe: true },
+    title: 'Remove duplicate rows from a CSV',
+    description: 'Remove repeated rows from CSV or Excel files, or keep one row per SKU, email or other value, and the first of each. In your browser, no upload.',
+    inputLabel: 'CSV or Excel files',
+    accept: `${ACCEPT.csv},${ACCEPT.xlsx}`,
+    highlights: [
+      'Rows that match in every column are duplicates; or name one column, such as SKU, for one row per value.',
+      'The first row of each is kept, and the order stays as it was.',
+      'By SKU or another column, spaces around values and letter case don’t hide a duplicate: “ab-1 ” and “AB-1” are the same.',
+      'Values stay exactly as written, so leading zeros and long IDs survive.',
+    ],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['edit-csv-columns', 'remove-duplicate-photos', 'csv-to-excel'],
+  },
   // --- Files ---------------------------------------------------------------
   {
     slug: 'bulk-rename-files',
@@ -956,6 +998,29 @@ export const LANDINGS: Landing[] = [
     ],
     faq: [PRIVACY_FAQ, { q: 'Does renaming change the files?', a: 'No. Only the names change; the contents are byte-for-byte identical.' }],
     related: ['zip-files', 'file-type-checker'],
+  },
+  {
+    slug: 'rename-files-from-csv',
+    opId: 'file.rename-from-list',
+    primary: true,
+    title: 'Rename files from a CSV or Excel list',
+    description: 'Rename photos and other files from a spreadsheet of their current and new names, such as product photos by SKU. In your browser, no upload.',
+    inputLabel: 'files and a CSV or Excel list',
+    highlights: [
+      'Add the files and the list together. The column with the files’ names is found by itself, with or without extensions; the new names come from the first other column, or the one you choose.',
+      'Several photos of one product are numbered: SKU.jpg, SKU-2.jpg, SKU-3.jpg.',
+      'Files keep their extension and their contents: only the names change.',
+      'Files the list doesn’t name keep their names, or are left out if you choose.',
+    ],
+    faq: [
+      PRIVACY_FAQ,
+      {
+        q: 'What should the list look like?',
+        a: 'A first row with column names, then a row per file: for example “photo,sku” and “IMG_0412.jpg,MUG-RED”. Any CSV or the first sheet of an Excel workbook works, and other columns are ignored.',
+      },
+      { q: 'Does renaming change the files?', a: 'No. Only the names change; the contents are byte-for-byte identical.' },
+    ],
+    related: ['bulk-rename-files', 'edit-csv-columns', 'remove-duplicate-photos', 'square-image'],
   },
   {
     slug: 'checksum-calculator',
