@@ -2821,6 +2821,33 @@
     "notPdf": "This file could not be read as a PDF.",
     "noPreview": "Page previews are not available for this file."
   },
+  "privacy": {
+    "title": "Privacy",
+    "lead": "Your files never leave your device. Unsent opens and processes them in this browser tab, and sends nothing you add, or anything made from it, to any server.",
+    "counts": {
+      "title": "Page counts",
+      "what": "To learn which tools people use, Unsent counts how often each page is shown. When a page opens, this browser sends one request to {{host}} (GoatCounter) whose only content is the page’s name, such as {{example}}.",
+      "not": "It never sends your files, their names, the page you came from, a cookie or anything that could tell you apart from anyone else. Like any website, GoatCounter receives the request from your internet address and browser; Unsent’s GoatCounter site is set to keep only the number of times each page was shown.",
+      "skipped": "Nothing is counted when your browser asks sites not to track you (Global Privacy Control or Do Not Track), or when you turn counting off below.",
+      "none": "This copy of Unsent counts nothing: it sends no request to any other site.",
+      "browserOff": "Your browser asks sites not to track you, so this browser’s visits are not counted.",
+      "automated": "This browser is run by automation, so its visits are not counted.",
+      "switch": "Count my visits to pages",
+      "switchHelp": "Your choice is kept in this browser only."
+    },
+    "stored": {
+      "title": "Kept in this browser",
+      "text": "Saved workflows, recent runs and settings ({{library}}), your language, and your choice about page counts are kept in this browser only. Long batches keep their results in the browser’s storage until you leave, then they are deleted.",
+      "library": "Library"
+    },
+    "check": {
+      "title": "Check it yourself",
+      "counter": "The page’s security policy lets it contact only its own site and {{host}}, so even a faulty library could not send a file anywhere else.",
+      "policy": "The page’s security policy lets it contact only its own site, so even a faulty library could not send a file anywhere else.",
+      "text": "Your browser’s developer tools (the Network tab) show every request it makes, and the {{source}} is open.",
+      "source": "source code"
+    }
+  },
   "workspace": {
     "popupBlocked": "Your browser blocked the new tab. Allow pop-ups for this site, or download the file and open it in {{app}}.",
     "cantHandOff": "This copy of Unsent can’t hand files to {{app}}: download the file and open it there.",
@@ -2950,6 +2977,8 @@
     "libraryDescription": "Your saved workflows and recent runs, stored in this browser only.",
     "licencesTitle": "Licences and open source | {{app}}",
     "licencesDescription": "{{app}} is free software under the Mozilla Public License 2.0. The open-source libraries it includes, their versions, licences and source code.",
+    "privacyTitle": "Privacy | {{app}}",
+    "privacyDescription": "Your files never leave your device: {{app}} opens and processes them in your browser. What the site counts, and how to turn it off.",
     "notFoundTitle": "Page not found | {{app}}"
   }
 }

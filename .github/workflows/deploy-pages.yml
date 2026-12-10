@@ -30,10 +30,14 @@ jobs:
       - run: npm test
       # Project sites live at https://<owner>.github.io/<repo>/
       # SITE_URL makes canonical links and sitemap.xml absolute.
+      # GOATCOUNTER_CODE turns on page counts (docs/SPEC.md §6.2). It comes from the repository
+      # variable of that name (Settings → Secrets and variables → Actions → Variables); while it
+      # is unset, the site counts nothing and sends no request to any other site.
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

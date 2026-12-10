@@ -2736,6 +2736,33 @@
       "patents": "Foto HEIC memakai kompresi HEVC, yang mungkin dilindungi paten di beberapa negara. Dekoder hanya berjalan di perangkat Anda."
     }
   },
+  "privacy": {
+    "title": "Privasi",
+    "lead": "Berkas Anda tidak pernah meninggalkan perangkat Anda. Unsent membuka dan memprosesnya di tab peramban ini, dan tidak mengirim apa pun yang Anda tambahkan, atau apa pun yang dibuat darinya, ke server mana pun.",
+    "counts": {
+      "title": "Hitungan halaman",
+      "what": "Untuk mengetahui alat mana yang dipakai orang, Unsent menghitung seberapa sering setiap halaman ditampilkan. Saat halaman dibuka, peramban ini mengirim satu permintaan ke {{host}} (GoatCounter) yang isinya hanya nama halaman, misalnya {{example}}.",
+      "not": "Permintaan itu tidak pernah memuat berkas Anda, namanya, halaman asal Anda, cookie, atau apa pun yang bisa membedakan Anda dari orang lain. Seperti situs web mana pun, GoatCounter menerima permintaan itu dari alamat internet dan peramban Anda; situs GoatCounter milik Unsent diatur untuk hanya menyimpan berapa kali setiap halaman ditampilkan.",
+      "skipped": "Tidak ada yang dihitung bila peramban Anda meminta situs untuk tidak melacak Anda (Global Privacy Control atau Do Not Track), atau bila Anda mematikan penghitungan di bawah ini.",
+      "none": "Salinan Unsent ini tidak menghitung apa pun: tidak ada permintaan yang dikirim ke situs lain.",
+      "browserOff": "Peramban Anda meminta situs untuk tidak melacak Anda, jadi kunjungan dari peramban ini tidak dihitung.",
+      "automated": "Peramban ini dijalankan secara otomatis, jadi kunjungannya tidak dihitung.",
+      "switch": "Hitung kunjungan saya ke halaman",
+      "switchHelp": "Pilihan Anda hanya disimpan di peramban ini."
+    },
+    "stored": {
+      "title": "Disimpan di peramban ini",
+      "text": "Alur kerja yang disimpan, proses terbaru dan pengaturan ({{library}}), bahasa Anda, serta pilihan Anda tentang hitungan halaman hanya disimpan di peramban ini. Batch yang panjang menyimpan hasilnya di penyimpanan peramban sampai Anda pergi, lalu hasil itu dihapus.",
+      "library": "Pustaka"
+    },
+    "check": {
+      "title": "Periksa sendiri",
+      "counter": "Kebijakan keamanan halaman ini hanya mengizinkannya menghubungi situsnya sendiri dan {{host}}, jadi pustaka yang bermasalah pun tidak bisa mengirim berkas ke tempat lain.",
+      "policy": "Kebijakan keamanan halaman ini hanya mengizinkannya menghubungi situsnya sendiri, jadi pustaka yang bermasalah pun tidak bisa mengirim berkas ke tempat lain.",
+      "text": "Alat pengembang peramban Anda (tab Network) menampilkan setiap permintaan yang dibuatnya, dan {{source}} terbuka untuk umum.",
+      "source": "kode sumber"
+    }
+  },
   "paramForm": {
     "none": "Tidak perlu pengaturan."
   },
@@ -2911,6 +2938,8 @@
     "libraryDescription": "Alur kerja tersimpan dan proses terbaru Anda, hanya disimpan di peramban ini.",
     "licencesTitle": "Lisensi dan sumber terbuka | {{app}}",
     "licencesDescription": "{{app}} adalah perangkat lunak bebas di bawah Mozilla Public License 2.0. Pustaka sumber terbuka yang disertakannya, versi, lisensi, dan kode sumbernya.",
+    "privacyTitle": "Privasi | {{app}}",
+    "privacyDescription": "Berkas Anda tidak pernah meninggalkan perangkat Anda: {{app}} membuka dan memprosesnya di peramban Anda. Apa yang dihitung situs ini, dan cara mematikannya.",
     "notFoundTitle": "Halaman tidak ditemukan | {{app}}"
   }
 }

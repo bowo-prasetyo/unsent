@@ -8,6 +8,8 @@ import { registry } from './runtime';
 import { LeaveDialog } from './LeaveDialog';
 import { LibraryPage } from './LibraryPage';
 import { LicencesPage, SOURCE_URL } from './LicencesPage';
+import { PrivacyPage } from './PrivacyPage';
+import { countedPath, countPage } from './pageCount';
 import { Logo } from './Logo';
 import { Workspace } from './Workspace';
 import { startLanguage, useLanguage, useT } from '../i18n/i18n';
@@ -42,6 +44,11 @@ export function App({ path }: { path?: string }) {
     }
   }, [route, lang]);
 
+  // Count the page shown, by its fixed name, if this build counts and the reader allows it (pageCount.ts).
+  useEffect(() => {
+    countPage(countedPath(route, Boolean(landing)));
+  }, [route, landing]);
+
   return (
     <>
       <header className="site-header">
@@ -64,8 +71,9 @@ export function App({ path }: { path?: string }) {
         {route.page === 'home' && <Home />}
         {route.page === 'library' && <LibraryPage />}
         {route.page === 'licences' && <LicencesPage />}
+        {route.page === 'privacy' && <PrivacyPage />}
         {landing && <LandingPage landing={landing} />}
-        {!landing && route.page !== 'home' && route.page !== 'library' && route.page !== 'licences' && <NotFound route={route} />}
+        {!landing && route.page !== 'home' && route.page !== 'library' && route.page !== 'licences' && route.page !== 'privacy' && <NotFound route={route} />}
       </main>
       <footer className="site-footer container">
         <p className="muted small">{t('footer.private', { app: SITE_NAME })}</p>
@@ -81,6 +89,11 @@ export function App({ path }: { path?: string }) {
               licences: (
                 <a href={withBase('/licences')} onClick={onLinkClick} aria-current={route.page === 'licences' ? 'page' : undefined}>
                   {t('footer.licences')}
+                </a>
+              ),
+              privacy: (
+                <a href={withBase('/privacy')} onClick={onLinkClick} aria-current={route.page === 'privacy' ? 'page' : undefined}>
+                  {t('footer.privacy')}
                 </a>
               ),
               unsaid: <a href={UNSAID_URL}>Unsaid</a>,

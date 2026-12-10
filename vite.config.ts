@@ -15,6 +15,20 @@ function normalizeBase(base: string): string {
 }
 
 /**
+ * GOATCOUNTER_CODE=<code> builds count page visits: one request per page
+ * shown, to https://<code>.goatcounter.com/count, holding only the page's
+ * name (src/ui/pageCount.ts, docs/SPEC.md §6.2). Only the official
+ * deployment sets it (from the repository variable GOATCOUNTER_CODE), so
+ * other copies, development and the tests send nothing.
+ */
+const GOATCOUNTER_CODE = process.env.GOATCOUNTER_CODE?.trim() ?? '';
+if (GOATCOUNTER_CODE && !/^[a-z0-9][a-z0-9-]{0,62}$/.test(GOATCOUNTER_CODE)) {
+  throw new Error(`GOATCOUNTER_CODE must be a GoatCounter site code (lowercase letters, digits and hyphens), not "${GOATCOUNTER_CODE}".`);
+}
+const COUNTER_ORIGIN = GOATCOUNTER_CODE ? `https://${GOATCOUNTER_CODE}.goatcounter.com` : '';
+const COUNTER_URL = COUNTER_ORIGIN ? `${COUNTER_ORIGIN}/count` : '';
+
+/**
  * Content-Security-Policy for production builds. This is the enforceable
  * half of the privacy promise: the page may not send data to any other
  * origin, so files cannot leave the device even if a dependency tried.
@@ -28,7 +42,8 @@ const CSP = [
   "img-src 'self' blob: data:",
   // Previews of merged videos play from blob: URLs made on the device.
   "media-src 'self' blob:",
-  "connect-src 'self'",
+  // A counting build may also reach its counter, and nothing else (see GOATCOUNTER_CODE).
+  `connect-src 'self'${COUNTER_ORIGIN ? ` ${COUNTER_ORIGIN}` : ''}`,
   "worker-src 'self'",
   "font-src 'self'",
   "object-src 'none'",
@@ -219,7 +234,7 @@ function prerenderPages(): Plugin {
 export default defineConfig({
   base: BASE,
   plugins: [react(), contentSecurityPolicy(), pdfjsData(), servedAsIs(), offlineServiceWorker(), prerenderPages()],
-  define: { __LIBHEIF_JS_VERSION__: JSON.stringify(LIBHEIF_JS_VERSION), __HEIC_DECODER__: JSON.stringify(HEIC_DECODER) },
+  define: { __LIBHEIF_JS_VERSION__: JSON.stringify(LIBHEIF_JS_VERSION), __HEIC_DECODER__: JSON.stringify(HEIC_DECODER), __COUNTER_URL__: JSON.stringify(COUNTER_URL) },
   worker: { format: 'es' },
   build: { target: 'es2022', sourcemap: true, outDir: process.env.OUT_DIR ?? 'dist' },
   test: {

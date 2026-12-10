@@ -14,11 +14,12 @@
     "allTools": "Ke semua alat"
   },
   "footer": {
-    "private": "{{app}} memproses berkas secara lokal dengan Web Worker. Tanpa unggahan, tanpa akun, tanpa pelacakan. Berfungsi luring setelah dimuat.",
-    "family": "Perangkat lunak bebas di bawah Mozilla Public License 2.0 · {{source}} · {{licences}}. Untuk teks, angka, dan warna yang ditempel, lihat {{unsaid}}; untuk dokumen Word, {{intact}}; untuk berkas teks, {{plumb}}.",
+    "private": "{{app}} memproses berkas secara lokal dengan Web Worker. Tanpa unggahan, tanpa akun, tanpa cookie. Berfungsi luring setelah dimuat.",
+    "family": "Perangkat lunak bebas di bawah Mozilla Public License 2.0 · {{source}} · {{licences}} · {{privacy}}. Untuk teks, angka, dan warna yang ditempel, lihat {{unsaid}}; untuk dokumen Word, {{intact}}; untuk berkas teks, {{plumb}}.",
     "instruments": "{{name}}, semua aplikasi Bowo Prasetyo",
     "source": "Kode sumber",
     "licences": "Lisensi",
+    "privacy": "Privasi",
     "language": "Bahasa",
     "languageAuto": "Sama dengan peramban ({{language}})"
   }

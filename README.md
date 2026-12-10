@@ -36,7 +36,8 @@ Live at https://bowo-prasetyo.github.io/unsent/
 - **Workflows and library:** linear pipelines (called recipes in the code), type-checked before they run. Save them, see recent runs and repeat them on the Library page, all stored in this browser (IndexedDB), with export/import.
 - **Memory pre-flight:** jobs are checked against the device's memory before they run; large batches automatically run fewer files at once, and images too large for the browser are flagged.
 - **Results on disk:** long batches save each result in the browser's own storage on the device (OPFS) as it is made, instead of in memory, and ZIPs are built streaming. Intermediate and cleared results are deleted automatically.
-- **Private and offline:** a strict Content-Security-Policy, no third-party requests, and a service worker that precaches everything.
+- **Private and offline:** a strict Content-Security-Policy, no third-party scripts, and a service worker that precaches everything.
+- **Page counts, nothing more:** the official site counts how often each page is shown, through GoatCounter: one request per page whose only content is the page's name, with no cookie or identifier. It is skipped when the browser sends Global Privacy Control or Do Not Track, and can be turned off on the Privacy page. Builds count only with `GOATCOUNTER_CODE` set (see Deploying), so every other copy sends nothing to any other site. Details: [docs/SPEC.md §6.2](docs/SPEC.md).
 - **PDF page previews:** PDFs show their first page and page count, and the page tools show every page: click to delete or rotate, drag to reorder, click between pages to split. Drawn with PDF.js, on the device.
 - **Fidelity:** PDF metadata is preserved, and JPEG EXIF and ICC profiles survive re-encoding. When something cannot be preserved, the app says so.
 
@@ -97,6 +98,8 @@ The app is a static site. `BASE_PATH` sets the URL path it is served from (defau
 ```bash
 BASE_PATH=/unsent/ SITE_URL=https://bowo-prasetyo.github.io/unsent/ npm run build
 ```
+
+`GOATCOUNTER_CODE=<code>` turns on page counts, sent to `https://<code>.goatcounter.com` (the only other site the Content-Security-Policy then allows). Leave it unset for a copy that counts nothing. The deploy workflow reads it from the repository variable `GOATCOUNTER_CODE`. Before setting it, set the GoatCounter site to keep only the page (no referrer, browser, screen size, location, language or sessions), as the Privacy page says.
 
 The build pre-renders every page to `tools/<slug>.html` (plus `index.html` and `404.html`), so deep links work on hosts without a single-page-app fallback. `SITE_URL` is used for canonical links, `sitemap.xml` and `robots.txt`.
 
