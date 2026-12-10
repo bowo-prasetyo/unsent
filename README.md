@@ -99,7 +99,7 @@ The app is a static site. `BASE_PATH` sets the URL path it is served from (defau
 BASE_PATH=/unsent/ SITE_URL=https://bowo-prasetyo.github.io/unsent/ npm run build
 ```
 
-`GOATCOUNTER_CODE=<code>` turns on page counts, sent to `https://<code>.goatcounter.com` (the only other site the Content-Security-Policy then allows). Leave it unset for a copy that counts nothing. The deploy workflow reads it from the repository variable `GOATCOUNTER_CODE`. Before setting it, set the GoatCounter site to keep only the page (no referrer, browser, screen size, location, language or sessions), as the Privacy page says.
+`GOATCOUNTER_CODE=<code>` turns on page counts, sent to `https://<code>.goatcounter.com` (the only other site the Content-Security-Policy then allows). Leave it unset for a copy that counts nothing. The deploy workflow reads it from the repository variable `GOATCOUNTER_CODE`. Before setting it, turn off every setting under the GoatCounter site's Data collection (Individual pageviews, Sessions, Referrer, User-Agent, Size, Country, Region, Language), so it keeps only counts per page, as the Privacy page says.
 
 The build pre-renders every page to `tools/<slug>.html` (plus `index.html` and `404.html`), so deep links work on hosts without a single-page-app fallback. `SITE_URL` is used for canonical links, `sitemap.xml` and `robots.txt`.
 
