@@ -68,7 +68,7 @@ Unsent (formerly Universal File Studio) is a browser application that handles co
     - The Library page says that clearing the site's data in the browser removes what all four apps keep on the shared address, and that Export keeps a copy. The protocol file is the same in Unsaid; Intact's copy is `src/family.js`.
 - A mistyped slug (e.g. `/tools/csv-json`) gets a 404 with a "Did you mean…" link.
 - Languages: the family's (English, Indonesian and Japanese), chosen by its shared rules and written in its message format ([i18n-family.md](i18n-family.md); shared words in [i18n-glossary.md](i18n-glossary.md)). Every screen is translatable and translated: the pages, the operations (titles, settings, warnings and errors, which the worker writes in the reader's language) and every tool page's copy and questions. Pages are pre-rendered in English and turn to the reader's language once hydrated, title and description included; the language menu is in the footer. Results and the files written are the same in every language.
-- Not done yet: translated pages for search engines (their addresses, `hreflang`), per-page Open Graph images, and a search box.
+- Not done yet: translated pages for search engines, planned in [i18n-family.md](i18n-family.md) §7 (a pre-rendered copy per language at `/unsent/<code>/tools/<slug>` with English slugs and `hreflang` links, live once each language is reviewed; Unsent first); per-page Open Graph images; and a search box.
 ### 4.3 Batch processing
 - Each step runs over all of its files with bounded concurrency. The limit is the worker pool size, `min(cores − 1, 4)`.
 - **A failure in one file never fails the batch.** Failures are collected per file and shown with the reason.

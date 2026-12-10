@@ -28,9 +28,10 @@ builds, or once chosen.
 Every app picks the interface language the same way, taking the first of these
 that gives one:
 
-1. **The page's address**, `?lang=ja`: for that page only, never saved. It is
-   for links meant to open in one language (a support answer, a translated page
-   for search engines, a test). A code the app doesn't have is ignored.
+1. **The page's address**: its language folder (`/unsent/ja/tools/merge-pdf`,
+   §7), or `?lang=ja`. For that page only, never saved. It is for pages and
+   links meant to open in one language (a page found through a search engine, a
+   support answer, a test). A code the app doesn't have is ignored.
 2. **The family's choice**, kept in `localStorage` under **`family.language`**.
    Its value is a code, or `""` for "the same as the browser"; no value at all
    means nobody has chosen yet. Every app's language menu reads and writes this
@@ -79,7 +80,7 @@ tested the same way, so change them together.
   `count`. Indonesian and Japanese use only `_other`; English needs `_one` and
   `_other`. A `_zero` form may be added where "no files" reads better than
   "0 files". Intact, with its natural keys, writes a plural as two
-  messages chosen in code (`n === 1 ? '1 page' : '{{n}} pages'`), which is
+  messages chosen in code (`tn(n, '1 page', '{{n}} pages')`), which is
   enough for English, Indonesian and Japanese; it moves to suffixed keys
   before a language with more forms is added.
 - **Markup** is limited to `<strong>`, `<em>`, `<kbd>` and `<code>`, never
@@ -126,12 +127,58 @@ word wins: Undo is *Urungkan* and Find is *Cari* everywhere, though Word says
    `family.language`; an older setting is adopted once; another tab's choice
    applies.
 
-## 7. Not decided yet
+## 7. Pages for search engines
 
-- Translated pages for search engines (Unsaid's and Unsent's pre-rendered tool
-  pages): their addresses (`/id/json-formatter`?), `hreflang` links, and
-  whether search keywords are translated. Rule 2.1 (`?lang=`) already lets such
-  a page be opened in one language.
+Unsaid's and Unsent's tool pages are found through search engines, so each
+language has its own copy of them, built in that language. A page that turns
+to the reader's language only once its script runs is indexed in English,
+because search engines judge the HTML they are sent; and GitHub Pages can't
+choose a language on the server.
+
+1. **Addresses: a language folder after the app's own.** English keeps the
+   addresses it has; the others add their code:
+   `/unsent/tools/merge-pdf`, `/unsent/id/tools/merge-pdf`,
+   `/unsent/ja/tools/merge-pdf`; `/unsaid/json-formatter`,
+   `/unsaid/ja/json-formatter`. No page's own name may be a language code.
+2. **Slugs stay English in every language** (`/ja/tools/merge-pdf`, not a
+   Japanese name). Japanese names turn into `%E7%B5%90…` when shared, and the
+   apps' lists of each other's pages (`sister-links.json`,
+   `family-pages.json`) and their checks stay one list. The page's title,
+   heading and text carry the words people search for.
+3. **Each copy is pre-rendered in its language**: `<html lang>`, the title,
+   the description, the text, the FAQ's structured data and `og:locale` are in
+   it before any script runs.
+4. **Every copy names all of them.** In its `<head>`, a
+   `<link rel="alternate" hreflang="…">` for each language and `x-default`
+   for English, and a canonical link to itself; the sitemap lists the same
+   alternates, and `og:locale:alternate` the other languages.
+5. **The folder decides, as rule 2.1 says**: a reader who arrives at a
+   Japanese page from a search sees Japanese, whatever the family's choice.
+   Nobody is redirected by the browser's languages: search engines' crawlers
+   mostly read in English and would never see the other copies. Choosing a
+   language in the menu on such a page goes to that language's copy, and saves
+   the choice for the family as always.
+6. **Only pages meant for search engines get copies**: the tool pages and the
+   home pages. The library, the page-not-found page and others that are not
+   indexed (`noindex`) have one address in every language, as now. Plumb and
+   Intact are editors, not pages people search for: at most their home page.
+7. **Search words:** the `keywords` meta tag is not written (search engines
+   ignore it). Before a language's copies go live, a speaker of it checks the
+   words people search for in it (Japanese: 「PDF 結合」 or 「PDF 合体」?
+   Indonesian: *gabung PDF* or *gabungkan PDF*?), and the titles use the
+   common one; the same words can be added to the app's own tool search.
+8. **Offline:** the service worker keeps the app, not every language's copy
+   of every page; a page opened offline turns to its language from the cached
+   app.
+9. **A language's copies go live only once a speaker has reviewed it** (§8):
+   a page put before search engines is the first thing a new reader sees.
+   Unsent goes first, as it has the most such pages; Unsaid then uses the
+   same code.
+
+## 8. Not decided yet
+
 - Who reviews each language before it ships, and the open terms in the
   glossary.
+- Whether to translate slugs after all, once search data shows whether
+  English ones cost readers (§7.2).
 - Right-to-left languages: the layouts would need mirroring first.
