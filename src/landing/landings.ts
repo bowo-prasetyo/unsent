@@ -1,5 +1,5 @@
 import type { ParamValues } from '../core/types';
-import { MARKETPLACES, marketplaceParams, type Marketplace } from './marketplaces';
+import { MARKETPLACES, marketplaceParams, marketplacePixels, type Marketplace } from './marketplaces';
 
 /**
  * Search-optimised landing pages. Each page is one operation with preset
@@ -273,7 +273,9 @@ const monthYear = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${d
 const limitText = (kb: number) => (kb % 1024 === 0 ? `${kb / 1024} MB` : `${kb} KB`);
 
 function marketplaceLanding(m: Marketplace): Landing {
-  const px = `${m.size} × ${m.size}`;
+  const { width, height } = marketplacePixels(m);
+  const px = `${width} × ${height}`;
+  const shape = m.ratio === '3:4' ? '3:4 portrait' : 'square';
   const limit = m.maxKB ? ` under ${limitText(m.maxKB)}` : '';
   const official = m.sources.filter((s) => s.official).length;
   const from =
@@ -284,7 +286,7 @@ function marketplaceLanding(m: Marketplace): Landing {
     opId: 'image.canvas',
     params: marketplaceParams(m),
     title: m.title,
-    description: `Make product photos fit ${m.name}: square ${px} px JPEG${limit}, nothing cropped. In your browser, no upload. Do hundreds at once.`,
+    description: `Make product photos fit ${m.name}: ${shape} ${px} px JPEG${limit}, nothing cropped. In your browser, no upload. Do hundreds at once.`,
     inputLabel: 'product photos',
     accept: ACCEPT.image,
     highlights: [
@@ -302,6 +304,7 @@ function marketplaceLanding(m: Marketplace): Landing {
         a: `They come from ${from}, checked in ${monthYear(m.checked)}. Marketplaces change their rules, so if ${m.name} refuses a photo, check its seller help. Unsent is not affiliated with ${m.name}.`,
       },
       BATCH_FAQ,
+      ...(m.faq ? [m.faq] : []),
     ],
     related: ['square-image', ...MARKETPLACES.filter((o) => o !== m).map((o) => o.slug).slice(0, 3)],
   };

@@ -19,12 +19,16 @@ export interface Marketplace {
   name: string;
   /** The page's title: what sellers search for. */
   title: string;
-  /** Square canvas size in pixels. */
+  /** The picture's shape: square unless given. */
+  ratio?: '1:1' | '3:4';
+  /** The picture's longest side, in pixels. */
   size: number;
   /** The file-size limit applied, in KB (0 = none). */
   maxKB: number;
   /** What the sources say, for the page (English; translated in the catalogues). */
   rule: string;
+  /** A question only this marketplace's page answers, after the shared ones. */
+  faq?: { q: string; a: string };
   /** Settings for image.canvas beyond the shared ones (MARKETPLACE_PARAMS). */
   params?: ParamValues;
   /** Where the figures come from. `official` marks the marketplace's own help pages. */
@@ -33,7 +37,7 @@ export interface Marketplace {
   checked: string;
 }
 
-/** Shared by every preset: square JPEG, enlarged to the size if smaller, MozJPEG, metadata removed. */
+/** Shared by every preset: JPEG, enlarged to the size if smaller, MozJPEG, metadata removed. */
 export const MARKETPLACE_PARAMS: ParamValues = { ratio: '1:1', enlarge: true, format: 'jpeg', encoder: 'wasm', metadata: 'strip' };
 
 export const MARKETPLACES: Marketplace[] = [
@@ -41,12 +45,34 @@ export const MARKETPLACES: Marketplace[] = [
     slug: 'shopee-product-image-size',
     name: 'Shopee',
     title: 'Shopee product image size',
-    size: 1024,
+    size: 1280,
     maxKB: 2048,
-    rule: 'Shopee asks for square photos of at least 500 × 500 pixels, in JPG or PNG; seller guides give 2 MB as the largest file (some say 5 MB).',
+    rule: 'Shopee takes JPG or PNG product photos of at least 500 × 500 pixels, up to 1280 × 1280 and 2 MB each, and up to 9 photos per product.',
+    faq: {
+      q: 'Square or 3:4?',
+      a: 'Shopee takes both. It suggests 3:4 to show products clearly; with 1:1, your first photo also becomes the promotion photo shown in search results. Use the same shape for every photo of a product.',
+    },
     sources: [
-      { url: 'https://ginee.com/my/insights/shopee-product-image-size', official: false },
-      { url: 'https://golocad.com/blog/sellers-guide-to-shopee-product-images/', official: false },
+      { url: 'https://seller.shopee.co.id/edu/article/5413/upload-produk-melalui-seller-centre', official: true },
+      { url: 'https://seller.shopee.co.id/edu/article/350', official: true },
+    ],
+    checked: '2026-12-10',
+  },
+  {
+    slug: 'shopee-3-4-product-photo-size',
+    name: 'Shopee',
+    title: 'Shopee 3:4 product photo size',
+    ratio: '3:4',
+    size: 1280,
+    maxKB: 2048,
+    rule: 'Shopee suggests 3:4 product photos to show products clearly. It takes JPG or PNG photos of at least 500 pixels a side, up to 1280 pixels and 2 MB each.',
+    faq: {
+      q: 'Square or 3:4?',
+      a: 'Shopee takes both. It suggests 3:4 to show products clearly; with 1:1, your first photo also becomes the promotion photo shown in search results. Use the same shape for every photo of a product.',
+    },
+    sources: [
+      { url: 'https://seller.shopee.co.id/edu/article/5413/upload-produk-melalui-seller-centre', official: true },
+      { url: 'https://seller.shopee.co.id/edu/article/350', official: true },
     ],
     checked: '2026-12-10',
   },
@@ -68,10 +94,12 @@ export const MARKETPLACES: Marketplace[] = [
     name: 'Lazada',
     title: 'Lazada product image size',
     size: 1200,
+    // Lazada's limit is 3 MB; sellers' guides say 2 MB, which satisfies both.
     maxKB: 2048,
-    rule: 'Seller guides for Lazada ask for square photos between 500 × 500 (some say 800 × 800) and 2000 × 2000 pixels, up to 2 MB, with a white background for the main photo.',
+    rule: 'Lazada takes up to 8 JPG or PNG product images between 330 × 330 and 5000 × 5000 pixels, up to 3 MB each (sellers’ guides say 2 MB). The first, shown in search results, should be square; guides recommend a white background.',
     sources: [
-      { url: 'https://ginee.com/my/insights/lazada-product-image/', official: false },
+      { url: 'https://community.lazada.co.th/article/add-new-product-in-lazada-seller-center-1376800-hc', official: true },
+      { url: 'https://open.lazada.com/apps/doc/doc?nodeId=30718&docId=120947', official: true },
       { url: 'https://support.channelengine.com/hc/en-us/articles/4409485398685-Lazada-marketplace-guide', official: false },
     ],
     checked: '2026-12-10',
@@ -117,4 +145,16 @@ export const MARKETPLACES: Marketplace[] = [
 ];
 
 /** The settings a marketplace's landing page presets on Fit on canvas. */
-export const marketplaceParams = (m: Marketplace): ParamValues => ({ ...MARKETPLACE_PARAMS, size: m.size, maxSize: m.maxKB, ...m.params });
+export const marketplaceParams = (m: Marketplace): ParamValues => ({
+  ...MARKETPLACE_PARAMS,
+  ratio: m.ratio ?? '1:1',
+  size: m.size,
+  maxSize: m.maxKB,
+  ...m.params,
+});
+
+/** The pictures a preset makes, in pixels (the shape fitted to the longest side, as Fit on canvas does). */
+export function marketplacePixels(m: Marketplace): { width: number; height: number } {
+  const [w, h] = m.ratio === '3:4' ? [3, 4] : [1, 1];
+  return w >= h ? { width: m.size, height: Math.round((m.size * h) / w) } : { width: Math.round((m.size * w) / h), height: m.size };
+}

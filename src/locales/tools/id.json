@@ -2308,11 +2308,11 @@
     },
     "shopee-product-image-size": {
       "title": "Ukuran foto produk Shopee",
-      "description": "Sesuaikan foto produk untuk Shopee: JPEG persegi 1024 × 1024 px di bawah 2 MB, tanpa dipotong. Di peramban Anda, tanpa unggahan. Ratusan foto sekaligus.",
+      "description": "Sesuaikan foto produk untuk Shopee: JPEG persegi 1280 × 1280 px di bawah 2 MB, tanpa dipotong. Di peramban Anda, tanpa unggahan. Ratusan foto sekaligus.",
       "inputLabel": "foto produk",
       "highlights": {
-        "0": "Setiap foto menjadi JPEG 1024 × 1024 piksel di bawah 2 MB, di tengah latar polos: tidak ada yang dipotong, dan foto kecil diperbesar agar pas.",
-        "1": "Shopee meminta foto persegi minimal 500 × 500 piksel, dalam JPG atau PNG; panduan penjual menyebut 2 MB sebagai ukuran file terbesar (sebagian menyebut 5 MB).",
+        "0": "Setiap foto menjadi JPEG 1280 × 1280 piksel di bawah 2 MB, di tengah latar polos: tidak ada yang dipotong, dan foto kecil diperbesar agar pas.",
+        "1": "Shopee menerima foto produk JPG atau PNG minimal 500 × 500 piksel, hingga 1280 × 1280 dan 2 MB per foto, dan hingga 9 foto per produk.",
         "2": "Aktifkan “Pangkas tepi polos dulu” agar produk berada di tengah dan memenuhi foto.",
         "3": "Lokasi dan detail kamera dihapus, sehingga foto yang diambil di rumah tidak menunjukkan tempat tinggal Anda."
       },
@@ -2323,13 +2323,46 @@
         },
         "1": {
           "q": "Apakah ini angka resmi Shopee?",
-          "a": "Angka ini berasal dari panduan penjual untuk Shopee, diperiksa pada Desember 2026. Marketplace bisa mengubah aturannya, jadi jika Shopee menolak foto, periksa bantuan penjualnya. Unsent tidak berafiliasi dengan Shopee."
+          "a": "Angka ini berasal dari halaman bantuan Shopee sendiri, diperiksa pada Desember 2026. Marketplace bisa mengubah aturannya, jadi jika Shopee menolak foto, periksa bantuan penjualnya. Unsent tidak berafiliasi dengan Shopee."
         },
         "2": {
           "q": "Bisakah saya memproses banyak berkas sekaligus?",
           "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        },
+        "3": {
+          "q": "Persegi atau 3:4?",
+          "a": "Shopee menerima keduanya. Shopee menyarankan 3:4 agar produk terlihat jelas; dengan 1:1, foto pertama Anda juga menjadi foto promosi yang tampil di hasil pencarian. Gunakan bentuk yang sama untuk semua foto satu produk."
         }
       }
+    },
+    "shopee-3-4-product-photo-size": {
+      "inputLabel": "foto produk",
+      "highlights": {
+        "2": "Aktifkan “Pangkas tepi polos dulu” agar produk berada di tengah dan memenuhi foto.",
+        "3": "Lokasi dan detail kamera dihapus, sehingga foto yang diambil di rumah tidak menunjukkan tempat tinggal Anda.",
+        "0": "Setiap foto menjadi JPEG 960 × 1280 piksel di bawah 2 MB, di tengah latar polos: tidak ada yang dipotong, dan foto kecil diperbesar agar pas.",
+        "1": "Shopee menyarankan foto produk 3:4 agar produk terlihat jelas. Shopee menerima foto JPG atau PNG minimal 500 piksel per sisi, hingga 1280 piksel dan 2 MB per foto."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Apakah ini angka resmi Shopee?",
+          "a": "Angka ini berasal dari halaman bantuan Shopee sendiri, diperiksa pada Desember 2026. Marketplace bisa mengubah aturannya, jadi jika Shopee menolak foto, periksa bantuan penjualnya. Unsent tidak berafiliasi dengan Shopee."
+        },
+        "2": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        },
+        "3": {
+          "q": "Persegi atau 3:4?",
+          "a": "Shopee menerima keduanya. Shopee menyarankan 3:4 agar produk terlihat jelas; dengan 1:1, foto pertama Anda juga menjadi foto promosi yang tampil di hasil pencarian. Gunakan bentuk yang sama untuk semua foto satu produk."
+        }
+      },
+      "title": "Ukuran foto produk Shopee 3:4",
+      "description": "Sesuaikan foto produk untuk Shopee: JPEG potret 3:4 960 × 1280 px di bawah 2 MB, tanpa dipotong. Di peramban Anda, tanpa unggahan. Ratusan foto sekaligus."
     },
     "tokopedia-product-image-size": {
       "title": "Ukuran foto produk Tokopedia",
@@ -2362,7 +2395,7 @@
       "inputLabel": "foto produk",
       "highlights": {
         "0": "Setiap foto menjadi JPEG 1200 × 1200 piksel di bawah 2 MB, di tengah latar polos: tidak ada yang dipotong, dan foto kecil diperbesar agar pas.",
-        "1": "Panduan penjual untuk Lazada meminta foto persegi antara 500 × 500 (sebagian menyebut 800 × 800) dan 2000 × 2000 piksel, hingga 2 MB, dengan latar putih untuk foto utama.",
+        "1": "Lazada menerima hingga 8 gambar produk JPG atau PNG antara 330 × 330 dan 5000 × 5000 piksel, hingga 3 MB per gambar (panduan penjual menyebut 2 MB). Gambar pertama, yang tampil di hasil pencarian, sebaiknya persegi; panduan menyarankan latar putih.",
         "2": "Aktifkan “Pangkas tepi polos dulu” agar produk berada di tengah dan memenuhi foto.",
         "3": "Lokasi dan detail kamera dihapus, sehingga foto yang diambil di rumah tidak menunjukkan tempat tinggal Anda."
       },
@@ -2373,7 +2406,7 @@
         },
         "1": {
           "q": "Apakah ini angka resmi Lazada?",
-          "a": "Angka ini berasal dari panduan penjual untuk Lazada, diperiksa pada Desember 2026. Marketplace bisa mengubah aturannya, jadi jika Lazada menolak foto, periksa bantuan penjualnya. Unsent tidak berafiliasi dengan Lazada."
+          "a": "Angka ini berasal dari halaman bantuan Lazada dan panduan penjual, diperiksa pada Desember 2026. Marketplace bisa mengubah aturannya, jadi jika Lazada menolak foto, periksa bantuan penjualnya. Unsent tidak berafiliasi dengan Lazada."
         },
         "2": {
           "q": "Bisakah saya memproses banyak berkas sekaligus?",

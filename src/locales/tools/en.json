@@ -1520,11 +1520,11 @@
     },
     "shopee-product-image-size": {
       "title": "Shopee product image size",
-      "description": "Make product photos fit Shopee: square 1024 × 1024 px JPEG under 2 MB, nothing cropped. In your browser, no upload. Do hundreds at once.",
+      "description": "Make product photos fit Shopee: square 1280 × 1280 px JPEG under 2 MB, nothing cropped. In your browser, no upload. Do hundreds at once.",
       "inputLabel": "product photos",
       "highlights": {
-        "0": "Each photo becomes a 1024 × 1024 pixel JPEG under 2 MB, centred on a plain background: nothing is cropped, and small photos are enlarged to fit.",
-        "1": "Shopee asks for square photos of at least 500 × 500 pixels, in JPG or PNG; seller guides give 2 MB as the largest file (some say 5 MB).",
+        "0": "Each photo becomes a 1280 × 1280 pixel JPEG under 2 MB, centred on a plain background: nothing is cropped, and small photos are enlarged to fit.",
+        "1": "Shopee takes JPG or PNG product photos of at least 500 × 500 pixels, up to 1280 × 1280 and 2 MB each, and up to 9 photos per product.",
         "2": "Turn on “Trim plain borders first” to centre the product and make it fill the photo.",
         "3": "Location and camera details are removed, so photos taken at home don’t show where you live."
       },
@@ -1535,11 +1535,44 @@
         },
         "1": {
           "q": "Are these Shopee’s official numbers?",
-          "a": "They come from sellers’ guides to Shopee, checked in December 2026. Marketplaces change their rules, so if Shopee refuses a photo, check its seller help. Unsent is not affiliated with Shopee."
+          "a": "They come from Shopee’s own help pages, checked in December 2026. Marketplaces change their rules, so if Shopee refuses a photo, check its seller help. Unsent is not affiliated with Shopee."
         },
         "2": {
           "q": "Can I process many files at once?",
           "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        },
+        "3": {
+          "q": "Square or 3:4?",
+          "a": "Shopee takes both. It suggests 3:4 to show products clearly; with 1:1, your first photo also becomes the promotion photo shown in search results. Use the same shape for every photo of a product."
+        }
+      }
+    },
+    "shopee-3-4-product-photo-size": {
+      "title": "Shopee 3:4 product photo size",
+      "description": "Make product photos fit Shopee: 3:4 portrait 960 × 1280 px JPEG under 2 MB, nothing cropped. In your browser, no upload. Do hundreds at once.",
+      "inputLabel": "product photos",
+      "highlights": {
+        "0": "Each photo becomes a 960 × 1280 pixel JPEG under 2 MB, centred on a plain background: nothing is cropped, and small photos are enlarged to fit.",
+        "1": "Shopee suggests 3:4 product photos to show products clearly. It takes JPG or PNG photos of at least 500 pixels a side, up to 1280 pixels and 2 MB each.",
+        "2": "Turn on “Trim plain borders first” to centre the product and make it fill the photo.",
+        "3": "Location and camera details are removed, so photos taken at home don’t show where you live."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Are these Shopee’s official numbers?",
+          "a": "They come from Shopee’s own help pages, checked in December 2026. Marketplaces change their rules, so if Shopee refuses a photo, check its seller help. Unsent is not affiliated with Shopee."
+        },
+        "2": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        },
+        "3": {
+          "q": "Square or 3:4?",
+          "a": "Shopee takes both. It suggests 3:4 to show products clearly; with 1:1, your first photo also becomes the promotion photo shown in search results. Use the same shape for every photo of a product."
         }
       }
     },
@@ -1574,7 +1607,7 @@
       "inputLabel": "product photos",
       "highlights": {
         "0": "Each photo becomes a 1200 × 1200 pixel JPEG under 2 MB, centred on a plain background: nothing is cropped, and small photos are enlarged to fit.",
-        "1": "Seller guides for Lazada ask for square photos between 500 × 500 (some say 800 × 800) and 2000 × 2000 pixels, up to 2 MB, with a white background for the main photo.",
+        "1": "Lazada takes up to 8 JPG or PNG product images between 330 × 330 and 5000 × 5000 pixels, up to 3 MB each (sellers’ guides say 2 MB). The first, shown in search results, should be square; guides recommend a white background.",
         "2": "Turn on “Trim plain borders first” to centre the product and make it fill the photo.",
         "3": "Location and camera details are removed, so photos taken at home don’t show where you live."
       },
@@ -1585,7 +1618,7 @@
         },
         "1": {
           "q": "Are these Lazada’s official numbers?",
-          "a": "They come from sellers’ guides to Lazada, checked in December 2026. Marketplaces change their rules, so if Lazada refuses a photo, check its seller help. Unsent is not affiliated with Lazada."
+          "a": "They come from Lazada’s help pages and sellers’ guides, checked in December 2026. Marketplaces change their rules, so if Lazada refuses a photo, check its seller help. Unsent is not affiliated with Lazada."
         },
         "2": {
           "q": "Can I process many files at once?",
