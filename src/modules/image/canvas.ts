@@ -12,6 +12,7 @@ import { downscaleSteps, planResize, type FitMode } from './geometry';
 import { dataUrlToBlob } from '../../core/params';
 import { markHeight, outlineFor, placeWatermark, TILE_ANGLE, type WatermarkLayout } from './watermarkLayout';
 import { findContentBox, fitQuality, MAX_CANVAS_SIDE, planCanvas, type Box, type CanvasOptions } from './canvasLayout';
+import { applyBackdrop, findBackdrop, hexToRgb, type BackdropOptions } from './background';
 import { extractMetadata, hasMetadata, injectMetadata, readSegments, isExif, isIcc } from './jpegMetadata';
 
 /**
@@ -46,6 +47,8 @@ export interface ImageJob {
   maxBytes?: number;
   /** Add a watermark (image.watermark), after any resizing. */
   watermark?: Watermark;
+  /** Remove a plain backdrop (image.background): fill it with a colour, or null for transparent. */
+  backdrop?: BackdropOptions & { fill: string | null };
 }
 
 export interface Watermark {
@@ -115,6 +118,7 @@ export async function processImage(input: StudioFile, job: ImageJob, ctx: RunCon
 
   try {
     const canvas = job.canvas ? drawOnCanvas(bitmap, job, job.canvas, ctx) : drawResized(bitmap, job, input, ctx);
+    if (job.backdrop) removeBackdrop(canvas, job.backdrop, ctx);
     if (job.watermark) await drawWatermark(canvas, job.watermark);
 
     const finish = async (quality: number): Promise<Blob> => {
@@ -230,6 +234,25 @@ function drawOnCanvas(bitmap: ImageBitmap, job: ImageJob, opts: NonNullable<Imag
   const fromBox = photo === bitmap ? box : { x: 0, y: 0, width: plan.dw, height: plan.dh };
   c.drawImage(photo, fromBox.x, fromBox.y, fromBox.width, fromBox.height, plan.dx, plan.dy, plan.dw, plan.dh);
   return canvas;
+}
+
+/** Replace a plain backdrop with a colour or with transparency. Photos without one are left as they were, with a warning. */
+function removeBackdrop(canvas: OffscreenCanvas, opts: NonNullable<ImageJob['backdrop']>, ctx: RunContext): void {
+  const c = context(canvas);
+  const image = c.getImageData(0, 0, canvas.width, canvas.height);
+  const found = findBackdrop(image.data, canvas.width, canvas.height, opts);
+  throwIfAborted(ctx.signal);
+  if (!found.ok) {
+    ctx.warn(
+      found.reason === 'not-plain'
+        ? tm('tools.code.background.notPlain', 'Some photos don’t have a plain background, so they were left as they were. This tool works on photos taken against a plain backdrop, such as a white sheet or wall.')
+        : tm('tools.code.background.empty', 'Some pictures are all background colour, so they were left as they were.'),
+    );
+    return;
+  }
+  if (found.removed < 0.01) ctx.warn(tm('tools.code.background.little', 'Little or no background was found around some photos. Check them, or raise the tolerance.'));
+  applyBackdrop(image.data, found.alpha, opts.fill ? hexToRgb(opts.fill) : null);
+  c.putImageData(image, 0, 0);
 }
 
 /** Draw a text or logo watermark onto a finished picture. */

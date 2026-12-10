@@ -420,6 +420,70 @@ export const watermarkImage: OperationDef = {
   },
 };
 
+export const replaceBackground: OperationDef = {
+  id: 'image.background',
+  module: MODULE,
+  title: 'Replace a plain background',
+  description: 'Make the plain backdrop of product photos pure white, another colour or transparent. For photos taken against a white sheet, wall or light box; nothing is uploaded.',
+  keywords: ['background', 'remove background', 'white background', 'transparent background', 'cut out', 'cutout', 'product photo', 'backdrop', 'amazon', 'marketplace', 'shop', 'png'],
+  accepts,
+  cardinality: 'each',
+  requiresDom: true,
+  params: [
+    {
+      key: 'fill',
+      type: 'select',
+      label: 'New background',
+      default: 'colour',
+      options: [
+        { value: 'colour', label: 'A colour' },
+        { value: 'transparent', label: 'Transparent' },
+      ],
+    },
+    { key: 'colour', type: 'text', label: 'Colour', help: 'Pure white, #ffffff, is what Amazon asks for in main product images.', default: '#ffffff', validate: hexColour, visibleWhen: (v) => v.fill !== 'transparent' },
+    {
+      key: 'tolerance',
+      type: 'number',
+      label: 'Tolerance',
+      help: 'How different from the backdrop a colour may be and still be removed. Raise it for shadows and uneven light; lower it if parts of the product disappear.',
+      default: 12,
+      min: 1,
+      max: 50,
+      integer: true,
+      unit: '%',
+    },
+    { key: 'holes', type: 'boolean', label: 'Also remove the background inside gaps', help: 'Such as inside a mug handle. May remove white parts of the product too.', default: false },
+    { key: 'smooth', type: 'boolean', label: 'Smooth edges', help: 'Blends the outline, and takes the backdrop’s colour out of it.', default: true },
+    { key: 'format', type: 'select', label: 'Output format', help: 'A transparent background is saved as PNG when the photo would be a JPEG.', default: 'same', options: formatOptions },
+    { ...qualityParam, default: 90, visibleWhen: notPng },
+    { ...metadataParam, default: 'strip' },
+    encoderParam('browser'),
+  ],
+  memory: (inputs, params) => imageMemory(inputs, params) + (inputs[0]?.pixels ?? inputs[0]?.size ?? 0) * 16,
+  outputKind: (input, params) => backgroundFormat(input, params),
+  async run([input], params, ctx) {
+    const format = backgroundFormat(input!.kind, params);
+    const fill = params.fill === 'transparent' ? null : String(params.colour ?? '#ffffff');
+    return [
+      await (await canvas()).processImage(
+        input!,
+        {
+          ...job(params, format),
+          background: fill ?? '#ffffff',
+          backdrop: { fill, tolerance: Number(params.tolerance ?? 12), holes: Boolean(params.holes), smooth: params.smooth !== false },
+        },
+        ctx,
+      ),
+    ];
+  },
+};
+
+/** The output format, except that a transparent background can't be a JPEG. */
+function backgroundFormat(input: Parameters<typeof outputFormatFor>[0], params: ParamValues) {
+  const format = outputFormatFor(input, String(params.format));
+  return params.fill === 'transparent' && format === 'jpeg' ? 'png' : format;
+}
+
 export const stripImageMetadata: OperationDef = {
   id: 'image.strip-metadata',
   module: MODULE,
@@ -522,4 +586,4 @@ export const findDuplicateImages: OperationDef = {
   },
 };
 
-export const imageOperations: OperationDef[] = [resizeImage, convertImage, compressImage, canvasImage, watermarkImage, stripImageMetadata, findDuplicateImages];
+export const imageOperations: OperationDef[] = [resizeImage, convertImage, compressImage, canvasImage, replaceBackground, watermarkImage, stripImageMetadata, findDuplicateImages];
