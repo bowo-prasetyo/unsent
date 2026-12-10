@@ -1,4 +1,5 @@
 import type { ParamValues } from '../core/types';
+import { MARKETPLACES, marketplaceParams, type Marketplace } from './marketplaces';
 
 /**
  * Search-optimised landing pages. Each page is one operation with preset
@@ -261,6 +262,51 @@ function imageConversion(from: ImageFrom, to: ImageTo, related: string[]): Landi
 const DATA_RELATED = ['excel-to-csv', 'csv-to-excel', 'csv-to-json', 'json-to-csv', 'xml-to-json', 'json-formatter'];
 const IMG_RELATED = ['png-to-jpg', 'jpg-to-webp', 'jpg-to-avif', 'webp-to-png', 'compress-images', 'resize-images'];
 
+// ---------------------------------------------------------------------------
+// Marketplace photo pages (data in marketplaces.ts)
+// ---------------------------------------------------------------------------
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "2026-12-10" → "December 2026". */
+const monthYear = (date: string) => `${MONTHS[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
+/** 2048 → "2 MB". */
+const limitText = (kb: number) => (kb % 1024 === 0 ? `${kb / 1024} MB` : `${kb} KB`);
+
+function marketplaceLanding(m: Marketplace): Landing {
+  const px = `${m.size} × ${m.size}`;
+  const limit = m.maxKB ? ` under ${limitText(m.maxKB)}` : '';
+  const official = m.sources.filter((s) => s.official).length;
+  const from =
+    official === m.sources.length ? `${m.name}’s own help pages` : official > 0 ? `${m.name}’s help pages and sellers’ guides` : `sellers’ guides to ${m.name}`;
+  const trimmed = Boolean(m.params?.trim);
+  return {
+    slug: m.slug,
+    opId: 'image.canvas',
+    params: marketplaceParams(m),
+    title: m.title,
+    description: `Make product photos fit ${m.name}: square ${px} px JPEG${limit}, nothing cropped. In your browser, no upload. Do hundreds at once.`,
+    inputLabel: 'product photos',
+    accept: ACCEPT.image,
+    highlights: [
+      `Each photo becomes a ${px} pixel JPEG${limit}, centred on a plain background: nothing is cropped, and small photos are enlarged to fit.`,
+      m.rule,
+      trimmed
+        ? 'Plain borders around the product are trimmed first, so it fills the picture.'
+        : 'Turn on “Trim plain borders first” to centre the product and make it fill the photo.',
+      'Location and camera details are removed, so photos taken at home don’t show where you live.',
+    ],
+    faq: [
+      PRIVACY_FAQ,
+      {
+        q: `Are these ${m.name}’s official numbers?`,
+        a: `They come from ${from}, checked in ${monthYear(m.checked)}. Marketplaces change their rules, so if ${m.name} refuses a photo, check its seller help. Unsent is not affiliated with ${m.name}.`,
+      },
+      BATCH_FAQ,
+    ],
+    related: ['square-image', ...MARKETPLACES.filter((o) => o !== m).map((o) => o.slug).slice(0, 3)],
+  };
+}
+
 export const LANDINGS: Landing[] = [
   // --- PDF -----------------------------------------------------------------
   {
@@ -496,6 +542,24 @@ export const LANDINGS: Landing[] = [
   imageConversion('heic', 'jpeg', ['heic-to-png', 'heic-to-pdf', 'compress-images']),
   imageConversion('heic', 'png', ['heic-to-jpg', 'heic-to-pdf', 'convert-images']),
 
+  {
+    slug: 'square-image',
+    opId: 'image.canvas',
+    primary: true,
+    title: 'Make images square',
+    description: 'Make photos square without cropping: centre them on a white or transparent background, in your browser. For shops, marketplaces and profiles. No upload.',
+    inputLabel: 'images',
+    accept: ACCEPT.image,
+    highlights: [
+      'Nothing is cropped: each photo is centred and the space around it filled with a colour of your choice, or left transparent.',
+      'Choose a size and a margin, or another shape such as 4:5 portrait or 16:9.',
+      'Trim plain borders first, so the subject is centred and fills the picture.',
+      'Keep files under a size limit: the quality is lowered only as much as needed.',
+    ],
+    faq: [PRIVACY_FAQ, BATCH_FAQ],
+    related: ['resize-images', 'shopee-product-image-size', 'amazon-product-image-size', 'compress-images'],
+  },
+  ...MARKETPLACES.map(marketplaceLanding),
   // --- Video ---------------------------------------------------------------
   {
     slug: 'merge-videos',
@@ -834,4 +898,7 @@ export const landingBySlug = (slug: string): Landing | undefined => BY_SLUG.get(
 export const primaryLanding = (opId: string): Landing | undefined => LANDINGS.find((l) => l.opId === opId && l.primary);
 
 /** Non-primary landings, grouped for the "Popular conversions" directory. */
-export const popularLandings = (): Landing[] => LANDINGS.filter((l) => !l.primary);
+const MARKETPLACE_SLUGS = new Set(MARKETPLACES.map((m) => m.slug));
+export const popularLandings = (): Landing[] => LANDINGS.filter((l) => !l.primary && !MARKETPLACE_SLUGS.has(l.slug));
+/** Pages with photo presets for online marketplaces. */
+export const marketplaceLandings = (): Landing[] => LANDINGS.filter((l) => MARKETPLACE_SLUGS.has(l.slug));

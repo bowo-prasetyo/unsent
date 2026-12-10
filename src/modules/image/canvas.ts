@@ -1,10 +1,15 @@
 import { tm } from '../../i18n/messages';
 import { formatNumber } from '../../i18n/locale';
+import { formatBytes } from '../../ui/format';
+
+/** A size limit as it was set, in KB ("1,060 KB"), not rounded to MB. */
+const limitText = (bytes: number) => (bytes % 1024 === 0 ? `${formatNumber(bytes / 1024)} KB` : formatBytes(bytes));
 import { extensionFor, mimeFor, replaceExtension } from '../../core/detect';
 import { throwIfAborted } from '../../core/executor';
 import type { EncodableImageKind, RunContext, StudioFile } from '../../core/types';
 import { decodeImage } from './decode';
 import { downscaleSteps, planResize, type FitMode } from './geometry';
+import { findContentBox, fitQuality, MAX_CANVAS_SIDE, planCanvas, type Box, type CanvasOptions } from './canvasLayout';
 import { extractMetadata, hasMetadata, injectMetadata, readSegments, isExif, isIcc } from './jpegMetadata';
 
 /**
@@ -28,6 +33,15 @@ export interface ImageJob {
   encoder: 'browser' | 'wasm';
   /** How many times its own size an SVG is drawn at, when there is no resize. */
   scale?: number;
+  /** Fit on canvas (image.canvas): the photo, centred on a canvas of this shape. Replaces `resize`. */
+  canvas?: CanvasOptions & {
+    /** Trim a plain border around the photo first. */
+    trim: boolean;
+    /** Leave the canvas transparent instead of filling it with `background` (not JPEG). */
+    transparent: boolean;
+  };
+  /** Lower the quality until the file is at most this many bytes (not PNG). 0 or absent = no limit. */
+  maxBytes?: number;
 }
 
 const hasDom = (): boolean => typeof OffscreenCanvas !== 'undefined' && typeof createImageBitmap !== 'undefined';
@@ -82,41 +96,32 @@ export async function processImage(input: StudioFile, job: ImageJob, ctx: RunCon
   throwIfAborted(ctx.signal);
 
   try {
-    // An SVG is already drawn at the size asked for; "enlarge" only lets rounding pass.
-    const plan = job.resize
-      ? planResize({ width: bitmap.width, height: bitmap.height }, job.resize, job.resize.fit, job.resize.enlarge || input.kind === 'svg')
-      : { width: bitmap.width, height: bitmap.height, sx: 0, sy: 0, sw: bitmap.width, sh: bitmap.height };
+    const canvas = job.canvas ? drawOnCanvas(bitmap, job, job.canvas, ctx) : drawResized(bitmap, job, input, ctx);
 
-    // Crop first (cover mode), then step down in halves for quality.
-    let source: CanvasImageSource = bitmap;
-    let sw = plan.sw;
-    let sh = plan.sh;
-    let sx = plan.sx;
-    let sy = plan.sy;
-    const steps = downscaleSteps({ width: Math.round(sw), height: Math.round(sh) }, plan);
-    let canvas!: OffscreenCanvas;
-    for (const [i, step] of steps.entries()) {
-      const isLast = i === steps.length - 1;
-      canvas = new OffscreenCanvas(step.width, step.height);
-      const c = context(canvas);
-      if (isLast && job.format === 'jpeg') {
-        c.fillStyle = job.background;
-        c.fillRect(0, 0, step.width, step.height);
+    const finish = async (quality: number): Promise<Blob> => {
+      const blob = await encode(canvas, job.format, quality, job.encoder, ctx);
+      if (!carryMeta) return blob;
+      const bytes = injectMetadata(new Uint8Array(await blob.arrayBuffer()), sourceMeta);
+      return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' });
+    };
+    let blob: Blob;
+    if (job.maxBytes && job.maxBytes > 0 && job.format !== 'png') {
+      const fitted = await fitQuality(finish, job.maxBytes, job.quality);
+      blob = fitted.result;
+      if (!fitted.fits) {
+        ctx.warn(tm('tools.code.canvas.tooLarge', 'Some images are larger than {{size}} even at the lowest quality tried. Choose a smaller size, or WebP.', { size: limitText(job.maxBytes) }));
+      } else if (fitted.quality < job.quality) {
+        ctx.warn(tm('tools.code.canvas.qualityLowered', 'Some images were saved at a lower quality to stay under {{size}}.', { size: limitText(job.maxBytes) }));
       }
-      c.drawImage(source, sx, sy, sw, sh, 0, 0, step.width, step.height);
-      source = canvas;
-      sx = 0;
-      sy = 0;
-      sw = step.width;
-      sh = step.height;
-      throwIfAborted(ctx.signal);
+    } else {
+      if (job.maxBytes && job.maxBytes > 0 && job.format === 'png') {
+        ctx.warn(tm('tools.code.canvas.pngNoLimit', 'PNG files have no quality setting, so the size limit was not applied. Choose JPEG or WebP to keep files under a size.'));
+      }
+      blob = await finish(job.quality);
     }
 
-    let blob = await encode(canvas, job.format, job.quality, job.encoder, ctx);
-
     if (carryMeta) {
-      const bytes = injectMetadata(new Uint8Array(await blob.arrayBuffer()), sourceMeta);
-      blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' });
+      // Carried by finish().
     } else if (job.metadata === 'keep' && sourceMeta && hasMetadata(sourceMeta) && job.format !== 'jpeg') {
       ctx.warn(tm('tools.code.canvas.exifColourProfile', 'EXIF and colour-profile metadata cannot be carried into {{format}} yet; it was removed.', { format: job.format.toUpperCase() }));
     } else if (job.metadata === 'keep' && input.kind !== 'jpeg' && input.kind !== 'svg' && input.kind !== job.format) {
@@ -128,6 +133,84 @@ export async function processImage(input: StudioFile, job: ImageJob, ctx: RunCon
   } finally {
     bitmap.close();
   }
+}
+
+/** Resize (or keep the size), stepping down in halves for quality. */
+function drawResized(bitmap: ImageBitmap, job: ImageJob, input: StudioFile, ctx: RunContext): OffscreenCanvas {
+  // An SVG is already drawn at the size asked for; "enlarge" only lets rounding pass.
+  const plan = job.resize
+    ? planResize({ width: bitmap.width, height: bitmap.height }, job.resize, job.resize.fit, job.resize.enlarge || input.kind === 'svg')
+    : { width: bitmap.width, height: bitmap.height, sx: 0, sy: 0, sw: bitmap.width, sh: bitmap.height };
+
+  // Crop first (cover mode), then step down in halves for quality.
+  let source: CanvasImageSource = bitmap;
+  let sw = plan.sw;
+  let sh = plan.sh;
+  let sx = plan.sx;
+  let sy = plan.sy;
+  const steps = downscaleSteps({ width: Math.round(sw), height: Math.round(sh) }, plan);
+  let canvas!: OffscreenCanvas;
+  for (const [i, step] of steps.entries()) {
+    const isLast = i === steps.length - 1;
+    canvas = new OffscreenCanvas(step.width, step.height);
+    const c = context(canvas);
+    if (isLast && job.format === 'jpeg') {
+      c.fillStyle = job.background;
+      c.fillRect(0, 0, step.width, step.height);
+    }
+    c.drawImage(source, sx, sy, sw, sh, 0, 0, step.width, step.height);
+    source = canvas;
+    sx = 0;
+    sy = 0;
+    sw = step.width;
+    sh = step.height;
+    throwIfAborted(ctx.signal);
+  }
+  return canvas;
+}
+
+/** Draw `box` of `source` at dw × dh, stepping down in halves for quality. */
+function scaled(source: CanvasImageSource, box: Box, dw: number, dh: number, ctx: RunContext): CanvasImageSource {
+  let src = source;
+  let { x: sx, y: sy, width: sw, height: sh } = box;
+  if (sx === 0 && sy === 0 && sw === dw && sh === dh) return source;
+  for (const step of downscaleSteps({ width: sw, height: sh }, { width: dw, height: dh })) {
+    const canvas = new OffscreenCanvas(step.width, step.height);
+    context(canvas).drawImage(src, sx, sy, sw, sh, 0, 0, step.width, step.height);
+    src = canvas;
+    sx = 0;
+    sy = 0;
+    sw = step.width;
+    sh = step.height;
+    throwIfAborted(ctx.signal);
+  }
+  return src;
+}
+
+/** Fit on canvas: trim a plain border if asked, then centre the photo on a canvas of the chosen shape. */
+function drawOnCanvas(bitmap: ImageBitmap, job: ImageJob, opts: NonNullable<ImageJob['canvas']>, ctx: RunContext): OffscreenCanvas {
+  let box: Box = { x: 0, y: 0, width: bitmap.width, height: bitmap.height };
+  if (opts.trim) {
+    const probe = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const c = context(probe);
+    c.drawImage(bitmap, 0, 0);
+    const found = findContentBox(c.getImageData(0, 0, bitmap.width, bitmap.height).data, bitmap.width, bitmap.height);
+    if (found) box = found;
+    else ctx.warn(tm('tools.code.canvas.blank', 'Some images are a single plain colour, so there was nothing to trim.'));
+    throwIfAborted(ctx.signal);
+  }
+  const plan = planCanvas(box, opts);
+  if (plan.limited) ctx.warn(tm('tools.code.canvas.limited', 'Some canvases would have been larger than {{max}} pixels on a side, so they were made smaller.', { max: formatNumber(MAX_CANVAS_SIDE) }));
+  const photo = scaled(bitmap, box, plan.dw, plan.dh, ctx);
+  const canvas = new OffscreenCanvas(plan.width, plan.height);
+  const c = context(canvas);
+  if (!opts.transparent || job.format === 'jpeg') {
+    c.fillStyle = job.background;
+    c.fillRect(0, 0, plan.width, plan.height);
+  }
+  const fromBox = photo === bitmap ? box : { x: 0, y: 0, width: plan.dw, height: plan.dh };
+  c.drawImage(photo, fromBox.x, fromBox.y, fromBox.width, fromBox.height, plan.dx, plan.dy, plan.dw, plan.dh);
+  return canvas;
 }
 
 /**
