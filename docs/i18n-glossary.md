@@ -7,7 +7,9 @@ repositories: change it in all four together.**
 
 Status: **in use** means an app already ships it. **Proposed** means no app
 uses it yet, so it needs a native speaker's review before it ships.
-**Open** means the apps differ today and someone needs to pick one.
+**Open** means the apps differ today and someone needs to pick one. App names
+in a status are evidence of where the term is already shipped, not a limit on
+where it may be used.
 
 ## The apps' names
 
@@ -24,7 +26,7 @@ which each app links to: "Instruments, all apps by Bowo Prasetyo",
 |---|---|---|---|---|
 | File | berkas | ファイル | in use (Plumb, Intact) | Intact's ribbon tab stays *File*, as in Word's Indonesian |
 | Folder | folder | フォルダー | in use (Plumb) | Japanese keeps the long vowel mark (ー), as Microsoft's style does |
-| Document | dokumen | ドキュメント | in use (Plumb, Intact) | Intact's Japanese says 文書, as Word does (白紙の文書, 文書の保護) |
+| Document | dokumen | 文書 / ドキュメント | in use (Plumb, Intact) | Japanese is contextual: use 文書 for the Word document itself and Intact's Word-style document labels (e.g. 白紙の文書); retain ドキュメント in established feature/UI names (e.g. ドキュメント検査) and generic editor UI. Do not mechanically replace one with the other. |
 | Draft | draf | 下書き | in use (Plumb) | |
 | Untitled | Tanpa judul (file names: `tanpa-judul`) | 無題 | in use (Plumb, Intact) | |
 | Open | Buka | 開く | in use (Plumb, Intact) | |
@@ -60,20 +62,21 @@ which each app links to: "Instruments, all apps by Bowo Prasetyo",
 | Device | perangkat | デバイス | in use (Intact: id) | |
 | Password | kata sandi | パスワード | in use (Intact: id) | |
 
-## Words for Unsaid and Unsent (proposed)
+## Words for Unsaid and Unsent
 
 | English | Indonesian | Japanese | Status | Notes |
 |---|---|---|---|---|
-| Tool | alat | ツール | proposed | |
-| Workflow | alur kerja | ワークフロー | proposed | |
-| Step (of a workflow) | langkah | ステップ | proposed | |
-| Your library | Pustaka Anda | ライブラリ | proposed | |
-| Favourite | favorit | お気に入り | proposed | |
-| Result | hasil | 結果 | proposed | |
-| Drop files here | Letakkan berkas di sini | ここにファイルをドロップ | proposed | Intact already uses *letakkan* for drop |
-| Never uploaded | tidak pernah diunggah | アップロードされません | proposed | the family's promise; keep it short and plain |
-| Licences | Lisensi | ライセンス | proposed | |
-| Page not found | Halaman tidak ditemukan | ページが見つかりません | proposed | |
+| Tool | alat | ツール | in use (Unsaid, Unsent) | |
+| Workflow | alur kerja | ワークフロー | in use (Unsaid, Unsent) | |
+| Step (of a workflow) | langkah | ステップ | in use (Unsaid, Unsent) | |
+| Check (a validator as a workflow step) | pemeriksaan | 確認ステップ | in use (Unsaid) | |
+| Your library | Pustaka Anda | ライブラリ | in use (Unsaid, Unsent) | |
+| Favourite | favorit | お気に入り | in use (Unsaid, Unsent) | |
+| Result | hasil | 結果 | in use (Unsaid, Unsent) | |
+| Drop files here | Letakkan berkas di sini | ここにファイルをドロップ | in use (Unsaid, Unsent) | Intact also uses *letakkan* for drop |
+| Never uploaded | tidak pernah diunggah | アップロードされません | in use (Unsaid, Unsent) | the family's privacy promise; keep it short and plain |
+| Licences | Lisensi | ライセンス | in use (Unsaid, Unsent) | |
+| Page not found | Halaman tidak ditemukan | ページが見つかりません | in use (Unsaid, Unsent) | |
 
 ## Style
 
