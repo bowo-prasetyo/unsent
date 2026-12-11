@@ -1,6 +1,7 @@
 import { landingBySlug, primaryLanding, type Landing } from '../landing/landings';
 import { MODULES } from '../modules';
-import type { Route } from './router';
+import { hasLanguageCopies, type Route } from './router';
+import { INDEXED_LANGUAGES, inLanguage, indexedLanguages, isIndexedLanguage, ogLocale } from '../i18n/pageLanguages';
 import { tm } from '../i18n/messages';
 import { landingFaq, landingText, moduleTitle } from '../i18n/opText';
 
@@ -22,15 +23,38 @@ export function landingFor(route: Route): Landing | undefined {
 export interface PageMeta {
   title: string;
   description: string;
-  /** App path of the canonical URL ("/tools/merge-pdf"), or null to not index. */
+  /** App path of the canonical URL ("/tools/merge-pdf", "/ja/tools/merge-pdf"), or null to not index. */
   canonicalPath: string | null;
   jsonLd: object[];
+  /** The page's language folder ('' for English). */
+  lang: string;
+  /** The page's copies put before search engines, English first, for hreflang links (docs/i18n-family.md §7.4); none when it has no others. */
+  alternates: { lang: string; path: string }[];
 }
 
-/** Title, description, canonical URL and structured data for a page; shared by the pre-renderer and the client. */
-export function pageMeta(route: Route, siteUrl = ''): PageMeta {
+/**
+ * Title, description, canonical URL and structured data for a page in a language folder ('' for
+ * English); shared by the pre-renderer and the client. The words come from tm, in the language in
+ * use. A copy in a language not yet reviewed is not indexed (`indexed`, pageLanguages.ts).
+ */
+export function pageMeta(route: Route, siteUrl = '', lang = '', indexed: readonly string[] = INDEXED_LANGUAGES): PageMeta {
+  const meta = metaIn(route, siteUrl, lang);
+  const english = meta.canonicalPath && lang ? meta.canonicalPath.slice(lang.length + 1) : meta.canonicalPath;
+  if (!isIndexedLanguage(lang, indexed)) return { ...meta, canonicalPath: null, alternates: [] };
+  const languages = indexedLanguages(indexed);
+  const alternates = english && hasLanguageCopies(route) && languages.length > 1 ? languages.map((l) => ({ lang: l, path: inLanguage(english, l) })) : [];
+  return { ...meta, alternates };
+}
+
+function metaIn(route: Route, siteUrl: string, lang: string): Omit<PageMeta, 'alternates'> {
+  const local = (path: string) => inLanguage(path, lang);
+  const abs = (path: string) => (siteUrl ? siteUrl.replace(/\/$/, '') + local(path) : local(path));
+  const meta = metaFor(route, abs);
+  return { ...meta, lang, canonicalPath: meta.canonicalPath ? local(meta.canonicalPath) : null };
+}
+
+function metaFor(route: Route, abs: (path: string) => string): Omit<PageMeta, 'alternates' | 'lang'> {
   const landing = landingFor(route);
-  const abs = (path: string) => (siteUrl ? siteUrl.replace(/\/$/, '') + path : path);
   if (landing) {
     const path = `/tools/${landing.slug}`;
     const module = MODULES.find((m) => landing.opId.startsWith(`${m.id}.`));
@@ -115,8 +139,14 @@ export function headTags(meta: PageMeta, siteUrl: string): string {
   const url = meta.canonicalPath && siteUrl ? siteUrl.replace(/\/$/, '') + meta.canonicalPath : null;
   // Social previews need an absolute image URL, so the image is only announced when SITE_URL is known.
   const image = siteUrl ? siteUrl.replace(/\/?$/, '/') + OG_IMAGE.path : null;
+  const absolute = (path: string) => siteUrl.replace(/\/$/, '') + path;
   const tags = [
     url ? `<link rel="canonical" href="${escapeAttr(url)}" />` : '<meta name="robots" content="noindex" />',
+    // Every copy names all of them, and English as the default (docs/i18n-family.md §7.4).
+    ...(url ? meta.alternates.map((a) => `<link rel="alternate" hreflang="${a.lang}" href="${escapeAttr(absolute(a.path))}" />`) : []),
+    url && meta.alternates.length ? `<link rel="alternate" hreflang="x-default" href="${escapeAttr(absolute(meta.alternates[0]!.path))}" />` : '',
+    `<meta property="og:locale" content="${ogLocale(meta.lang)}" />`,
+    ...meta.alternates.filter((a) => a.lang !== (meta.lang || 'en')).map((a) => `<meta property="og:locale:alternate" content="${ogLocale(a.lang)}" />`),
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${SITE_NAME}" />`,
     `<meta property="og:title" content="${escapeAttr(meta.title)}" />`,
@@ -130,4 +160,23 @@ export function headTags(meta: PageMeta, siteUrl: string): string {
     ...meta.jsonLd.map((d) => `<script type="application/ld+json">${JSON.stringify(d).replace(/</g, '\\u003c')}</script>`),
   ];
   return tags.filter(Boolean).map((t) => `    ${t}`).join('\n');
+}
+
+/**
+ * sitemap.xml: every indexable page, with its copies in the other languages as alternates
+ * (docs/i18n-family.md §7.4). `pages` are app paths with their meta.
+ */
+export function sitemapXml(pages: { path: string; meta: PageMeta }[], siteUrl: string): string {
+  const absolute = (path: string) => escapeAttr(siteUrl.replace(/\/$/, '') + path);
+  const urls = pages
+    .filter((p) => p.meta.canonicalPath === p.path)
+    .map(({ path, meta }) => {
+      if (!meta.alternates.length) return `  <url><loc>${absolute(path)}</loc></url>`;
+      const links = [...meta.alternates.map((a) => [a.lang, a.path]), ['x-default', meta.alternates[0]!.path]].map(
+        ([hreflang, href]) => `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${absolute(href!)}" />`,
+      );
+      return `  <url>\n    <loc>${absolute(path)}</loc>\n${links.join('\n')}\n  </url>`;
+    });
+  const xhtml = pages.some((p) => p.meta.alternates.length) ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : '';
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${xhtml}>\n${urls.join('\n')}\n</urlset>\n`;
 }

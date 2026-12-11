@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { inLanguage, pageLanguage } from '../i18n/pageLanguages';
 
 /**
  * A tiny History API router.
@@ -6,6 +7,9 @@ import { useEffect, useState } from 'react';
  * - /privacy             what leaves the device (page counts) and the switch to turn them off
  * - /tools/<slug>        landing page (search-optimised, e.g. /tools/csv-to-json)
  * - /tools/<module.verb> operation page; same content as its primary landing, which is canonical
+ * - /<lang>/, /<lang>/tools/…  the home page and the tool pages in another language
+ *                        (src/i18n/pageLanguages.ts, docs/i18n-family.md §7); the other pages
+ *                        have one address in every language
  */
 export type Route = { page: 'home' } | { page: 'library' } | { page: 'licences' } | { page: 'privacy' } | { page: 'landing'; slug: string } | { page: 'tool'; opId: string } | { page: 'not-found' };
 
@@ -21,7 +25,15 @@ export const withBase = (appPath: string, base = BASE): string => base + appPath
 export function parseRoute(pathname: string, base = BASE): Route {
   const baseNoSlash = base.replace(/\/+$/, '');
   if (baseNoSlash && pathname !== baseNoSlash && !pathname.startsWith(`${baseNoSlash}/`)) return { page: 'not-found' };
-  const path = pathname.slice(baseNoSlash.length).replace(/\/(index\.html)?$/, '').replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+  let path = pathname.slice(baseNoSlash.length).replace(/\/(index\.html)?$/, '').replace(/\.html$/, '').replace(/\/+$/, '') || '/';
+  const folder = pageLanguage(pathname, base);
+  if (folder) {
+    path = path.slice(folder.length + 1) || '/';
+    if (pageLanguage(base + path.slice(1), base)) return { page: 'not-found' }; // one folder, not two
+    // Only the pages for search engines have a copy in each language.
+    const route = parseRoute(base + path.slice(1), base);
+    return route.page === 'home' || route.page === 'landing' || route.page === 'tool' ? route : { page: 'not-found' };
+  }
   if (path === '/') return { page: 'home' };
   if (path === '/library') return { page: 'library' };
   // US spelling too, for people who type it.
@@ -34,9 +46,36 @@ export function parseRoute(pathname: string, base = BASE): Route {
   return { page: 'not-found' };
 }
 
-export const toolPath = (opId: string) => withBase(`/tools/${opId}`);
-export const landingPath = (slug: string) => withBase(`/tools/${slug}`);
-export const homePath = () => withBase('/');
+/** The path being rendered at build time, where there is no window (set by entry-prerender.tsx). */
+let renderPath = '/';
+export function setRenderPath(path: string): void {
+  renderPath = path;
+}
+const currentPath = (): string => (typeof window === 'undefined' ? renderPath : window.location.pathname);
+
+/** The language folder of the page shown ('' for English): links to other pages stay in it. */
+export const currentPageLanguage = (): string => pageLanguage(currentPath());
+
+/** An app path in the shown page's language folder, under BASE. */
+const inPageLanguage = (appPath: string) => withBase(inLanguage(appPath, currentPageLanguage()));
+
+export const toolPath = (opId: string) => inPageLanguage(`/tools/${opId}`);
+export const landingPath = (slug: string) => inPageLanguage(`/tools/${slug}`);
+export const homePath = () => inPageLanguage('/');
+
+/** Whether a route's page has a copy in each language (docs/i18n-family.md §7.6). */
+export const hasLanguageCopies = (route: Route): boolean => route.page === 'home' || route.page === 'landing' || route.page === 'tool';
+
+/**
+ * The address of the page at `pathname` in `lang` (its folder; English, and a language without
+ * copies, has none), or null when the page has one address in every language.
+ */
+export function languageCopyPath(pathname: string, lang: string, base = BASE): string | null {
+  const route = parseRoute(pathname, base);
+  if (!hasLanguageCopies(route)) return null;
+  const appPath = route.page === 'home' ? '/' : `/tools/${route.page === 'landing' ? route.slug : route.page === 'tool' ? route.opId : ''}`;
+  return withBase(inLanguage(appPath, lang), base);
+}
 
 /**
  * Navigation. Pages change client-side (History API); listeners re-render
@@ -61,6 +100,17 @@ function go(path: string) {
   window.history.pushState(null, '', path);
   show();
   window.scrollTo(0, 0);
+}
+
+/**
+ * Moves the same page to another address, its copy in another language: nothing is left, so the
+ * work on it stays and nobody is asked; and it replaces the history entry, so Back still goes to
+ * the page before.
+ */
+export function moveAddress(path: string): void {
+  if (path === window.location.pathname + window.location.search + window.location.hash) return;
+  window.history.replaceState(null, '', path);
+  show();
 }
 
 export function navigate(path: string): void {

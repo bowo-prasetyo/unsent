@@ -101,7 +101,7 @@ BASE_PATH=/unsent/ SITE_URL=https://bowo-prasetyo.github.io/unsent/ npm run buil
 
 `GOATCOUNTER_CODE=<code>` turns on page counts, sent to `https://<code>.goatcounter.com` (the only other site the Content-Security-Policy then allows). Leave it unset for a copy that counts nothing. The deploy workflow reads it from the repository variable `GOATCOUNTER_CODE`. Before setting it, turn off every setting under the GoatCounter site's Data collection (Individual pageviews, Sessions, Referrer, User-Agent, Size, Country, Region, Language), so it keeps only counts per page, as the Privacy page says.
 
-The build pre-renders every page to `tools/<slug>.html` (plus `index.html` and `404.html`), so deep links work on hosts without a single-page-app fallback. `SITE_URL` is used for canonical links, `sitemap.xml` and `robots.txt`.
+The build pre-renders every page to `tools/<slug>.html` (plus `index.html` and `404.html`), so deep links work on hosts without a single-page-app fallback; and the home page and tool pages again in each other language, to `<code>/index.html` and `<code>/tools/<slug>.html` (docs/i18n-family.md §7, docs/SPEC.md). A language's copies are kept from search engines until its code is in `INDEXED_LANGUAGES` in `src/i18n/pageLanguages.ts`, once a speaker has reviewed it. `SITE_URL` is used for canonical links, `hreflang` links, `sitemap.xml` and `robots.txt`.
 
 **GitHub Pages:** `.github/workflows/deploy-pages.yml` builds and deploys on every push to `main`. This needs a one-time setting: **Settings → Pages → Build and deployment → Source: GitHub Actions**. Don't use "Deploy from a branch", which serves the raw source files and shows a blank page.
 

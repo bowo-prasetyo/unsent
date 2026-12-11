@@ -12,18 +12,20 @@
 //
 // English is built in; other languages load when chosen, so each reader only downloads their own.
 // A message missing from a translation falls back to English. The language is chosen by the
-// family's rules (familyLanguage.ts): ?lang= in the address, else the language chosen in any of
-// the family's apps, else the browser's.
+// family's rules (familyLanguage.ts): the address (?lang=, or the page's language folder,
+// pageLanguages.ts), else the language chosen in any of the family's apps, else the browser's.
 //
-// Pre-rendered pages are in English, so the page hydrates in English and then turns to the
-// reader's language (startLanguage, after hydration): React would otherwise find text that
-// doesn't match the HTML.
+// English pages are pre-rendered in English, so the page hydrates in English and then turns to
+// the reader's language (startLanguage, after hydration): React would otherwise find text that
+// doesn't match the HTML. A page in a language folder (/unsent/ja/tools/merge-pdf) is
+// pre-rendered in its language, which is loaded before the page hydrates (main.tsx).
 //
 // "en-XA" is a pseudo-language for testing: English made longer and accented, in brackets, so
 // text that isn't translatable, or gets cut off, stands out.
 import { useSyncExternalStore } from 'react';
 import en from '../locales/en.json';
 import { LANGUAGE_NAMES, PSEUDO, SOURCE, bestLanguage as familyBest, onLanguageChanged, resolveLanguage, saveLanguage, savedLanguage } from './familyLanguage';
+import { pageLanguage } from './pageLanguages';
 import { setLocale } from './locale';
 import { find, interpolate, lookup, setCodeLanguage, type Messages, type Params } from './messages';
 
@@ -161,11 +163,18 @@ async function load(lang: string): Promise<Messages> {
 
 /**
  * Uses `choice` ('' means the browser's languages) for the interface, unless the page's address
- * asks for another (?lang=ja), and the matching locale for numbers and dates: the browser's own
- * when it's the same language (so British English keeps British dates), else the language's.
+ * asks for another (?lang=ja, else its language folder: /unsent/ja/…), and the matching locale
+ * for numbers and dates: the browser's own when it's the same language (so British English keeps
+ * British dates), else the language's.
  */
-export async function applyLanguage(choiceNow = '', browser: readonly string[] = globalThis.navigator?.languages ?? [], search?: string): Promise<string> {
-  let lang = resolveLanguage(choiceNow, languages(), { browser, search });
+export async function applyLanguage(
+  choiceNow = '',
+  browser: readonly string[] = globalThis.navigator?.languages ?? [],
+  search?: string,
+  pathname: string = globalThis.location?.pathname ?? '',
+): Promise<string> {
+  // The folder comes after ?lang= and before the family's choice (docs/i18n-family.md §2.1, §7.5).
+  let lang = resolveLanguage(pageLanguage(pathname) || choiceNow, languages(), { browser, search });
   if ((await load(lang)) === catalogs[SOURCE] && lang !== SOURCE && lang !== PSEUDO) lang = SOURCE;
   const runtime = new Intl.DateTimeFormat().resolvedOptions().locale;
   const formatLang = lang === PSEUDO ? SOURCE : lang;
@@ -187,6 +196,19 @@ export function chooseLanguage(code: string): Promise<string> {
   changed();
   return applyLanguage(code);
 }
+
+/** The language a choice ('' for the browser's) comes to on a page without a language folder. */
+export const languageFor = (code: string, browser: readonly string[] = globalThis.navigator?.languages ?? []): string =>
+  resolveLanguage(code, languages(), { browser, search: '' });
+
+/**
+ * Loads a page's language folder's language before the page hydrates, as the page was
+ * pre-rendered in it; ?lang= and the family's choice are left for startLanguage.
+ */
+export const loadPageLanguage = (folder: string): Promise<string> => applyLanguage(folder, [], '', '');
+
+/** Uses the family's choice again, by the rules, after the address changed (another page's folder). */
+export const followAddress = (): Promise<string> => applyLanguage(choice);
 
 /**
  * Turns the interface to the reader's language, by the family's rules; call it once the page is

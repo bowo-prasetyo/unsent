@@ -2,7 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './ui/App';
 import './ui/styles.css';
-import { registerCatalogs } from './i18n/i18n';
+import { loadPageLanguage, registerCatalogs } from './i18n/i18n';
+import { pageLanguage } from './i18n/pageLanguages';
 
 // Translations other than English (built in) load when chosen (docs/i18n-family.md §4): the
 // interface's (locales/<lang>.json) with the tools' (locales/tools/<lang>.json, whose English is
@@ -24,6 +25,12 @@ registerCatalogs(
   ),
 );
 
+// A page in a language folder (/unsent/ja/tools/merge-pdf) was pre-rendered in that language, so
+// its messages are loaded before it hydrates (docs/i18n-family.md §7). Offline, the cached home
+// page stands in for it and is rendered afresh, in the same language.
+const folder = pageLanguage(window.location.pathname);
+if (folder) await loadPageLanguage(folder);
+
 const root = document.getElementById('root')!;
 const app = (
   <StrictMode>
@@ -41,10 +48,13 @@ if (root.dataset.route === window.location.pathname) {
 }
 
 // Precache the app for offline use. Production only: in dev it would cache stale modules.
+// A page in a language folder may have finished loading while its language did.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
+  const register = () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
       /* Offline support is a convenience; the app works without it. */
     });
-  });
+  };
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register);
 }

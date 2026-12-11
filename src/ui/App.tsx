@@ -1,9 +1,9 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { LANDINGS, landingBySlug, marketplaceLandings, popularLandings, primaryLanding, type Landing } from '../landing/landings';
 import { INTACT_URL, PLUMB_URL, UNSAID_PAGES, UNSAID_URL, unsaidPage } from '../landing/sister';
 import { MODULES } from '../modules';
 import { pageMeta, landingFor, SITE_NAME } from './meta';
-import { homePath, landingPath, onLinkClick, toolPath, useRoute, withBase, type Route } from './router';
+import { currentPageLanguage, homePath, landingPath, onLinkClick, toolPath, useRoute, withBase, type Route } from './router';
 import { registry } from './runtime';
 import { LeaveDialog } from './LeaveDialog';
 import { LibraryPage } from './LibraryPage';
@@ -12,7 +12,7 @@ import { PrivacyPage } from './PrivacyPage';
 import { countedPath, countPage } from './pageCount';
 import { Logo } from './Logo';
 import { Workspace } from './Workspace';
-import { startLanguage, useLanguage, useT } from '../i18n/i18n';
+import { followAddress, startLanguage, useLanguage, useT } from '../i18n/i18n';
 import { tm } from '../i18n/messages';
 import { landingFaq, landingHighlight, landingText, moduleTitle, opTitle, sisterLinkText } from '../i18n/opText';
 import { LanguageMenu } from './LanguageMenu';
@@ -33,16 +33,26 @@ export function App({ path }: { path?: string }) {
     void startLanguage();
   }, []);
 
+  // Moving to a page in another language folder (/unsent/ja/…) and back turns the interface to
+  // that page's language (docs/i18n-family.md §7.5).
+  const folder = currentPageLanguage();
+  const firstFolder = useRef(folder);
+  useEffect(() => {
+    if (folder === firstFolder.current) return;
+    firstFolder.current = folder;
+    void followAddress();
+  }, [folder]);
+
   // Keep the head in sync during client-side navigation (pre-rendered pages already have it).
   useEffect(() => {
-    const meta = pageMeta(route);
+    const meta = pageMeta(route, '', folder);
     document.title = meta.title;
     document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description);
     const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (canonical && meta.canonicalPath) {
       canonical.href = new URL(withBase(meta.canonicalPath), canonical.href).href;
     }
-  }, [route, lang]);
+  }, [route, lang, folder]);
 
   // Count the page shown, by its fixed name, if this build counts and the reader allows it (pageCount.ts).
   useEffect(() => {
