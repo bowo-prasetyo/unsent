@@ -1,8 +1,8 @@
 // The home page and the tool pages in each language, for search engines (docs/i18n-family.md §7):
 // each is served pre-rendered in its language from its folder (/unsent/ja/tools/merge-pdf), the
 // folder decides the page's language, its links stay in it, and the language menu goes to the
-// page's copy in the language chosen. Copies of languages not yet reviewed are kept from search
-// engines (src/i18n/pageLanguages.ts).
+// page's copy in the language chosen. Only reviewed languages' copies are put before search
+// engines (INDEXED_LANGUAGES in src/i18n/pageLanguages.ts): Indonesian and Japanese are.
 import { expect, test, type Page } from '@playwright/test';
 import { addFiles, makePdf } from './helpers';
 
@@ -25,9 +25,13 @@ test('a copy is served pre-rendered in its language, before any script runs', as
   expect(html).toContain('<title>PDF ファイルを結合 — 無料・プライベート・アップロード不要 | Unsent</title>');
   expect(html).toContain('<h1>PDF ファイルを結合</h1>');
   expect(html).toContain('<meta property="og:locale" content="ja_JP" />');
-  // Not reviewed yet (§7.9): kept from search engines.
-  expect(html).toContain('<meta name="robots" content="noindex" />');
-  expect(html).not.toContain('rel="canonical"');
+  // Reviewed (§7.9): canonical to itself, and naming every copy, English as the default (§7.4).
+  expect(html).not.toContain('noindex');
+  expect(html).toContain('<link rel="canonical" href="http://localhost:4173/unsent/ja/tools/merge-pdf" />');
+  expect(html).toContain('<link rel="alternate" hreflang="en" href="http://localhost:4173/unsent/tools/merge-pdf" />');
+  expect(html).toContain('<link rel="alternate" hreflang="id" href="http://localhost:4173/unsent/id/tools/merge-pdf" />');
+  expect(html).toContain('<link rel="alternate" hreflang="x-default" href="http://localhost:4173/unsent/tools/merge-pdf" />');
+  expect(html).toContain('<meta property="og:locale:alternate" content="en_US" />');
   // Its links stay in its folder.
   expect(html).toContain('href="/unsent/ja/tools/split-pdf"');
 
@@ -38,11 +42,20 @@ test('a copy is served pre-rendered in its language, before any script runs', as
   const english = await (await request.get('./tools/merge-pdf')).text();
   expect(english).toContain('<html lang="en">');
   expect(english).toContain('<link rel="canonical" href="http://localhost:4173/unsent/tools/merge-pdf" />');
-  expect(english).not.toContain('hreflang');
+  expect(english).toContain('<link rel="alternate" hreflang="ja" href="http://localhost:4173/unsent/ja/tools/merge-pdf" />');
+
+  // Operation pages point to their landing, and pages without copies name none.
+  const operation = await (await request.get('./ja/tools/pdf.merge')).text();
+  expect(operation).toContain('<link rel="canonical" href="http://localhost:4173/unsent/ja/tools/merge-pdf" />');
+  const privacy = await (await request.get('./privacy')).text();
+  expect(privacy).not.toContain('hreflang');
 
   const sitemap = await (await request.get('./sitemap.xml')).text();
-  expect(sitemap).toContain('/unsent/tools/merge-pdf</loc>');
-  expect(sitemap).not.toMatch(/\/unsent\/(ja|id)\//);
+  expect(sitemap).toContain('<loc>http://localhost:4173/unsent/tools/merge-pdf</loc>');
+  expect(sitemap).toContain('<loc>http://localhost:4173/unsent/ja/tools/merge-pdf</loc>');
+  expect(sitemap).toContain('<loc>http://localhost:4173/unsent/id/</loc>');
+  expect(sitemap).toContain('<xhtml:link rel="alternate" hreflang="id" href="http://localhost:4173/unsent/id/tools/merge-pdf" />');
+  expect(sitemap).not.toContain('pdf.merge');
 });
 
 test('the folder decides: a Japanese page stays Japanese whatever the family chose, and hydrates without errors', async ({ page }) => {
