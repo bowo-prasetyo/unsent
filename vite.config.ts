@@ -177,7 +177,9 @@ const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 /**
  * Pre-render every route to static HTML: the home page, every landing page
  * (/tools/csv-to-json), every operation page (/tools/pdf.merge, canonical to
- * its landing) and 404.html. Static hosts such as GitHub Pages then serve a
+ * its landing) and 404.html; and the home, landing and operation pages again
+ * in each other language, in its folder (/ja/tools/csv-to-json:
+ * docs/i18n-family.md §7). Static hosts such as GitHub Pages then serve a
  * real page with real content for every URL, and the app hydrates it.
  * Also writes sitemap.xml and robots.txt.
  */
@@ -196,10 +198,11 @@ function prerenderPages(): Plugin {
         base: BASE,
         logLevel: 'error',
       });
-      const pages = module.prerender(SITE_URL);
+      const pages = await module.prerender(SITE_URL);
       for (const page of pages) {
         const urlPath = BASE + page.path.replace(/^\//, '');
         const html = shell
+          .replace(/<html lang="[^"]*">/, `<html lang="${page.lang}">`)
           .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(page.title)}</title>`)
           .replace(/(<meta name="description" content=")[^"]*(")/, `$1${escapeHtml(page.description)}$2`)
           .replace('</head>', `${page.head}\n  </head>`)
@@ -215,15 +218,7 @@ function prerenderPages(): Plugin {
         source: `User-agent: *\nAllow: /\n${sitemapUrl ? `Sitemap: ${sitemapUrl}\n` : ''}`,
       });
       if (SITE_URL) {
-        const urls = pages
-          .filter((p) => p.indexable)
-          .map((p) => `  <url><loc>${escapeHtml(SITE_URL + p.path.replace(/^\//, ''))}</loc></url>`)
-          .join('\n');
-        this.emitFile({
-          type: 'asset',
-          fileName: 'sitemap.xml',
-          source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
-        });
+        this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: module.sitemapXml(pages, SITE_URL) });
       } else {
         this.warn('SITE_URL is not set: no canonical links or sitemap.xml were generated.');
       }
