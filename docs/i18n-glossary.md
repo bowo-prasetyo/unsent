@@ -68,15 +68,15 @@ which each app links to: "Instruments, all apps by Bowo Prasetyo",
 |---|---|---|---|---|
 | Tool | alat | ツール | in use (Unsaid, Unsent) | |
 | Workflow | alur kerja | ワークフロー | in use (Unsaid, Unsent) | |
-| Step (of a workflow) | langkah | ステップ | in use (Unsaid, Unsent) | |
-| Check (a validator as a workflow step) | pemeriksaan | 確認ステップ | in use (Unsaid) | |
+| Step (of a workflow) | langkah | ステップ | proposed | |
+| Check (a validator as a workflow step) | pemeriksaan | 確認ステップ | proposed | |
 | Your library | Pustaka Anda | ライブラリ | in use (Unsaid, Unsent) | |
 | Favourite | favorit | お気に入り | in use (Unsaid, Unsent) | |
 | Result | hasil | 結果 | in use (Unsaid, Unsent) | |
 | Drop files here | Letakkan berkas di sini | ここにファイルをドロップ | in use (Unsaid, Unsent) | Intact also uses *letakkan* for drop |
-| Never uploaded | tidak pernah diunggah | アップロードされません | in use (Unsaid, Unsent) | the family's privacy promise; keep it short and plain |
-| Licences | Lisensi | ライセンス | in use (Unsaid, Unsent) | |
-| Page not found | Halaman tidak ditemukan | ページが見つかりません | in use (Unsaid, Unsent) | |
+| Never uploaded | tidak pernah diunggah | アップロードされません | proposed | the family's privacy promise; keep it short and plain |
+| Licences | Lisensi | ライセンス | proposed | |
+| Page not found | Halaman tidak ditemukan | ページが見つかりません | proposed | |
 
 ## Style
 
