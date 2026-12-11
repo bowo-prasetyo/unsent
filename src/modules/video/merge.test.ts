@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ALL_FORMATS, BlobSource, EncodedPacketSink, Input } from 'mediabunny';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { detectKindFromBytes } from '../../core/detect';
 import { executeInline } from '../../core/executor';
 import type { SpillTarget, StoredWriter } from '../../core/spill';
@@ -135,8 +135,16 @@ describe('video.merge', () => {
         };
       },
     };
-    const onDisk = await merge(['clip-1.mp4', 'clip-2.mp4'], {}, disk);
-    const inMemory = await merge(['clip-1.mp4', 'clip-2.mp4']);
+    // The files are stamped with the time they were made, to the second (Mediabunny's creation
+    // time): one clock for both, or the two differ whenever a second ends between them.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-01-01T00:00:00Z') });
+    let onDisk, inMemory;
+    try {
+      onDisk = await merge(['clip-1.mp4', 'clip-2.mp4'], {}, disk);
+      inMemory = await merge(['clip-1.mp4', 'clip-2.mp4']);
+    } finally {
+      vi.useRealTimers();
+    }
     expect(files.get('out')).toBeDefined();
     expect(Buffer.from(await onDisk.outputs[0]!.blob.arrayBuffer()).equals(Buffer.from(await inMemory.outputs[0]!.blob.arrayBuffer()))).toBe(true);
   });

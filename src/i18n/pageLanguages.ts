@@ -17,7 +17,7 @@ export const PAGE_LANGUAGES: readonly string[] = ['id', 'ja'];
  * Of PAGE_LANGUAGES, those a speaker has reviewed: only their copies are put before search engines.
  * Add a code here once its review is done (docs/i18n-family.md §7.9, §8).
  */
-export const INDEXED_LANGUAGES: readonly string[] = [];
+export const INDEXED_LANGUAGES: readonly string[] = ['id', 'ja'];
 
 /** The source language, which has no folder. */
 const SOURCE = 'en';
