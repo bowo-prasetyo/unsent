@@ -101,6 +101,22 @@ test.describe('the family', () => {
     await expect(link.locator('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
+  test('the link to Instruments follows the reader\'s language', async ({ page }) => {
+    const link = page.locator('.site-footer a.instruments');
+    for (const [path, href] of [
+      ['./', 'https://bowo-prasetyo.github.io/projects/'],
+      ['id/', 'https://bowo-prasetyo.github.io/projects/id/'],
+      ['ja/', 'https://bowo-prasetyo.github.io/projects/ja/'],
+    ] as const) {
+      await page.goto(path);
+      await expect(link, path).toHaveAttribute('href', href);
+    }
+    // Choosing a language on an English page changes it without a reload.
+    await page.goto('./');
+    await page.locator('.language-menu select').selectOption('ja');
+    await expect(link).toHaveAttribute('href', 'https://bowo-prasetyo.github.io/projects/ja/');
+  });
+
   test('the library says clearing the shared site’s data removes what all four apps keep', async ({ page }) => {
     await page.goto('library');
     await expect(page.getByTestId('shared-site-note')).toContainText('Unsent shares its web address with Unsaid, Intact and Plumb');
