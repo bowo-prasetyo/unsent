@@ -235,5 +235,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',
+    // PDF.js's default build needs Promise.try, which Node 22 lacks; its legacy build is the same code for older runtimes.
+    alias: [{ find: /^pdfjs-dist$/, replacement: 'pdfjs-dist/legacy/build/pdf.mjs' }],
   },
 });

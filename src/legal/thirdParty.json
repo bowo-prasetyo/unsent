@@ -65,7 +65,7 @@
     "version": "6.5.438",
     "license": "Apache-2.0",
     "source": "https://github.com/mozilla/pdf.js",
-    "usedFor": "PDF page previews"
+    "usedFor": "PDF page previews and text extraction"
   },
   {
     "name": "OpenJPEG (in PDF.js)",
@@ -96,7 +96,7 @@
     "version": "bundled with PDF.js 6.5.438",
     "license": "BSD-3-Clause",
     "source": "https://pdfium.googlesource.com/pdfium/",
-    "usedFor": "PDF page previews (fonts a PDF names but does not embed)",
+    "usedFor": "PDF page previews and text extraction (fonts a PDF names but does not embed)",
     "partOf": "PDF.js"
   },
   {
@@ -104,7 +104,7 @@
     "version": "bundled with PDF.js 6.5.438",
     "license": "GPL-2.0 with font exception",
     "source": "https://github.com/liberationfonts/liberation-fonts",
-    "usedFor": "PDF page previews (fonts a PDF names but does not embed)",
+    "usedFor": "PDF page previews and text extraction (fonts a PDF names but does not embed)",
     "partOf": "PDF.js"
   },
   {
@@ -112,7 +112,7 @@
     "version": "bundled with PDF.js 6.5.438",
     "license": "BSD-3-Clause",
     "source": "https://github.com/adobe-type-tools/cmap-resources",
-    "usedFor": "PDF page previews (Chinese, Japanese and Korean text)",
+    "usedFor": "PDF page previews and text extraction (Chinese, Japanese and Korean text)",
     "partOf": "PDF.js"
   },
   {
