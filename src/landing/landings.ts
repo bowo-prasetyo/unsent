@@ -337,7 +337,7 @@ export const LANDINGS: Landing[] = [
       'Tells you if bookmarks or form fields will not be carried over.',
     ],
     faq: [PRIVACY_FAQ, { q: 'Can I merge password-protected PDFs?', a: 'Not yet. Remove the password first; the tool tells you which file is protected.' }, BATCH_FAQ],
-    related: ['split-pdf', 'reorder-pdf-pages', 'combine-pdf-and-images', 'images-to-pdf', 'delete-pdf-pages'],
+    related: ['split-pdf', 'reorder-pdf-pages', 'combine-pdf-and-images', 'images-to-pdf', 'delete-pdf-pages', 'pdf-to-text'],
   },
   {
     slug: 'split-pdf',
@@ -349,7 +349,7 @@ export const LANDINGS: Landing[] = [
     accept: ACCEPT.pdf,
     highlights: ['See every page and click between two pages to split there.', 'One file per page, or ranges like "1-3, 4-6, 7-".', 'Each part keeps the original title and author.', 'Download all parts as one ZIP.'],
     faq: [PRIVACY_FAQ, { q: 'How do I write page ranges?', a: 'Separate ranges with commas: "1-3, 7" or "5-" for page 5 to the end. "last" means the final page.' }, BATCH_FAQ],
-    related: ['merge-pdf', 'reorder-pdf-pages', 'delete-pdf-pages'],
+    related: ['merge-pdf', 'reorder-pdf-pages', 'delete-pdf-pages', 'pdf-to-text'],
   },
   {
     slug: 'rotate-pdf',
@@ -386,6 +386,28 @@ export const LANDINGS: Landing[] = [
     highlights: ['Click the pages to remove, or type them, e.g. "2, 5-7" or "last".', 'Edits the file in place, so everything else stays as it was.'],
     faq: [PRIVACY_FAQ, BATCH_FAQ],
     related: ['reorder-pdf-pages', 'split-pdf', 'merge-pdf'],
+  },
+  {
+    slug: 'pdf-to-text',
+    opId: 'pdf.to-text',
+    primary: true,
+    title: 'PDF to text',
+    description: 'Convert a PDF to a plain text file (TXT) in your browser, to search, copy or edit its words. Free, private, no upload. Choose pages, and keep or join lines.',
+    inputLabel: 'PDF files',
+    accept: ACCEPT.pdf,
+    highlights: [
+      'Text comes out in reading order, with a blank line between paragraphs and columns read one after the other.',
+      'Keep the line breaks as on the page, or join each paragraph’s lines to paste them into a document.',
+      'Japanese, Chinese and Korean text comes out as text you can edit.',
+      'All pages or the ones you choose, each marked with its page number.',
+    ],
+    faq: [
+      PRIVACY_FAQ,
+      { q: 'Why is some text missing?', a: 'A scanned page is a picture of text, not text, and reading text in pictures (OCR) is not something this tool does. The page tells you which pages have no text. Text in form fields and comments is not saved either; only the text printed on the pages is.' },
+      { q: 'Does it keep the layout?', a: 'A text file has no fonts, pictures or tables, so only the words are kept. Lines and paragraphs are kept, columns are read one after the other, and each row of a table becomes a line with spaces between its cells. To keep the layout, keep the PDF.' },
+      BATCH_FAQ,
+    ],
+    related: ['merge-pdf', 'split-pdf', 'reorder-pdf-pages'],
   },
   {
     slug: 'images-to-pdf',

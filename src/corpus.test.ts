@@ -118,6 +118,33 @@ describe('corpus: PDF', () => {
     expect(info.ModDate).toContain("D:20211230134824+11'00'");
   });
 
+  it('extracts the text of every file that has some', async () => {
+    // A phrase from each file, as PDF.js reads it (pdftotext reads the same words).
+    const phrases: Record<string, string> = {
+      'PDF 2.0 image with BPC.pdf': 'It should appear orange and black',
+      'PDF 2.0 via incremental save.pdf': 'PDF 2.0 Words Have Spacing',
+      'PDF 2.0 with offset start.pdf': 'This is a PDF 2.0 document',
+      'PDF 2.0 with page level output intent.pdf': '--- Page 2 ---\n\nThis image is placed at an effective resolution of 16.7dpi',
+      'Simple PDF 2.0 file.pdf': 'Hello World',
+      'index.pdf': 'Invoice date: Nov 26, 2016',
+      'index2.pdf': 'Prince supports JavaScript so that programmers can\nachieve effects',
+      'invoicesample.pdf': 'Watermelon $1.69 3 $5.07',
+      'magic.pdf': 'Prince is a computer program that converts XML and HTML into PDF.',
+      'pdf20-utf8-test.pdf': 'Some paragraph text.',
+      'somatosensory.pdf': 'Our somatosensory system consists of sensors in the skin',
+    };
+    for (const name of names) {
+      const result = run('pdf.to-text', [fileOf('pdf', name, 'pdf')]);
+      if (!phrases[name]) {
+        // Its only text is in an annotation, which isn't part of the page's content.
+        await expect(result, name).rejects.toThrow('has no text to extract');
+        continue;
+      }
+      const { outputs } = await result;
+      expect(await outputs[0]!.blob.text(), name).toContain(phrases[name]);
+    }
+  });
+
   it('treats a text note that mentions a PDF header as text', async () => {
     const note = new Blob(['Notes\n%PDF-1.7 is the header of a PDF file.\nNothing else here.\n']);
     expect(await detectKind(note, 'notes.txt')).toBe('text');

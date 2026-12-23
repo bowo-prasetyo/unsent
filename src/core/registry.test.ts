@@ -15,7 +15,7 @@ describe('OperationRegistry', () => {
     const ids = (kinds: Parameters<typeof registry.operationsFor>[0]) => registry.operationsFor(kinds).map((o) => o.id);
     const universal = ['archive.create', 'file.rename', 'file.hash', 'file.info'];
 
-    expect(ids(['pdf'])).toEqual(['pdf.split', 'pdf.rotate', 'pdf.reorder', 'pdf.delete-pages', ...universal]);
+    expect(ids(['pdf'])).toEqual(['pdf.split', 'pdf.rotate', 'pdf.reorder', 'pdf.delete-pages', 'pdf.to-text', ...universal]);
     expect(ids(['pdf', 'pdf'])[0]).toBe('pdf.merge');
     expect(ids(['png', 'jpeg'])).toEqual(['image.strip-metadata', 'pdf.from-images', 'image.resize', 'image.convert', 'image.compress', 'image.canvas', 'image.background', 'image.watermark', 'image.duplicates', ...universal]);
     expect(ids(['svg'])).toEqual(['image.resize', 'image.convert', ...universal]);

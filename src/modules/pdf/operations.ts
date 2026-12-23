@@ -136,6 +136,45 @@ export const deletePdfPages: OperationDef = {
   run: async (inputs, params, ctx) => (await impl()).deletePages(inputs, params, ctx),
 };
 
+export const pdfToText: OperationDef = {
+  id: 'pdf.to-text',
+  module: MODULE,
+  title: 'PDF to text',
+  description: 'Save the text of a PDF as a plain text file (.txt), to search, copy or edit it. Scanned pages have no text to save.',
+  keywords: ['extract text', 'txt', 'convert', 'copy text', 'plain text', 'pdf to txt'],
+  accepts: ['pdf'],
+  cardinality: 'each',
+  params: [
+    pagesParam('Pages', 'Leave empty for all pages, or e.g. "1, 3-5".'),
+    {
+      key: 'layout',
+      type: 'select',
+      label: 'Lines',
+      default: 'lines',
+      options: [
+        { value: 'lines', label: 'Keep line breaks as on the page' },
+        { value: 'paragraphs', label: 'Join the lines of each paragraph' },
+      ],
+      help: 'Joined paragraphs are easier to paste into a document or an email; words broken by a hyphen at a line end are put back together.',
+    },
+    {
+      key: 'pageBreaks',
+      type: 'select',
+      label: 'Between pages',
+      default: 'marker',
+      options: [
+        { value: 'marker', label: 'A line with the page number' },
+        { value: 'blank', label: 'A blank line' },
+        { value: 'formfeed', label: 'A page-break character' },
+      ],
+    },
+  ],
+  // PDF.js parses the whole file in the worker; text is small next to it.
+  memory: ([i]) => (i?.size ?? 0) * 4 + 64 * 1024 * 1024,
+  outputKind: () => 'text',
+  run: async (inputs, params, ctx) => (await import('./text')).toText(inputs, params, ctx),
+};
+
 const pageSizeOptions = [
   { value: 'a4', label: 'A4' },
   { value: 'letter', label: 'US Letter' },
@@ -214,4 +253,4 @@ export const combinePdf: OperationDef = {
   run: async (inputs, params, ctx) => (await import('./fromImages')).combine(inputs, params, ctx),
 };
 
-export const pdfOperations: OperationDef[] = [mergePdf, splitPdf, rotatePdf, reorderPdf, deletePdfPages, imagesToPdf, combinePdf];
+export const pdfOperations: OperationDef[] = [mergePdf, splitPdf, rotatePdf, reorderPdf, deletePdfPages, pdfToText, imagesToPdf, combinePdf];

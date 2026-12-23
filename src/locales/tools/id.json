@@ -160,6 +160,33 @@
             "label": "Nama berkas keluaran"
           }
         }
+      },
+      "to-text": {
+        "title": "PDF ke teks",
+        "description": "Simpan teks sebuah PDF sebagai berkas teks biasa (.txt), untuk mencari, menyalin, atau mengeditnya. Halaman hasil pindaian tidak memiliki teks untuk disimpan.",
+        "params": {
+          "pages": {
+            "label": "Halaman",
+            "help": "Biarkan kosong untuk semua halaman, atau mis. \"1, 3-5\".",
+            "placeholder": "Semua halaman"
+          },
+          "layout": {
+            "label": "Baris",
+            "help": "Paragraf yang digabung lebih mudah ditempel ke dokumen atau email; kata yang terpotong tanda hubung di akhir baris disatukan kembali.",
+            "options": {
+              "lines": "Pertahankan baris seperti di halaman",
+              "paragraphs": "Gabungkan baris setiap paragraf"
+            }
+          },
+          "pageBreaks": {
+            "label": "Di antara halaman",
+            "options": {
+              "marker": "Baris berisi nomor halaman",
+              "blank": "Baris kosong",
+              "formfeed": "Karakter pemisah halaman"
+            }
+          }
+        }
       }
     },
     "image": {
@@ -2947,6 +2974,35 @@
           "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
         }
       }
+    },
+    "pdf-to-text": {
+      "title": "PDF ke teks",
+      "description": "Konversi PDF ke berkas teks biasa (TXT) di peramban Anda, untuk mencari, menyalin, atau mengedit kata-katanya. Gratis, privat, tanpa unggahan. Pilih halaman, pertahankan atau gabungkan baris.",
+      "inputLabel": "berkas PDF",
+      "highlights": {
+        "0": "Teks keluar sesuai urutan baca, dengan baris kosong di antara paragraf, dan kolom dibaca satu demi satu.",
+        "1": "Pertahankan baris seperti di halaman, atau gabungkan baris setiap paragraf agar mudah ditempel ke dokumen.",
+        "2": "Teks Jepang, Tionghoa, dan Korea keluar sebagai teks yang dapat Anda edit.",
+        "3": "Semua halaman atau yang Anda pilih, masing-masing ditandai dengan nomor halamannya."
+      },
+      "faq": {
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "1": {
+          "q": "Mengapa sebagian teks tidak ada?",
+          "a": "Halaman hasil pindaian adalah gambar teks, bukan teks, dan membaca teks dalam gambar (OCR) tidak dilakukan oleh alat ini. Halaman ini memberi tahu halaman mana yang tidak memiliki teks. Teks dalam kolom formulir dan komentar juga tidak disimpan; hanya teks yang tercetak di halaman yang disimpan."
+        },
+        "2": {
+          "q": "Apakah tata letaknya dipertahankan?",
+          "a": "Berkas teks tidak memiliki fon, gambar, atau tabel, jadi hanya kata-katanya yang disimpan. Baris dan paragraf dipertahankan, kolom dibaca satu demi satu, dan setiap baris tabel menjadi satu baris dengan spasi di antara selnya. Untuk mempertahankan tata letak, simpan PDF-nya."
+        },
+        "3": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
     }
   },
   "recipes": {
@@ -3067,7 +3123,7 @@
       "usedFor": "Mengedit dan membuat PDF"
     },
     "PDF_2ejs": {
-      "usedFor": "Pratinjau halaman PDF"
+      "usedFor": "Pratinjau halaman PDF dan pengambilan teks"
     },
     "OpenJPEG_20_28in_20PDF_2ejs_29": {
       "usedFor": "Pratinjau halaman PDF (gambar JPEG 2000)"
@@ -3079,13 +3135,13 @@
       "usedFor": "Pratinjau halaman PDF (manajemen warna)"
     },
     "Foxit_20standard_20fonts_20_28in_20PDF_2ejs_29": {
-      "usedFor": "Pratinjau halaman PDF (fon yang disebut PDF tetapi tidak disematkan)"
+      "usedFor": "Pratinjau halaman PDF dan pengambilan teks (fon yang disebut PDF tetapi tidak disematkan)"
     },
     "Liberation_20fonts_20_28in_20PDF_2ejs_29": {
-      "usedFor": "Pratinjau halaman PDF (fon yang disebut PDF tetapi tidak disematkan)"
+      "usedFor": "Pratinjau halaman PDF dan pengambilan teks (fon yang disebut PDF tetapi tidak disematkan)"
     },
     "Adobe_20CMaps_20_28in_20PDF_2ejs_29": {
-      "usedFor": "Pratinjau halaman PDF (teks Tionghoa, Jepang, dan Korea)"
+      "usedFor": "Pratinjau halaman PDF dan pengambilan teks (teks Tionghoa, Jepang, dan Korea)"
     },
     "CGATS001Compat_20ICC_20profile_20_28in_20PDF_2ejs_29": {
       "usedFor": "Pratinjau halaman PDF (warna CMYK)"
@@ -3451,6 +3507,13 @@
         "notPlain": "Beberapa foto tidak berlatar polos, jadi dibiarkan apa adanya. Alat ini bekerja pada foto yang diambil dengan latar polos, seperti kain putih atau dinding.",
         "empty": "Beberapa gambar seluruhnya berwarna latar, jadi dibiarkan apa adanya.",
         "little": "Hampir tidak ada latar yang ditemukan di sekitar beberapa foto. Periksa foto tersebut, atau naikkan toleransi."
+      },
+      "pdfText": {
+        "password": "\"{{fileName}}\" dilindungi kata sandi. Hapus kata sandinya terlebih dahulu.",
+        "notPdf": "\"{{fileName}}\" tidak dapat dibaca sebagai PDF.",
+        "pageMarker": "--- Halaman {{page}} ---",
+        "noText": "\"{{fileName}}\" tidak memiliki teks untuk diambil. Halamannya kemungkinan gambar hasil pindaian, dan membaca teks dalam gambar (OCR) tidak dapat dilakukan Unsent.",
+        "emptyPages_other": "Halaman {{pages}} dari \"{{fileName}}\" tidak memiliki teks: kemungkinan gambar hasil pindaian."
       }
     },
     "params": {
