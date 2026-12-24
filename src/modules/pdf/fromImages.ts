@@ -104,7 +104,7 @@ function warnReencoded(count: number, ctx: RunContext) {
 
 /** Add one image as a page. Returns whether the image had to be converted. */
 async function addImagePage(doc: PDFDocument, input: StudioFile, layout: LayoutOptions): Promise<boolean> {
-  const embedded = await embed(doc, input);
+  const embedded = await embedImage(doc, input);
   const { page: size, matrix } = placeImage(embedded.width, embedded.height, embedded.orientation, layout);
   const page = doc.addPage([size.width, size.height]);
   const name = page.node.newXObject('Image', embedded.image.ref);
@@ -112,7 +112,7 @@ async function addImagePage(doc: PDFDocument, input: StudioFile, layout: LayoutO
   return embedded.reencoded;
 }
 
-interface Embedded {
+export interface Embedded {
   image: PDFImage;
   /** Stored pixel size, before Exif orientation. */
   width: number;
@@ -121,7 +121,8 @@ interface Embedded {
   reencoded: boolean;
 }
 
-async function embed(doc: PDFDocument, input: StudioFile): Promise<Embedded> {
+/** Embed a picture: JPEG and PNG as they are, other formats decoded and re-encoded. */
+export async function embedImage(doc: PDFDocument, input: StudioFile): Promise<Embedded> {
   const bytes = new Uint8Array(await input.blob.arrayBuffer());
   try {
     if (input.kind === 'jpeg') {

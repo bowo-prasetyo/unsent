@@ -187,6 +187,30 @@
             }
           }
         }
+      },
+      "from-markdown": {
+        "title": "Markdown ke PDF",
+        "description": "Ubah berkas Markdown (.md) menjadi PDF, dengan judul, daftar, tabel, kode, tautan, dan gambar. Tambahkan gambar yang ditampilkan Markdown bersamanya.",
+        "params": {
+          "pageSize": {
+            "label": "Ukuran halaman",
+            "options": {
+              "a4": "A4",
+              "letter": "US Letter"
+            }
+          },
+          "textSize": {
+            "label": "Ukuran teks",
+            "options": {
+              "small": "Kecil (10 pt)",
+              "medium": "Sedang (11 pt)",
+              "large": "Besar (12,5 pt)"
+            }
+          },
+          "pageNumbers": {
+            "label": "Nomor halaman"
+          }
+        }
       }
     },
     "image": {
@@ -3003,6 +3027,35 @@
           "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
         }
       }
+    },
+    "markdown-to-pdf": {
+      "title": "Markdown ke PDF",
+      "description": "Ubah berkas Markdown (.md) menjadi PDF di peramban Anda, dengan judul, daftar, tabel, kode, dan gambar. Gratis, privat, tanpa unggah. Penanda dan tautan berfungsi.",
+      "inputLabel": "berkas Markdown",
+      "highlights": {
+        "0": "Judul, daftar, daftar tugas, tabel, kutipan, dan blok kode, ditata di halaman A4 atau US Letter.",
+        "1": "Tambahkan gambar yang ditampilkan Markdown Anda bersama berkasnya, dan gambar itu muncul di tempatnya.",
+        "2": "Tautan tetap bisa diklik, dan setiap judul menjadi penanda untuk melompat ke sana.",
+        "3": "Teks Jepang dan Tionghoa ditampilkan dengan fon yang sesuai, diunduh sekali saat dibutuhkan."
+      },
+      "faq": {
+        "1": {
+          "q": "Mengapa ada gambar yang hilang?",
+          "a": "Hanya berkas yang Anda tambahkan yang dipakai: tidak ada yang diunduh dari web. Tambahkan gambar yang dirujuk Markdown Anda bersama berkas .md; gambar dicocokkan berdasarkan nama. Gambar yang hilang diganti deskripsinya, dan halaman memberi tahu gambar mana."
+        },
+        "2": {
+          "q": "Markdown apa yang dipahami?",
+          "a": "Markdown gaya GitHub: judul, penekanan, daftar dan daftar tugas, tabel, kutipan, blok kode, tautan, dan gambar. Front matter YAML dilewati, kecuali judulnya. HTML sederhana seperti <b> atau <br> dipahami; HTML lain ditampilkan sebagai teks biasa."
+        },
+        "0": {
+          "q": "Apakah berkas saya diunggah ke server?",
+          "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
+        },
+        "3": {
+          "q": "Bisakah saya memproses banyak berkas sekaligus?",
+          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+        }
+      }
     }
   },
   "recipes": {
@@ -3223,6 +3276,21 @@
     },
     "Mediabunny": {
       "usedFor": "Menggabungkan dan memangkas video dan audio, mengambil suara"
+    },
+    "marked": {
+      "usedFor": "Membaca Markdown"
+    },
+    "fontkit": {
+      "usedFor": "Fon dalam PDF yang dibuat dari Markdown"
+    },
+    "Noto_20Sans": {
+      "usedFor": "Teks dalam PDF yang dibuat dari Markdown"
+    },
+    "Noto_20Sans_20Mono": {
+      "usedFor": "Kode dalam PDF yang dibuat dari Markdown"
+    },
+    "Noto_20Sans_20JP": {
+      "usedFor": "Teks Jepang dan Tionghoa dalam PDF yang dibuat dari Markdown"
     }
   },
   "tools": {
@@ -3514,6 +3582,15 @@
         "pageMarker": "--- Halaman {{page}} ---",
         "noText": "\"{{fileName}}\" tidak memiliki teks untuk diambil. Halamannya kemungkinan gambar hasil pindaian, dan membaca teks dalam gambar (OCR) tidak dapat dilakukan Unsent.",
         "emptyPages_other": "Halaman {{pages}} dari \"{{fileName}}\" tidak memiliki teks: kemungkinan gambar hasil pindaian."
+      },
+      "markdownPdf": {
+        "imageUnreadable": "Gambar \"{{name}}\" tidak dapat dibaca, jadi deskripsinya yang ditampilkan.",
+        "missingImages_other": "\"{{fileName}}\" menampilkan gambar yang tidak ditambahkan: {{names}}. Tambahkan bersama berkas Markdown untuk menyertakannya.",
+        "webImages_other": "\"{{fileName}}\" menampilkan {{count}} gambar dari web, yang tidak diunduh: hanya berkas yang Anda tambahkan yang dipakai.",
+        "missingCharacters": "Beberapa karakter dalam \"{{fileName}}\" tidak ada di fon yang tersedia dan tampil sebagai \"?\": {{characters}}",
+        "html": "HTML dalam \"{{fileName}}\" ditampilkan sebagai teks biasa.",
+        "noMarkdown": "Tambahkan berkas Markdown (.md) untuk diubah menjadi PDF; gambar ditambahkan bersamanya.",
+        "unusedImages_other": "Gambar ini tidak ditampilkan oleh Markdown: {{names}}."
       }
     },
     "params": {

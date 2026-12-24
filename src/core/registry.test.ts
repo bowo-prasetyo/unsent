@@ -27,6 +27,10 @@ describe('OperationRegistry', () => {
     // PDFs and images together can be combined into one PDF.
     expect(ids(['png', 'pdf'])).toEqual(['pdf.combine', ...universal]);
     expect(ids(['heic'])).toContain('pdf.from-images');
+    // Markdown becomes a PDF, with the pictures it shows; pictures alone are not offered it.
+    expect(ids(['markdown'])).toEqual(['pdf.from-markdown', ...universal]);
+    expect(ids(['markdown', 'png'])).toEqual(['pdf.from-markdown', ...universal]);
+    expect(ids(['png'])).not.toContain('pdf.from-markdown');
     // Finding duplicates takes two photos or more.
     expect(ids(['jpeg'])).not.toContain('image.duplicates');
     expect(ids(['jpeg', 'jpeg'])).toContain('image.duplicates');

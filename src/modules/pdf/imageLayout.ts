@@ -101,10 +101,18 @@ export function placeImage(width: number, height: number, orientation: number, o
     box = { x: (pageW - w) / 2, y: (pageH - h) / 2, w, h };
   }
 
-  const [sa, sb, sc, ta, tb, tc] = ORIENT[o]!;
+  return { page: { width: pageW, height: pageH }, matrix: boxMatrix(o, box) };
+}
+
+/**
+ * The matrix that draws a stored image (its unit square, before Exif
+ * orientation) upright into `box`, in points on the page.
+ */
+export function boxMatrix(orientation: number, box: { x: number; y: number; w: number; h: number }): Matrix {
+  const [sa, sb, sc, ta, tb, tc] = ORIENT[orientation] ?? ORIENT[1]!;
   // x = box.x + box.w·s, y = box.y + box.h·t, with s and t linear in (u, v).
   const matrix: Matrix = [box.w * sa, box.h * ta, box.w * sb, box.h * tb, box.x + box.w * sc, box.y + box.h * tc];
-  return { page: { width: pageW, height: pageH }, matrix: matrix.map(clean) as Matrix };
+  return matrix.map(clean) as Matrix;
 }
 
 /** Avoid "-0" and float dust like 1e-14 in the content stream. */

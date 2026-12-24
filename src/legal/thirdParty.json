@@ -124,6 +124,41 @@
     "partOf": "PDF.js"
   },
   {
+    "name": "marked",
+    "version": "18.4.4",
+    "license": "MIT",
+    "source": "https://github.com/markedjs/marked",
+    "usedFor": "Reading Markdown"
+  },
+  {
+    "name": "fontkit",
+    "version": "1.1.1",
+    "license": "MIT AND BSD-3-Clause AND ISC AND Apache-2.0",
+    "source": "https://github.com/Hopding/fontkit",
+    "usedFor": "Fonts in PDFs made from Markdown"
+  },
+  {
+    "name": "Noto Sans",
+    "version": "0.4.2",
+    "license": "OFL-1.1",
+    "source": "https://github.com/notofonts/latin-greek-cyrillic",
+    "usedFor": "Text in PDFs made from Markdown"
+  },
+  {
+    "name": "Noto Sans Mono",
+    "version": "0.4.2",
+    "license": "OFL-1.1",
+    "source": "https://github.com/notofonts/latin-greek-cyrillic",
+    "usedFor": "Code in PDFs made from Markdown"
+  },
+  {
+    "name": "Noto Sans JP",
+    "version": "0.4.4",
+    "license": "OFL-1.1",
+    "source": "https://github.com/notofonts/noto-cjk",
+    "usedFor": "Japanese and Chinese text in PDFs made from Markdown"
+  },
+  {
     "name": "jSquash AVIF",
     "version": "2.1.1",
     "license": "Apache-2.0",

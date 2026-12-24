@@ -1164,7 +1164,7 @@ function Results({
   );
 }
 
-const TEXT_KINDS: readonly FileKind[] = ['csv', 'json', 'xml', 'yaml', 'text'];
+const TEXT_KINDS: readonly FileKind[] = ['csv', 'json', 'xml', 'yaml', 'markdown', 'text'];
 
 
 const PREVIEW_BYTES = 64 * 1024;

@@ -22,6 +22,7 @@ const MIME: Record<FileKind, string> = {
   json: 'application/json',
   xml: 'application/xml',
   yaml: 'application/yaml',
+  markdown: 'text/markdown',
   text: 'text/plain',
   unknown: 'application/octet-stream',
 };
@@ -47,6 +48,7 @@ const EXTENSION: Record<FileKind, string> = {
   json: 'json',
   xml: 'xml',
   yaml: 'yaml',
+  markdown: 'md',
   text: 'txt',
   unknown: 'bin',
 };
@@ -206,6 +208,8 @@ export function decodeText(bytes: Uint8Array): string {
   return new TextDecoder('utf-8').decode(bytes); // strips a UTF-8 BOM
 }
 
+export const MARKDOWN_EXTENSIONS = ['md', 'markdown', 'mdown', 'mkd', 'mkdn', 'mdwn'];
+
 const extOf = (name: string): string => {
   const dot = name.lastIndexOf('.');
   return dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
@@ -236,6 +240,8 @@ export function detectTextKind(text: string, name = ''): FileKind {
   if (ext === 'json' || ext === 'geojson') return jsonLike ? 'json' : 'text';
   if (['xml', 'svg', 'xhtml', 'rss', 'atom', 'gpx', 'kml', 'xsd', 'xsl', 'plist'].includes(ext)) return xmlLike ? 'xml' : 'text';
   if (ext === 'yaml' || ext === 'yml') return 'yaml';
+  // Before the content checks: Markdown may start with YAML front matter ("---") or hold a table that looks like delimited rows.
+  if (MARKDOWN_EXTENSIONS.includes(ext)) return 'markdown';
   if (['csv', 'tsv', 'tab', 'psv'].includes(ext)) return 'csv';
   if (jsonLike) return 'json';
   if (t.startsWith('<?xml')) return 'xml';
