@@ -44,12 +44,14 @@ export type FileKind =
   | 'json'
   | 'xml'
   | 'yaml'
+  /** Markdown (.md), recognised by its extension: Markdown is plain text with no signature of its own. */
+  | 'markdown'
   | 'text'
   /** Any other file. Generic operations (hash, rename, ZIP) still accept it. */
   | 'unknown';
 
 export const ALL_KINDS = [
-  'pdf', 'png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic', 'svg', 'mp4', 'mov', 'm4a', 'mp3', 'wav', 'zip', 'xlsx', 'csv', 'json', 'xml', 'yaml', 'text', 'unknown',
+  'pdf', 'png', 'jpeg', 'webp', 'gif', 'bmp', 'avif', 'heic', 'svg', 'mp4', 'mov', 'm4a', 'mp3', 'wav', 'zip', 'xlsx', 'csv', 'json', 'xml', 'yaml', 'markdown', 'text', 'unknown',
 ] as const satisfies readonly FileKind[];
 
 /** Structured data formats the data module converts between. */

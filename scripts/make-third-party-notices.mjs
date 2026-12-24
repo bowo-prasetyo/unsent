@@ -116,6 +116,45 @@ const CATALOGUE = [
     texts: ['node_modules/pdfjs-dist/iccs/LICENSE'],
   },
 
+  // --- Markdown to PDF ---
+  { name: 'marked', npm: 'marked', license: 'MIT', source: 'https://github.com/markedjs/marked', usedFor: 'Reading Markdown', texts: ['node_modules/marked/LICENSE'] },
+  {
+    name: 'fontkit',
+    npm: '@pdf-lib/fontkit',
+    license: 'MIT AND BSD-3-Clause AND ISC AND Apache-2.0',
+    source: 'https://github.com/Hopding/fontkit',
+    usedFor: 'Fonts in PDFs made from Markdown',
+    note: '@pdf-lib/fontkit does not ship a licence file; the text is fontkit’s MIT licence, with the packages its build bundles.',
+    texts: ['scripts/licenses/fontkit.txt'],
+  },
+  {
+    name: 'Noto Sans',
+    npm: '@expo-google-fonts/noto-sans',
+    license: 'OFL-1.1',
+    source: 'https://github.com/notofonts/latin-greek-cyrillic',
+    usedFor: 'Text in PDFs made from Markdown',
+    note: 'The font files are served as they are; they are their own source. The package that carries them (Expo, MIT) is not part of the site.',
+    texts: ['node_modules/@expo-google-fonts/noto-sans/LICENSE_FONT'],
+  },
+  {
+    name: 'Noto Sans Mono',
+    npm: '@expo-google-fonts/noto-sans-mono',
+    license: 'OFL-1.1',
+    source: 'https://github.com/notofonts/latin-greek-cyrillic',
+    usedFor: 'Code in PDFs made from Markdown',
+    note: 'The font file is served as it is; it is its own source.',
+    texts: ['node_modules/@expo-google-fonts/noto-sans-mono/LICENSE_FONT'],
+  },
+  {
+    name: 'Noto Sans JP',
+    npm: '@expo-google-fonts/noto-sans-jp',
+    license: 'OFL-1.1',
+    source: 'https://github.com/notofonts/noto-cjk',
+    usedFor: 'Japanese and Chinese text in PDFs made from Markdown',
+    note: 'The font files are served as they are; they are their own source.',
+    texts: ['node_modules/@expo-google-fonts/noto-sans-jp/LICENSE_FONT'],
+  },
+
   // --- Images ---
   { name: 'jSquash AVIF', npm: '@jsquash/avif', license: 'Apache-2.0', source: 'https://github.com/jamsinclair/jSquash', usedFor: 'AVIF encoding', texts: ['node_modules/@jsquash/avif/LICENSE'] },
   {

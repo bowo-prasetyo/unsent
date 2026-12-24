@@ -76,6 +76,7 @@ const EXTENSIONS: Partial<Record<FileKind, string[]>> = {
   wav: ['wav', 'wave'],
   xml: ['xml', 'svg', 'xhtml', 'rss', 'atom', 'gpx', 'kml', 'xsd', 'xsl', 'xslt', 'plist', 'txt'],
   yaml: ['yaml', 'yml', 'txt'],
+  markdown: ['md', 'markdown', 'mdown', 'mkd', 'mkdn', 'mdwn'],
 };
 
 function extensionMatches(name: string, kind: FileKind): boolean | null {
@@ -238,6 +239,7 @@ async function details(file: StudioFile): Promise<ReportRow> {
     case 'json':
     case 'xml':
     case 'yaml':
+    case 'markdown':
     case 'text': {
       const bytes = new Uint8Array(await file.blob.arrayBuffer());
       const encoding =

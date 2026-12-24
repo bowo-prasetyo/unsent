@@ -56,7 +56,12 @@ describe('text formats', () => {
     ['people.csv', 'a', 'csv'],
     ['export.txt', 'a;b;c\n1;2;3\n4;5;6\n', 'csv'],
     ['notes.txt', 'Hello there,\nthis is a note.\nBye', 'text'],
-    ['notes.md', 'This mentions %PDF-1.7 in passing.', 'text'],
+    ['notes.md', 'This mentions %PDF-1.7 in passing.', 'markdown'],
+    ['README.md', '# Title\n\nText.', 'markdown'],
+    // Front matter and tables would otherwise look like YAML and delimited rows.
+    ['post.md', '---\ntitle: Hi\n---\n# Hi\n', 'markdown'],
+    ['table.markdown', '| a | b |\n|---|---|\n| 1 | 2 |\n', 'markdown'],
+    ['notes.txt', '# Title\n\nText.', 'text'],
     ['empty.txt', '', 'text'],
   ])('%s -> %s', async (name, text, expected) => {
     expect(await kindOf(text, name)).toBe(expected);

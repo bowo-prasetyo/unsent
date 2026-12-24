@@ -119,6 +119,30 @@
           }
         }
       },
+      "from-markdown": {
+        "title": "Markdown to PDF",
+        "description": "Turn Markdown (.md) files into PDFs, with headings, lists, tables, code, links and pictures. Add the pictures the Markdown shows with it.",
+        "params": {
+          "pageSize": {
+            "label": "Page size",
+            "options": {
+              "a4": "A4",
+              "letter": "US Letter"
+            }
+          },
+          "textSize": {
+            "label": "Text size",
+            "options": {
+              "small": "Small (10 pt)",
+              "medium": "Medium (11 pt)",
+              "large": "Large (12.5 pt)"
+            }
+          },
+          "pageNumbers": {
+            "label": "Page numbers"
+          }
+        }
+      },
       "from-images": {
         "title": "Images to PDF",
         "description": "Turn photos, scans and screenshots into one PDF, one page per image, in the order shown.",
@@ -1113,6 +1137,35 @@
         "2": {
           "q": "Does it keep the layout?",
           "a": "A text file has no fonts, pictures or tables, so only the words are kept. Lines and paragraphs are kept, columns are read one after the other, and each row of a table becomes a line with spaces between its cells. To keep the layout, keep the PDF."
+        },
+        "3": {
+          "q": "Can I process many files at once?",
+          "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
+        }
+      }
+    },
+    "markdown-to-pdf": {
+      "title": "Markdown to PDF",
+      "description": "Convert Markdown (.md) files to PDF in your browser, with headings, lists, tables, code and pictures. Free, private, no upload. Bookmarks and links that work.",
+      "inputLabel": "Markdown files",
+      "highlights": {
+        "0": "Headings, lists, task lists, tables, quotes and code blocks, laid out on A4 or US Letter pages.",
+        "1": "Add the pictures your Markdown shows along with the file, and they appear where they belong.",
+        "2": "Links stay clickable, and each heading becomes a bookmark to jump to.",
+        "3": "Japanese and Chinese text is shown with a matching font, downloaded once when needed."
+      },
+      "faq": {
+        "0": {
+          "q": "Are my files uploaded to a server?",
+          "a": "No. Everything runs inside your browser on your own device, and the page is not allowed to send data to any other site. Once loaded, it even works offline."
+        },
+        "1": {
+          "q": "Why is a picture missing?",
+          "a": "Only files you add are used: nothing is downloaded from the web. Add the pictures your Markdown refers to along with the .md file; they are matched by name. A missing picture shows its description instead, and the page tells you which."
+        },
+        "2": {
+          "q": "Which Markdown does it understand?",
+          "a": "GitHub-flavoured Markdown: headings, emphasis, lists and task lists, tables, quotes, code blocks, links and pictures. YAML front matter is left out, except its title. Simple HTML such as <b> or <br> is understood; other HTML is shown as plain text."
         },
         "3": {
           "q": "Can I process many files at once?",
@@ -3146,6 +3199,21 @@
     "CGATS001Compat_20ICC_20profile_20_28in_20PDF_2ejs_29": {
       "usedFor": "PDF page previews (CMYK colours)"
     },
+    "marked": {
+      "usedFor": "Reading Markdown"
+    },
+    "fontkit": {
+      "usedFor": "Fonts in PDFs made from Markdown"
+    },
+    "Noto_20Sans": {
+      "usedFor": "Text in PDFs made from Markdown"
+    },
+    "Noto_20Sans_20Mono": {
+      "usedFor": "Code in PDFs made from Markdown"
+    },
+    "Noto_20Sans_20JP": {
+      "usedFor": "Japanese and Chinese text in PDFs made from Markdown"
+    },
     "jSquash_20AVIF": {
       "usedFor": "AVIF encoding"
     },
@@ -3460,6 +3528,18 @@
       },
       "pdf": {
         "deleteEveryPage": "Cannot delete every page of a document"
+      },
+      "markdownPdf": {
+        "imageUnreadable": "The picture \"{{name}}\" could not be read, so its description is shown instead.",
+        "missingImages_one": "\"{{fileName}}\" shows a picture that wasn’t added: {{names}}. Add it with the Markdown file to include it.",
+        "missingImages_other": "\"{{fileName}}\" shows pictures that weren’t added: {{names}}. Add them with the Markdown file to include them.",
+        "webImages_one": "\"{{fileName}}\" shows a picture from the web, which is not downloaded: only files you add are used.",
+        "webImages_other": "\"{{fileName}}\" shows {{count}} pictures from the web, which are not downloaded: only files you add are used.",
+        "missingCharacters": "Some characters in \"{{fileName}}\" are not in the fonts available and appear as \"?\": {{characters}}",
+        "html": "HTML in \"{{fileName}}\" is shown as plain text.",
+        "noMarkdown": "Add a Markdown file (.md) to turn into a PDF; pictures are added with it.",
+        "unusedImages_one": "This picture is not shown by the Markdown: {{names}}.",
+        "unusedImages_other": "These pictures are not shown by the Markdown: {{names}}."
       },
       "pagesToKeep": "List the pages to keep",
       "pagesToDelete": "List the pages to delete",

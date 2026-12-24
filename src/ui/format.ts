@@ -22,7 +22,9 @@ export const kindLabel = (kind: string): string =>
         ? tm('format.text', 'Text')
         : kind === 'xlsx'
           ? 'Excel'
-          : kind.toUpperCase();
+          : kind === 'markdown'
+            ? 'Markdown'
+            : kind.toUpperCase();
 
 export function downloadBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);

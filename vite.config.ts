@@ -85,6 +85,24 @@ function pdfjsData(): Plugin {
 }
 
 /**
+ * Copies the fonts Markdown to PDF writes with (Noto, SIL Open Font License)
+ * into the build, as they are, so they are fetched from this site. See
+ * src/modules/pdf/markdown/fonts.ts.
+ */
+function markdownFonts(): Plugin {
+  return {
+    name: 'markdown-fonts',
+    apply: 'build',
+    async generateBundle() {
+      const { module } = await runnerImport<typeof import('./src/modules/pdf/markdown/fontFiles')>('./src/modules/pdf/markdown/fontFiles.ts', { configFile: false, logLevel: 'error' });
+      for (const { file, source } of Object.values(module.FONT_FILES)) {
+        this.emitFile({ type: 'asset', fileName: `assets/fonts/${file}`, source: readFileSync(new URL(`./node_modules/${source}`, import.meta.url)) });
+      }
+    },
+  };
+}
+
+/**
  * HEIC_DECODER=libheif builds include libheif/libde265 (LGPL-3.0) as a HEIC
  * decoder for browsers that can't decode HEVC themselves. The default build
  * ships no HEVC decoder: HEIC photos are decoded by the browser (Safari, or
@@ -133,6 +151,8 @@ const cachedOnFirstUse = (file: string): boolean => {
     file.startsWith('assets/vendor/libheif-js-') ||
     // Licence texts: read rarely.
     file === 'third-party-notices.txt' ||
+    // The fonts Markdown to PDF writes with (Japanese: about 6 MB a weight): only that tool needs them.
+    file.startsWith('assets/fonts/') ||
     // PDF.js's fonts, character maps and decoders: only some PDFs need them. (PDF.js itself is
     // precached, so page previews work offline like everything else.)
     file.startsWith('assets/pdfjs/')
@@ -228,7 +248,7 @@ function prerenderPages(): Plugin {
 
 export default defineConfig({
   base: BASE,
-  plugins: [react(), contentSecurityPolicy(), pdfjsData(), servedAsIs(), offlineServiceWorker(), prerenderPages()],
+  plugins: [react(), contentSecurityPolicy(), pdfjsData(), markdownFonts(), servedAsIs(), offlineServiceWorker(), prerenderPages()],
   define: { __LIBHEIF_JS_VERSION__: JSON.stringify(LIBHEIF_JS_VERSION), __HEIC_DECODER__: JSON.stringify(HEIC_DECODER), __COUNTER_URL__: JSON.stringify(COUNTER_URL) },
   worker: { format: 'es' },
   build: { target: 'es2022', sourcemap: true, outDir: process.env.OUT_DIR ?? 'dist' },

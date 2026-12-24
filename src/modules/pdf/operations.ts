@@ -175,6 +175,46 @@ export const pdfToText: OperationDef = {
   run: async (inputs, params, ctx) => (await import('./text')).toText(inputs, params, ctx),
 };
 
+export const markdownToPdf: OperationDef = {
+  id: 'pdf.from-markdown',
+  module: MODULE,
+  title: 'Markdown to PDF',
+  description: 'Turn Markdown (.md) files into PDFs, with headings, lists, tables, code, links and pictures. Add the pictures the Markdown shows with it.',
+  keywords: ['md to pdf', 'readme', 'convert', 'markdown', 'document', 'print', 'notes'],
+  accepts: ['markdown', ...IMAGE_KINDS],
+  cardinality: 'all-to-many',
+  // Pictures alone are for Images to PDF.
+  suggestWhen: (kinds) => kinds.includes('markdown'),
+  params: [
+    {
+      key: 'pageSize',
+      type: 'select',
+      label: 'Page size',
+      default: 'a4',
+      options: [
+        { value: 'a4', label: 'A4' },
+        { value: 'letter', label: 'US Letter' },
+      ],
+    },
+    {
+      key: 'textSize',
+      type: 'select',
+      label: 'Text size',
+      default: 'medium',
+      options: [
+        { value: 'small', label: 'Small (10 pt)' },
+        { value: 'medium', label: 'Medium (11 pt)' },
+        { value: 'large', label: 'Large (12.5 pt)' },
+      ],
+    },
+    { key: 'pageNumbers', type: 'boolean', label: 'Page numbers', default: true },
+  ],
+  // The fonts (Japanese: about 6 MB a weight, parsed) and the pictures, decoded one at a time.
+  memory: (inputs) => 96 * 1024 * 1024 + inputs.reduce((n, i) => n + i.size * (i.kind === 'markdown' ? 20 : 3), 0),
+  outputKind: pdfOnly,
+  run: async (inputs, params, ctx) => (await import('./markdown/run')).fromMarkdown(inputs, params, ctx),
+};
+
 const pageSizeOptions = [
   { value: 'a4', label: 'A4' },
   { value: 'letter', label: 'US Letter' },
@@ -253,4 +293,4 @@ export const combinePdf: OperationDef = {
   run: async (inputs, params, ctx) => (await import('./fromImages')).combine(inputs, params, ctx),
 };
 
-export const pdfOperations: OperationDef[] = [mergePdf, splitPdf, rotatePdf, reorderPdf, deletePdfPages, pdfToText, imagesToPdf, combinePdf];
+export const pdfOperations: OperationDef[] = [mergePdf, splitPdf, rotatePdf, reorderPdf, deletePdfPages, pdfToText, markdownToPdf, imagesToPdf, combinePdf];
