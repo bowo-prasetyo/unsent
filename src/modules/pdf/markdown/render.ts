@@ -709,8 +709,10 @@ class Layout {
     }
   }
 
-  /** An equation on its own, centred, made smaller if it is wider than the text. */
-  private displayMath(box: MathBox, x: number, width: number) {
+  /** An equation on its own, centred (a numbered one across the text, its number at the right), made smaller if it is wider than the text. */
+  private displayMath(shown: MathBox, x: number, width: number) {
+    let box = shown;
+    if (box.fill && box.width * this.base < width) box = { ...box, ...box.fill(width / this.base) };
     const size = Math.min(this.base, box.width > 0 ? width / box.width : this.base);
     const pad = this.base * 0.35;
     const h = (box.height + box.depth) * size + 2 * pad;

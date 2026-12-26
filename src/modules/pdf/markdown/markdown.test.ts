@@ -383,6 +383,27 @@ describe('equations', () => {
     expect(lastY(flat) - lastY(tall)).toBeGreaterThan(8);
   });
 
+  it('draws numbered equations, with the number at the right edge of the text', async () => {
+    const { mathRenderer } = await import('./math');
+    const math = mathRenderer();
+    const box = math.render('A_p(N) = \\sum_{k \\,:\\, |k/N - p| \\,<\\, |k/N - q| \\ \\text{for every other } q} \\binom{N}{k}\\, p^{k} (1-p)^{N-k} .\n\\tag{1}', true);
+    expect(math.errors).toEqual([]);
+    // Once drawn as nothing: MathJax makes numbered equations page-wide, sized by the browser.
+    expect(box.width).toBeGreaterThan(10);
+    expect(box.height + box.depth).toBeGreaterThan(2);
+    const right = (items: typeof box.items) => Math.max(...items.filter((i) => i.kind === 'path').map((i) => i.m[4]));
+    const wide = box.fill!(40);
+    expect(wide.width).toBe(40);
+    // Drawn within its width; laid out across 40 ems, its number moves out to the right edge.
+    expect(right(box.items) * box.unit).toBeLessThanOrEqual(box.width);
+    expect(right(wide.items) * box.unit).toBeGreaterThan(38);
+    expect(right(wide.items) * box.unit).toBeLessThanOrEqual(40);
+
+    const { outputs, warnings } = await run([md('a.md', '$$\nE = mc^2 \\tag{2}\n$$\n\n$$\\begin{align} a &= b \\tag{3a} \\\\ c &= d \\tag{3b} \\end{align}$$')]);
+    expect(warnings).toEqual([]);
+    expect(await textOf(outputs[0]!)).toContain('E = mc^2 \\tag{2}');
+  });
+
   it('shows an equation that can’t be read in red, as written, and says so', async () => {
     const { outputs, warnings } = await run([md('a.md', 'Good $x^2$, bad $\\frac{1}{$ and $\\nosuchcommand{x}$.')]);
     expect(warnings).toEqual(['2 equations in "a.md" could not be read, so they are shown in red as written. The first: Missing close brace']);

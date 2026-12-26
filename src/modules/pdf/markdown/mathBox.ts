@@ -65,6 +65,8 @@ export interface MathBox {
   /** MathJax's left edge (usually 0). */
   left: number;
   items: MathItem[];
+  /** For a numbered equation: laid out again as wide as the text (in ems), its number at the right edge. */
+  fill?: (width: number) => { width: number; items: MathItem[] };
 }
 
 export const multiply = (p: Matrix, q: Matrix): Matrix => [
