@@ -117,6 +117,16 @@ const CATALOGUE = [
   },
 
   // --- Markdown to PDF ---
+  {
+    name: 'MathJax',
+    npm: 'mathjax-full',
+    license: 'Apache-2.0',
+    source: 'https://github.com/mathjax/MathJax-src/tree/3.2.2',
+    usedFor: 'Equations in PDFs made from Markdown',
+    note: 'Includes the outlines of the MathJax TeX fonts, which are drawn into the PDF.',
+    texts: ['node_modules/mathjax-full/LICENSE'],
+  },
+  { name: 'mhchemParser', npm: 'mhchemparser', license: 'Apache-2.0', source: 'https://github.com/mhchem/mhchemParser', usedFor: 'Chemical equations (\\ce) in PDFs made from Markdown', partOf: 'MathJax', texts: ['node_modules/mhchemparser/LICENSE.txt'] },
   { name: 'marked', npm: 'marked', license: 'MIT', source: 'https://github.com/markedjs/marked', usedFor: 'Reading Markdown', texts: ['node_modules/marked/LICENSE'] },
   {
     name: 'fontkit',

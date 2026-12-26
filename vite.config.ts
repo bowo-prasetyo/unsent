@@ -153,6 +153,8 @@ const cachedOnFirstUse = (file: string): boolean => {
     file === 'third-party-notices.txt' ||
     // The fonts Markdown to PDF writes with (Japanese: about 6 MB a weight): only that tool needs them.
     file.startsWith('assets/fonts/') ||
+    // MathJax (1.8 MB): only for Markdown documents with equations.
+    /^assets\/math-[\w-]+\.js$/.test(file) ||
     // PDF.js's fonts, character maps and decoders: only some PDFs need them. (PDF.js itself is
     // precached, so page previews work offline like everything else.)
     file.startsWith('assets/pdfjs/')
@@ -221,12 +223,13 @@ function prerenderPages(): Plugin {
       const pages = await module.prerender(SITE_URL);
       for (const page of pages) {
         const urlPath = BASE + page.path.replace(/^\//, '');
+        // Replaced by functions: page text may hold "$$" or "$&" (equations), which a replacement string would expand.
         const html = shell
-          .replace(/<html lang="[^"]*">/, `<html lang="${page.lang}">`)
-          .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(page.title)}</title>`)
-          .replace(/(<meta name="description" content=")[^"]*(")/, `$1${escapeHtml(page.description)}$2`)
-          .replace('</head>', `${page.head}\n  </head>`)
-          .replace('<div id="root"></div>', `<div id="root" data-route="${escapeHtml(urlPath)}">${page.html}</div>`);
+          .replace(/<html lang="[^"]*">/, () => `<html lang="${page.lang}">`)
+          .replace(/<title>[^<]*<\/title>/, () => `<title>${escapeHtml(page.title)}</title>`)
+          .replace(/(<meta name="description" content=")[^"]*(")/, (_, open: string, close: string) => `${open}${escapeHtml(page.description)}${close}`)
+          .replace('</head>', () => `${page.head}\n  </head>`)
+          .replace('<div id="root"></div>', () => `<div id="root" data-route="${escapeHtml(urlPath)}">${page.html}</div>`);
         if (page.file === 'index.html') index.source = html;
         else this.emitFile({ type: 'asset', fileName: page.file, source: html });
       }

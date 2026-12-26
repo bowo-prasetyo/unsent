@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import fontkit from '@pdf-lib/fontkit';
-import { decodePDFRawStream, PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFString } from 'pdf-lib';
+import { Marked } from 'marked';
+import { decodePDFRawStream, PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream, PDFString } from 'pdf-lib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { executeInline } from '../../../core/executor';
 import { defaultParams } from '../../../core/params';
@@ -11,8 +12,10 @@ import { decodeEntities } from './entities';
 import { FONT_FILES } from './fontFiles';
 import type { FontLoader } from './fonts';
 import { breakLines, type Inline, type Measurer } from './lines';
+import { hasMath, isMath, isMathFence, mathExtension } from './mathSyntax';
 import { findImage, slugify, splitFrontMatter } from './render';
 import { useFontLoader } from './run';
+import { svgPathOperators } from './svgPath';
 import { padGlyphs } from './ttf';
 
 const nodeFonts: FontLoader = async (f) => new Uint8Array(readFileSync(`node_modules/${f.source}`));
@@ -279,5 +282,110 @@ describe('pdf.from-markdown', () => {
   it('needs a Markdown file', async () => {
     const picture: StudioFile = { name: 'a.png', kind: 'png', blob: new Blob([png(2, 2) as Uint8Array<ArrayBuffer>]) };
     await expect(run([picture])).rejects.toThrow('Add a Markdown file (.md)');
+  });
+});
+
+describe('equations', () => {
+  const lexer = new Marked({ gfm: true }, mathExtension);
+  /** The equations in a Markdown snippet: [TeX, displayed]. */
+  const equations = (src: string) => {
+    const found: [string, boolean][] = [];
+    lexer.walkTokens(lexer.lexer(src), (t) => {
+      if (isMath(t)) found.push([t.text, t.display]);
+      if (isMathFence(t)) found.push([t.text, true]);
+    });
+    return found;
+  };
+
+  it('finds them as GitHub, Pandoc and AI chat exports write them', () => {
+    expect(equations('Euler: $e^{i\\pi}+1=0$, and $a_1 + b_1$.')).toEqual([
+      ['e^{i\\pi}+1=0', false],
+      ['a_1 + b_1', false],
+    ]);
+    expect(equations('$$\nx = \\frac{1}{2}\n$$')).toEqual([['x = \\frac{1}{2}', true]]);
+    expect(equations('Inline \\(x^2\\), shown \\[\\int f\\], and $`y`$.')).toEqual([
+      ['x^2', false],
+      ['\\int f', true],
+      ['y', false],
+    ]);
+    expect(equations('```math\n\\sum_i x_i\n```')).toEqual([['\\sum_i x_i', true]]);
+    expect(equations('| a | $x^2$ |\n|---|---|\n| 1 | $\\sqrt 2$ |\n\n- $\\alpha$')).toEqual([
+      ['x^2', false],
+      ['\\sqrt 2', false],
+      ['\\alpha', false],
+    ]);
+  });
+
+  it('leaves prices, escaped dollars and code alone', () => {
+    expect(equations('It costs $5 and $10, or \\$3 with `$x$` in code.')).toEqual([]);
+    expect(equations('```\n$$x$$\n```')).toEqual([]);
+    expect(hasMath(lexer.lexer('No maths here, only $5.'))).toBe(false);
+    expect(hasMath(lexer.lexer('- a list with $x$'))).toBe(true);
+  });
+
+  it('draws smooth quadratic curves with the reflected control point', () => {
+    // T reflects the last Q's control point (10,10) about (20,0): (30,-10). As a cubic, from (20,0) to (40,0): (26.67,-6.67), (33.33,-6.67).
+    const ops = svgPathOperators('M0 0Q10 10 20 0T40 0Z').map(String);
+    const numbers = ops[2]!.split(' ').slice(0, 6).map((n) => Math.round(Number(n) * 100) / 100);
+    expect([numbers, ops[2]!.split(' ').at(-1)]).toEqual([[26.67, -6.67, 33.33, -6.67, 40, 0], 'c']);
+    expect(ops.at(-1)).toBe('h');
+  });
+
+  it('typesets them, with their TeX as the PDF’s text', async () => {
+    const source = [
+      '# Energy $E = mc^2$',
+      '',
+      'Euler’s identity $e^{i\\pi} + 1 = 0$ is famous.',
+      '',
+      '$$',
+      'x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}',
+      '$$',
+      '',
+      '| Shape | Area |',
+      '|---|---|',
+      '| Circle | $\\pi r^2$ |',
+    ].join('\n');
+    const { outputs, warnings } = await run([md('maths.md', source)]);
+    expect(warnings).toEqual([]);
+    const text = await textOf(outputs[0]!);
+    expect(text).toContain('e^{i\\pi} + 1 = 0');
+    expect(text).toContain('x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}');
+    expect(text).toContain('\\pi r^2');
+    expect(text).not.toContain('$');
+    // The bookmark names the heading with its equation.
+    const doc = await PDFDocument.load(await bytesOf(outputs[0]!));
+    const first = doc.catalog.lookup(PDFName.of('Outlines'), PDFDict).lookup(PDFName.of('First'), PDFDict);
+    expect(first.lookup(PDFName.of('Title'), PDFHexString).decodeText()).toBe('Energy E = mc^2');
+    // Drawn as outlines: only the document's own fonts are embedded.
+    const names = [...doc.context.enumerateIndirectObjects()]
+      .map(([, o]) => o)
+      .filter((o): o is PDFDict => o instanceof PDFDict && o.get(PDFName.of('Type'))?.toString() === '/FontDescriptor')
+      .map((o) => String(o.get(PDFName.of('FontName'))));
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.every((n) => /Noto/.test(n))).toBe(true);
+  });
+
+  it('makes room for a tall equation in a line', async () => {
+    const pageText = async (src: string) => {
+      const { outputs } = await run([md('a.md', src)]);
+      return outputs[0]!;
+    };
+    const flat = await PDFDocument.load(await bytesOf(await pageText('Before\n\nLine with $x$ in it\n\nAfter')));
+    const tall = await PDFDocument.load(await bytesOf(await pageText('Before\n\nLine with $\\displaystyle\\sum_{i=1}^{n} \\frac{a_i}{b_i}$ in it\n\nAfter')));
+    // The text after the tall equation is drawn lower: its content stream positions differ.
+    const lastY = (doc: PDFDocument) => {
+      const contents = doc.getPage(0).node.Contents();
+      const streams = contents instanceof PDFArray ? contents.asArray().map((r) => doc.context.lookup(r)) : [contents];
+      const ops = streams.map((s) => new TextDecoder().decode(decodePDFRawStream(s as PDFRawStream).decode())).join('\n');
+      const ys = [...ops.matchAll(/1 0 0 1 [\d.]+ ([\d.]+) Tm/g)].map((m) => Number(m[1]));
+      return Math.min(...ys.filter((y) => y > 100));
+    };
+    expect(lastY(flat) - lastY(tall)).toBeGreaterThan(8);
+  });
+
+  it('shows an equation that can’t be read in red, as written, and says so', async () => {
+    const { outputs, warnings } = await run([md('a.md', 'Good $x^2$, bad $\\frac{1}{$ and $\\nosuchcommand{x}$.')]);
+    expect(warnings).toEqual(['2 equations in "a.md" could not be read, so they are shown in red as written. The first: Missing close brace']);
+    expect(await textOf(outputs[0]!)).toContain('\\frac{1}{');
   });
 });

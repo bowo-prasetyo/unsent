@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { PDFDict, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
+import { decodePDFRawStream, PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 import { addFiles, collectErrors, downloadBytes, forbidExternalRequests, makeImage } from './helpers';
 
 async function convert(page: Page, files: { name: string; mimeType: string; buffer: Buffer }[]): Promise<PDFDocument> {
@@ -52,4 +52,19 @@ test.describe('Markdown to PDF', () => {
     await addFiles(page, [md('README.md', '---\ntitle: x\n---\n# Read me\n\n| a | b |\n|---|---|\n')]);
     await expect(page.getByRole('button', { name: /Markdown to PDF/ })).toBeVisible();
   });
+});
+
+test('typesets equations with MathJax, loaded from the site itself', async ({ page }) => {
+  const errors = collectErrors(page);
+  const external = forbidExternalRequests(page);
+  await page.goto('tools/markdown-to-pdf');
+  const doc = await convert(page, [md('maths.md', '# Formulas\n\nInline $e^{i\\pi} + 1 = 0$ and a chemical equation $\\ce{H2O}$.\n\n$$\nx = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}\n$$\n')]);
+  // The equations are drawn as outlines: only the text font is embedded, and the page holds many paths.
+  expect(fontNames(doc)).toEqual(['/NotoSans-Bold', '/NotoSans-Regular']);
+  const contents = doc.getPage(0).node.Contents()!;
+  const streams = contents instanceof PDFArray ? contents.asArray().map((r) => doc.context.lookup(r)) : [contents];
+  const ops = streams.map((s) => Buffer.from(decodePDFRawStream(s as PDFRawStream).decode()).toString('latin1')).join('\n');
+  expect(ops.match(/ c\n/g)?.length ?? 0).toBeGreaterThan(100);
+  expect(errors).toEqual([]);
+  expect(external).toEqual([]);
 });

@@ -124,6 +124,21 @@
     "partOf": "PDF.js"
   },
   {
+    "name": "MathJax",
+    "version": "3.2.2",
+    "license": "Apache-2.0",
+    "source": "https://github.com/mathjax/MathJax-src/tree/3.2.2",
+    "usedFor": "Equations in PDFs made from Markdown"
+  },
+  {
+    "name": "mhchemParser",
+    "version": "4.2.1",
+    "license": "Apache-2.0",
+    "source": "https://github.com/mhchem/mhchemParser",
+    "usedFor": "Chemical equations (\\ce) in PDFs made from Markdown",
+    "partOf": "MathJax"
+  },
+  {
     "name": "marked",
     "version": "18.4.4",
     "license": "MIT",
