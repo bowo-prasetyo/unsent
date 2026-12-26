@@ -179,8 +179,8 @@ export const markdownToPdf: OperationDef = {
   id: 'pdf.from-markdown',
   module: MODULE,
   title: 'Markdown to PDF',
-  description: 'Turn Markdown (.md) files into PDFs, with headings, lists, tables, code, links and pictures. Add the pictures the Markdown shows with it.',
-  keywords: ['md to pdf', 'readme', 'convert', 'markdown', 'document', 'print', 'notes'],
+  description: 'Turn Markdown (.md) files into PDFs, with headings, lists, tables, code, equations, links and pictures. Add the pictures the Markdown shows with it.',
+  keywords: ['md to pdf', 'readme', 'convert', 'markdown', 'document', 'print', 'notes', 'math', 'latex', 'equations'],
   accepts: ['markdown', ...IMAGE_KINDS],
   cardinality: 'all-to-many',
   // Pictures alone are for Images to PDF.

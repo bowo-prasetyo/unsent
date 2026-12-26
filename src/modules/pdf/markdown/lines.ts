@@ -1,4 +1,5 @@
 import { CJK, type Face, type Shaped, type TextStyle } from './fonts';
+import type { MathBox } from './mathBox';
 
 /**
  * Line breaking for Markdown to PDF: text is broken at spaces, and anywhere
@@ -14,8 +15,8 @@ export interface InlineStyle extends TextStyle {
   link?: string;
 }
 
-/** Inline content: text in a style, or a hard line break. */
-export type Inline = { text: string; style: InlineStyle } | { br: true };
+/** Inline content: text in a style, an equation, or a hard line break. */
+export type Inline = { text: string; style: InlineStyle } | { box: MathBox; style: InlineStyle } | { br: true };
 
 /** What line breaking needs from the fonts. */
 export interface Measurer {
@@ -31,6 +32,8 @@ export interface Piece {
   /** From the start of the line, in points. */
   x: number;
   width: number;
+  /** An equation, drawn in place of text. */
+  box?: MathBox;
 }
 
 export interface Line {
@@ -48,7 +51,11 @@ const canBreakBetween = (a: string, b: string) => (CJK.test(a) || CJK.test(b)) &
 interface Part {
   text: string;
   style: InlineStyle;
+  box?: MathBox;
 }
+
+/** An equation counts as this character for line breaking: one that is not Japanese or Chinese. */
+const OBJECT = '\uFFFC';
 
 /** An unbreakable chunk, the space after it (dropped at a line end), or a hard break. */
 interface Atom {
@@ -63,7 +70,7 @@ function toAtoms(items: Inline[]): Atom[] {
   let prev = '';
   const push = (text: string, style: InlineStyle) => {
     const last = cur.parts.at(-1);
-    if (last && last.style === style) last.text += text;
+    if (last && last.style === style && !last.box) last.text += text;
     else cur.parts.push({ text, style });
   };
   const finish = () => {
@@ -75,6 +82,13 @@ function toAtoms(items: Inline[]): Atom[] {
       cur.hard = true;
       finish();
       prev = '';
+      continue;
+    }
+    if ('box' in item) {
+      // Kept with the text it touches ("$x$," breaks as one word).
+      if (cur.space || (prev && prev !== ' ' && canBreakBetween(prev, OBJECT))) finish();
+      cur.parts.push({ text: '', style: item.style, box: item.box });
+      prev = OBJECT;
       continue;
     }
     for (const ch of item.text) {
@@ -101,12 +115,11 @@ export function breakLines(items: Inline[], width: number, size: number, m: Meas
   let x = 0;
   let pendingSpace: Part | null = null;
 
-  const shapeParts = (parts: Part[]) =>
-    parts.flatMap((p) => m.shape(p.text, p.style).map((s) => ({ ...s, style: p.style, width: m.width(s.text, s.face, size) })));
-  const place = (shaped: { text: string; face: Face; style: InlineStyle; width: number }[]) => {
+  const shapeParts = (parts: Part[]) => shape(parts, size, m);
+  const place = (shaped: Shape[]) => {
     for (const s of shaped) {
       const last = pieces.at(-1);
-      if (last && last.face === s.face && last.style === s.style) {
+      if (last && last.face === s.face && last.style === s.style && !last.box && !s.box) {
         last.text += s.text;
         last.width += s.width;
       } else pieces.push({ ...s, x });
@@ -130,6 +143,11 @@ export function breakLines(items: Inline[], width: number, size: number, m: Meas
     if (w > maxWidth) {
       // Longer than a whole line: break between characters.
       for (const s of shaped) {
+        if (s.box) {
+          if (pieces.length && x + s.width > maxWidth) flush();
+          place([s]);
+          continue;
+        }
         for (const ch of s.text) {
           const cw = m.width(ch, s.face, size);
           if (pieces.length && x + cw > maxWidth) flush();
@@ -147,9 +165,20 @@ export function breakLines(items: Inline[], width: number, size: number, m: Meas
 /** The width of the widest unbreakable chunk (a word, or one Japanese or Chinese character): the narrowest a column can be. */
 export function longestWord(items: Inline[], size: number, m: Measurer): number {
   let widest = 0;
-  for (const atom of toAtoms(items)) {
-    const w = atom.parts.reduce((n, p) => n + m.shape(p.text, p.style).reduce((k, s) => k + m.width(s.text, s.face, size), 0), 0);
-    widest = Math.max(widest, w);
-  }
+  for (const atom of toAtoms(items)) widest = Math.max(widest, shape(atom.parts, size, m).reduce((n, s) => n + s.width, 0));
   return widest;
+}
+
+interface Shape {
+  text: string;
+  face: Face;
+  style: InlineStyle;
+  width: number;
+  box?: MathBox;
+}
+
+function shape(parts: Part[], size: number, m: Measurer): Shape[] {
+  return parts.flatMap((p): Shape[] =>
+    p.box ? [{ text: '', face: 'sans', style: p.style, width: p.box.width * size, box: p.box }] : m.shape(p.text, p.style).map((s) => ({ ...s, style: p.style, width: m.width(s.text, s.face, size) })),
+  );
 }

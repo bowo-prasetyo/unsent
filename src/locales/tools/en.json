@@ -121,7 +121,7 @@
       },
       "from-markdown": {
         "title": "Markdown to PDF",
-        "description": "Turn Markdown (.md) files into PDFs, with headings, lists, tables, code, links and pictures. Add the pictures the Markdown shows with it.",
+        "description": "Turn Markdown (.md) files into PDFs, with headings, lists, tables, code, equations, links and pictures. Add the pictures the Markdown shows with it.",
         "params": {
           "pageSize": {
             "label": "Page size",
@@ -1152,7 +1152,8 @@
         "0": "Headings, lists, task lists, tables, quotes and code blocks, laid out on A4 or US Letter pages.",
         "1": "Add the pictures your Markdown shows along with the file, and they appear where they belong.",
         "2": "Links stay clickable, and each heading becomes a bookmark to jump to.",
-        "3": "Japanese and Chinese text is shown with a matching font, downloaded once when needed."
+        "3": "Equations written in LaTeX, between $ signs, are typeset as in a textbook: fractions, roots, matrices and more.",
+        "4": "Japanese and Chinese text is shown with a matching font, downloaded once when needed."
       },
       "faq": {
         "0": {
@@ -1168,6 +1169,10 @@
           "a": "GitHub-flavoured Markdown: headings, emphasis, lists and task lists, tables, quotes, code blocks, links and pictures. YAML front matter is left out, except its title. Simple HTML such as <b> or <br> is understood; other HTML is shown as plain text."
         },
         "3": {
+          "q": "Are equations supported?",
+          "a": "Yes. LaTeX equations are typeset with MathJax: $…$ or \\(…\\) within a line, and $$…$$, \\[…\\] or a ```math block on their own. They stay sharp at any zoom, and copying one gives its LaTeX. An equation with a mistake is shown in red as written."
+        },
+        "4": {
           "q": "Can I process many files at once?",
           "a": "Yes. Drop as many files as you like and they are processed together; the only limit is your device’s memory. Download the results one by one or as a single ZIP."
         }
@@ -3199,6 +3204,12 @@
     "CGATS001Compat_20ICC_20profile_20_28in_20PDF_2ejs_29": {
       "usedFor": "PDF page previews (CMYK colours)"
     },
+    "MathJax": {
+      "usedFor": "Equations in PDFs made from Markdown"
+    },
+    "mhchemParser": {
+      "usedFor": "Chemical equations (\\ce) in PDFs made from Markdown"
+    },
     "marked": {
       "usedFor": "Reading Markdown"
     },
@@ -3536,6 +3547,8 @@
         "webImages_one": "\"{{fileName}}\" shows a picture from the web, which is not downloaded: only files you add are used.",
         "webImages_other": "\"{{fileName}}\" shows {{count}} pictures from the web, which are not downloaded: only files you add are used.",
         "missingCharacters": "Some characters in \"{{fileName}}\" are not in the fonts available and appear as \"?\": {{characters}}",
+        "mathErrors_one": "An equation in \"{{fileName}}\" could not be read, so it is shown in red as written: {{error}}",
+        "mathErrors_other": "{{count}} equations in \"{{fileName}}\" could not be read, so they are shown in red as written. The first: {{error}}",
         "html": "HTML in \"{{fileName}}\" is shown as plain text.",
         "noMarkdown": "Add a Markdown file (.md) to turn into a PDF; pictures are added with it.",
         "unusedImages_one": "This picture is not shown by the Markdown: {{names}}.",

@@ -30,6 +30,7 @@
     "hash-wasm": "^4.13.0",
     "libheif-js": "^1.23.5",
     "marked": "^18.4.4",
+    "mathjax-full": "^3.2.2",
     "mediabunny": "^1.66.5",
     "papaparse": "^5.7.1",
     "pdf-lib": "^1.17.1",

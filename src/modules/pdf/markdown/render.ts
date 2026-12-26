@@ -1,5 +1,5 @@
 import { tm, tmn } from '../../../i18n/messages';
-import { marked, type Token, type Tokens } from 'marked';
+import { Marked, type Token, type Tokens } from 'marked';
 import {
   concatTransformationMatrix,
   drawObject,
@@ -22,6 +22,8 @@ import { embedImage, type Embedded } from '../fromImages';
 import { decodeEntities } from './entities';
 import { Fonts, type Face, type FontLoader, type TextStyle } from './fonts';
 import { breakLines, longestWord, type Inline, type InlineStyle, type Line } from './lines';
+import { drawMath, mathTexts, type MathBox } from './mathBox';
+import { hasMath, isMath, isMathFence, mathExtension } from './mathSyntax';
 
 /**
  * Markdown to PDF: the Markdown is parsed with marked (GitHub-flavoured:
@@ -34,7 +36,16 @@ import { breakLines, longestWord, type Inline, type InlineStyle, type Line } fro
  * picture on the web is named in a warning instead. HTML in the Markdown is
  * not run: line breaks, bold, italics, code, links and pictures in it are
  * kept, and other tags are dropped, keeping their text.
+ *
+ * Equations ($…$, $$…$$, \(…\), \[…\], ```math) are typeset with MathJax
+ * (math.ts), loaded only for documents that have them, and drawn as
+ * outlines, with their TeX behind them as invisible text.
  */
+
+const markdown = new Marked({ gfm: true }, mathExtension);
+
+/** Typesets TeX; null when a document has no equations. */
+type RenderMath = ((tex: string, display: boolean) => MathBox) | null;
 
 export interface MarkdownPdfOptions {
   pageSize: 'a4' | 'letter';
@@ -56,7 +67,8 @@ type Block =
   | { kind: 'quote'; blocks: Block[] }
   | { kind: 'hr' }
   | { kind: 'table'; align: Align[]; header: Inline[][]; rows: Inline[][][] }
-  | { kind: 'image'; src: string; alt: string };
+  | { kind: 'image'; src: string; alt: string }
+  | { kind: 'math'; box: MathBox };
 
 interface ListItem {
   checked: boolean | null;
@@ -76,7 +88,12 @@ export function slugify(text: string): string {
     .replace(/\s/g, '-');
 }
 
-const plain = (items: Inline[]) => items.map((i) => ('br' in i ? ' ' : i.text)).join('').replace(/\s+/g, ' ').trim();
+const plain = (items: Inline[]) =>
+  items
+    .map((i) => ('br' in i ? ' ' : 'box' in i ? i.box.tex : i.text))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** Front matter (YAML between "---" lines at the top) is not part of the document; its title names the PDF. */
 export function splitFrontMatter(source: string): { body: string; title: string | null } {
@@ -89,6 +106,8 @@ export function splitFrontMatter(source: string): { body: string; title: string 
 class Reader {
   html = false;
   private slugs = new Map<string, number>();
+
+  constructor(private readonly math: RenderMath = null) {}
 
   blocks(tokens: Token[]): Block[] {
     const out: Block[] = [];
@@ -114,7 +133,11 @@ class Reader {
         return this.paragraphs(x.tokens ?? [{ type: 'text', raw: x.raw, text: x.text } as Tokens.Text]);
       }
       case 'code':
+        if (isMathFence(t) && this.math) return [{ kind: 'math', box: this.math(t.text, true) }];
         return [{ kind: 'code', text: (t as Tokens.Code).text.replace(/\t/g, '    ') }];
+      case 'math':
+        if (isMath(t) && this.math) return [{ kind: 'math', box: this.math(t.text, true) }];
+        return [{ kind: 'para', items: [{ text: t.raw.trim(), style: {} }] }];
       case 'blockquote':
         return [{ kind: 'quote', blocks: this.blocks((t as Tokens.Blockquote).tokens) }];
       case 'hr':
@@ -152,12 +175,15 @@ class Reader {
     }
   }
 
-  /** A paragraph, split around the pictures in it: each picture is shown on its own. */
+  /** A paragraph, split around the pictures in it: each picture is shown on its own, as is a displayed equation alone in it. */
   private paragraphs(tokens: Token[]): Block[] {
     const out: Block[] = [];
     let items: Inline[] = [];
     const end = () => {
-      if (plain(items)) out.push({ kind: 'para', items });
+      const shown = items.filter((i) => !('br' in i) && ('box' in i || i.text.trim()));
+      if (shown.length && shown.every((i) => 'box' in i && i.box.display)) {
+        for (const i of shown) if ('box' in i) out.push({ kind: 'math', box: i.box });
+      } else if (shown.length) out.push({ kind: 'para', items });
       items = [];
     };
     for (const x of this.inline(tokens, {})) {
@@ -203,6 +229,10 @@ class Reader {
           break;
         case 'br':
           out.push({ br: true });
+          break;
+        case 'math':
+          if (isMath(t) && this.math) out.push({ box: this.math(t.text, t.display), style: now() });
+          else out.push({ text: t.raw, style: now() });
           break;
         case 'link': {
           const l = t as Tokens.Link;
@@ -365,6 +395,8 @@ class Layout {
   readonly links: PendingLink[] = [];
   missingImages = new Set<string>();
   webImages = 0;
+  /** Set to null to learn where the next line's baseline is (a list item's marker goes there). */
+  private firstBaseline: { page: PDFPage; y: number } | null | undefined;
 
   constructor(
     private readonly doc: PDFDocument,
@@ -418,7 +450,8 @@ class Layout {
   /** Draw a line whose box starts at `top`. */
   private drawLine(line: Line, x: number, top: number, size: number, color: RGB) {
     const lh = size * LINE;
-    const baseline = top - lh / 2 - size * 0.3;
+    const baseline = top - extents(line, size).above - lh / 2 - size * 0.3;
+    if (this.firstBaseline === null) this.firstBaseline = { page: this.page, y: baseline };
     for (const p of line.pieces) {
       if (p.style.code && p.text.trim()) {
         this.page.drawRectangle({ x: x + p.x - 1.5, y: baseline - size * 0.28, width: p.width + 3, height: size * 1.22, color: INLINE_CODE_BG });
@@ -426,6 +459,10 @@ class Layout {
     }
     for (const p of line.pieces) {
       const c = p.style.link ? LINK : color;
+      if (p.box) {
+        drawMath(this.page, p.box, x + p.x, baseline, size, c, this.fonts);
+        continue;
+      }
       this.page.drawText(p.text, { x: x + p.x, y: baseline, size, font: this.fonts.font(p.face), color: c });
       if (p.style.strike) {
         this.page.drawLine({ start: { x: x + p.x, y: baseline + size * 0.3 }, end: { x: x + p.x + p.width, y: baseline + size * 0.3 }, thickness: size / 16, color: c });
@@ -439,12 +476,12 @@ class Layout {
   /** Lay out and draw inline content, line by line, breaking pages as needed. Returns the lines drawn. */
   private text(items: Inline[], x: number, width: number, size: number, color: RGB = INK, align: Align = null): Line[] {
     const lines = this.lines(items, width, size);
-    const lh = size * LINE;
     for (const line of lines) {
-      this.need(lh);
+      const h = lineHeight(line, size);
+      this.need(h);
       const dx = align === 'right' ? width - line.width : align === 'center' ? (width - line.width) / 2 : 0;
       this.drawLine(line, x + dx, this.y, size, color);
-      this.y -= lh;
+      this.y -= h;
     }
     return lines;
   }
@@ -514,6 +551,11 @@ class Layout {
         this.image(b, x, width);
         this.gap = base * 0.75;
         return;
+      case 'math':
+        this.spaceBefore();
+        this.displayMath(b.box, x, width);
+        this.gap = base * 0.75;
+        return;
     }
   }
 
@@ -581,10 +623,13 @@ class Layout {
     b.items.forEach((item, n) => {
       this.spaceBefore(n === 0 ? 0 : b.loose ? base * 0.5 : 0);
       this.need(base * LINE);
-      const top = this.y;
-      const page = this.page;
-      const lh = base * LINE;
-      const baseline = top - lh / 2 - base * 0.3;
+      // The marker goes on the item's first line, which a tall equation may push down.
+      const fallback = { page: this.page, y: this.y - (base * LINE) / 2 - base * 0.3 };
+      const outer = this.firstBaseline;
+      this.firstBaseline = null;
+      this.blocks(item.blocks, x + indent, width - indent, !b.loose);
+      const { page, y: baseline } = this.firstBaseline ?? fallback;
+      this.firstBaseline = outer === null ? (this.firstBaseline ?? fallback) : outer;
       if (item.checked !== null) {
         const s = base * 0.8;
         const bx = x + indent - s - base * 0.45;
@@ -600,7 +645,6 @@ class Layout {
         const w = font.widthOfTextAtSize(marker, base);
         page.drawText(marker, { x: x + indent - w - base * 0.45, y: baseline, size: base, font, color: INK });
       }
-      this.blocks(item.blocks, x + indent, width - indent, !b.loose);
     });
     this.gap = Math.max(this.gap, base * 0.75);
   }
@@ -633,7 +677,7 @@ class Layout {
     const lh = size * LINE;
     const layoutRow = (row: Inline[][], header: boolean) => {
       const cells = row.map((cell, ci) => this.lines(header ? bold(cell) : cell, widths[ci]! - 2 * padX, size));
-      return { cells, height: Math.max(...cells.map((c) => c.length)) * lh + 2 * padY };
+      return { cells, height: Math.max(...cells.map((c) => c.reduce((n, l) => n + lineHeight(l, size), 0))) + 2 * padY };
     };
     const header = layoutRow(b.header, true);
     const drawRow = (r: { cells: Line[][]; height: number }, isHeader: boolean) => {
@@ -646,7 +690,7 @@ class Layout {
         for (const line of lines) {
           const dx = align === 'right' ? w - 2 * padX - line.width : align === 'center' ? (w - 2 * padX - line.width) / 2 : 0;
           this.drawLine(line, cx + padX + dx, top, size, INK);
-          top -= lh;
+          top -= lineHeight(line, size);
         }
         this.page.drawRectangle({ x: cx, y: this.y - r.height, width: w, height: r.height, borderColor: RULE, borderWidth: 0.6 });
         cx += w;
@@ -663,6 +707,18 @@ class Layout {
       }
       drawRow(r, false);
     }
+  }
+
+  /** An equation on its own, centred, made smaller if it is wider than the text. */
+  private displayMath(box: MathBox, x: number, width: number) {
+    const size = Math.min(this.base, box.width > 0 ? width / box.width : this.base);
+    const pad = this.base * 0.35;
+    const h = (box.height + box.depth) * size + 2 * pad;
+    this.need(h);
+    const baseline = this.y - pad - box.height * size;
+    if (this.firstBaseline === null) this.firstBaseline = { page: this.page, y: baseline };
+    drawMath(this.page, box, x + (width - box.width * size) / 2, baseline, size, INK, this.fonts);
+    this.y -= h;
   }
 
   private image(b: Extract<Block, { kind: 'image' }>, x: number, width: number) {
@@ -762,6 +818,23 @@ class Layout {
 
 const bold = (items: Inline[]): Inline[] => items.map((i) => ('br' in i ? i : { ...i, style: { ...i.style, bold: true } }));
 
+/** How far a line's equations reach above and below what a line of text leaves room for, in points. */
+function extents(line: Line, size: number): { above: number; below: number } {
+  let above = 0;
+  let below = 0;
+  for (const p of line.pieces) {
+    if (!p.box) continue;
+    above = Math.max(above, (p.box.height - 0.95) * size);
+    below = Math.max(below, (p.box.depth - 0.4) * size);
+  }
+  return { above, below };
+}
+
+const lineHeight = (line: Line, size: number) => {
+  const { above, below } = extents(line, size);
+  return size * LINE + above + below;
+};
+
 function decodeURISafe(s: string): string {
   try {
     return decodeURI(s);
@@ -773,7 +846,10 @@ function decodeURISafe(s: string): string {
 /** Every piece of text in the document, with its style, for choosing fonts. */
 function* texts(blocks: Block[], shown: (src: string) => boolean): Generator<{ text: string; style: TextStyle }> {
   const items = function* (list: Inline[], extra: TextStyle = {}) {
-    for (const i of list) if (!('br' in i)) yield { text: i.text, style: { ...i.style, ...extra } };
+    for (const i of list) {
+      if ('box' in i) for (const text of mathTexts(i.box)) yield { text, style: {} };
+      else if (!('br' in i)) yield { text: i.text, style: { ...i.style, ...extra } };
+    }
   };
   for (const b of blocks) {
     if (b.kind === 'heading') yield* items(b.items, { bold: true });
@@ -785,6 +861,7 @@ function* texts(blocks: Block[], shown: (src: string) => boolean): Generator<{ t
       for (const c of b.header) yield* items(c, { bold: true });
       for (const r of b.rows) for (const c of r) yield* items(c);
     } else if (b.kind === 'image' && !shown(b.src)) yield { text: `[${b.alt || b.src}]`, style: { italic: true } };
+    else if (b.kind === 'math') for (const text of mathTexts(b.box)) yield { text, style: {} };
   }
 }
 
@@ -812,8 +889,10 @@ export async function markdownToPdf(
   warn: (message: string) => void,
 ): Promise<MarkdownPdfResult> {
   const { body, title } = splitFrontMatter(source);
-  const reader = new Reader();
-  const blocks = reader.blocks(marked.lexer(body, { gfm: true }));
+  const tokens = markdown.lexer(body);
+  const math = hasMath(tokens) ? (await import('./math')).mathRenderer() : null;
+  const reader = new Reader(math ? (tex, display) => math.render(tex, display) : null);
+  const blocks = reader.blocks(tokens);
 
   const doc = await PDFDocument.create({ updateMetadata: false });
 
@@ -884,6 +963,17 @@ export async function markdownToPdf(
         fileName,
         characters: [...fonts.missing].slice(0, 12).join(' '),
       }),
+    );
+  }
+  if (math?.errors.length) {
+    warn(
+      tmn(
+        'tools.code.markdownPdf.mathErrors',
+        'An equation in "{{fileName}}" could not be read, so it is shown in red as written: {{error}}',
+        '{{count}} equations in "{{fileName}}" could not be read, so they are shown in red as written. The first: {{error}}',
+        math.errors.length,
+        { fileName, error: math.errors[0]! },
+      ),
     );
   }
   if (reader.html) warn(tm('tools.code.markdownPdf.html', 'HTML in "{{fileName}}" is shown as plain text.', { fileName }));

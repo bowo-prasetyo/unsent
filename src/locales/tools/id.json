@@ -190,7 +190,7 @@
       },
       "from-markdown": {
         "title": "Markdown ke PDF",
-        "description": "Ubah berkas Markdown (.md) menjadi PDF, dengan judul, daftar, tabel, kode, tautan, dan gambar. Tambahkan gambar yang ditampilkan Markdown bersamanya.",
+        "description": "Ubah berkas Markdown (.md) menjadi PDF, dengan judul, daftar, tabel, kode, persamaan, tautan, dan gambar. Tambahkan gambar yang ditampilkan Markdown bersamanya.",
         "params": {
           "pageSize": {
             "label": "Ukuran halaman",
@@ -3036,7 +3036,8 @@
         "0": "Judul, daftar, daftar tugas, tabel, kutipan, dan blok kode, ditata di halaman A4 atau US Letter.",
         "1": "Tambahkan gambar yang ditampilkan Markdown Anda bersama berkasnya, dan gambar itu muncul di tempatnya.",
         "2": "Tautan tetap bisa diklik, dan setiap judul menjadi penanda untuk melompat ke sana.",
-        "3": "Teks Jepang dan Tionghoa ditampilkan dengan fon yang sesuai, diunduh sekali saat dibutuhkan."
+        "3": "Persamaan yang ditulis dalam LaTeX, di antara tanda $, ditata seperti di buku pelajaran: pecahan, akar, matriks, dan lainnya.",
+        "4": "Teks Jepang dan Tionghoa ditampilkan dengan fon yang sesuai, diunduh sekali saat dibutuhkan."
       },
       "faq": {
         "1": {
@@ -3052,8 +3053,12 @@
           "a": "Tidak. Semuanya berjalan di dalam peramban Anda di perangkat Anda sendiri, dan halaman ini tidak diizinkan mengirim data ke situs lain. Setelah dimuat, halaman ini bahkan berfungsi luring."
         },
         "3": {
-          "q": "Bisakah saya memproses banyak berkas sekaligus?",
-          "a": "Bisa. Letakkan berkas sebanyak yang Anda mau dan semuanya diproses bersama; batasnya hanya memori perangkat Anda. Unduh hasilnya satu per satu atau sebagai satu ZIP."
+          "q": "Apakah persamaan didukung?",
+          "a": "Ya. Persamaan LaTeX ditata dengan MathJax: $…$ atau \\(…\\) di dalam baris, dan $$…$$, \\[…\\] atau blok ```math tersendiri. Persamaan tetap tajam di perbesaran apa pun, dan menyalinnya memberikan LaTeX-nya. Persamaan yang keliru ditampilkan dengan warna merah sesuai tulisannya."
+        },
+        "4": {
+          "q": "Apakah persamaan didukung?",
+          "a": "Ya. Persamaan LaTeX ditata dengan MathJax: $…$ atau \\(…\\) di dalam baris, dan $$…$$, \\[…\\] atau blok ```math tersendiri. Persamaan tetap tajam di perbesaran apa pun, dan menyalinnya memberikan LaTeX-nya. Persamaan yang keliru ditampilkan dengan warna merah sesuai tulisannya."
         }
       }
     }
@@ -3291,6 +3296,12 @@
     },
     "Noto_20Sans_20JP": {
       "usedFor": "Teks Jepang dan Tionghoa dalam PDF yang dibuat dari Markdown"
+    },
+    "MathJax": {
+      "usedFor": "Persamaan dalam PDF yang dibuat dari Markdown"
+    },
+    "mhchemParser": {
+      "usedFor": "Persamaan kimia (\\ce) dalam PDF yang dibuat dari Markdown"
     }
   },
   "tools": {
@@ -3590,7 +3601,8 @@
         "missingCharacters": "Beberapa karakter dalam \"{{fileName}}\" tidak ada di fon yang tersedia dan tampil sebagai \"?\": {{characters}}",
         "html": "HTML dalam \"{{fileName}}\" ditampilkan sebagai teks biasa.",
         "noMarkdown": "Tambahkan berkas Markdown (.md) untuk diubah menjadi PDF; gambar ditambahkan bersamanya.",
-        "unusedImages_other": "Gambar ini tidak ditampilkan oleh Markdown: {{names}}."
+        "unusedImages_other": "Gambar ini tidak ditampilkan oleh Markdown: {{names}}.",
+        "mathErrors_other": "{{count}} persamaan dalam \"{{fileName}}\" tidak dapat dibaca, jadi ditampilkan dengan warna merah sesuai tulisannya. Yang pertama: {{error}}"
       }
     },
     "params": {
